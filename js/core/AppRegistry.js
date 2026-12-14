@@ -2,6 +2,7 @@ import { GraphEditor } from "../features/graphs/GraphEditor.js";
 import { PythonTraceVisualization } from "../visualizations/PythonTraceVisualization.js";
 import { AnimationPlayer } from "../animation/AnimationPlayer.js";
 import { AutomataEditor } from "../features/automata/AutomataEditor.js";
+import { TuringMachineEditor } from "../features/turing/TuringMachineEditor.js";
 import { MinimaxEditor } from "../features/ai/MinimaxEditor.js";
 import { KMeansEditor } from "../features/ai/KMeansEditor.js";
 import { KNNEditor } from "../features/ai/KNNEditor.js";
@@ -25,6 +26,7 @@ export const AppRegistry = {
     window.graphPlayer = new AnimationPlayer(window.pythonTraceVis, "");
 
     this.register("automata", new AutomataEditor("auto-svg-main"));
+    this.register("turing", new TuringMachineEditor("turing-svg-main"));
     this.register("minimax", new MinimaxEditor("ai-svg-main"));
     this.register("kmeans", new KMeansEditor("ai-svg-main"));
     this.register("knn", new KNNEditor("ai-svg-main"));

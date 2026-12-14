@@ -648,4 +648,68 @@ export class GraphEditor extends CanvasEngine {
       window.renderStateAtCurrentStep();
     }
   }
+
+  // --- UI HELPERS ---
+  // Ouvre la modale d'arête présente dans le HTML et retourne une Promise
+  promptEdgeParams(fromId, toId) {
+    const modal = document.getElementById("edge-form-modal");
+    const weightInput = document.getElementById("edge-weight-input");
+    const directedInput = document.getElementById("edge-directed-input");
+    const btnSubmit = document.getElementById("edge-form-submit");
+    const btnCancel = document.getElementById("edge-form-cancel");
+
+    if (!modal || !weightInput || !directedInput) {
+      return Promise.resolve({ weight: null, isDirected: false });
+    }
+
+    // Préparer la modale
+    weightInput.value = "";
+    directedInput.checked = false;
+    directedInput.disabled = false;
+
+    // Si une arête inverse existe, forcer orienté (Adapté au nouveau GraphDocument)
+    const hasReverse = this.document.edges.some((e) => e.from === toId && e.to === fromId);
+    if (hasReverse) {
+      directedInput.checked = true;
+      directedInput.disabled = true;
+    }
+
+    // Indique qu'une modale est ouverte pour geler les visuels temporaires
+    this.isEdgeModalOpen = true;
+    this.tempEdge = null;
+    this.render();
+
+    modal.style.display = "block";
+    modal.style.left = window.innerWidth / 2 - 100 + "px";
+    modal.style.top = window.innerHeight / 2 - 80 + "px";
+
+    return new Promise((resolve) => {
+      const submitHandler = () => {
+        modal.style.display = "none";
+        cleanup();
+        const wVal = weightInput.value;
+        const weight = wVal === "" || isNaN(parseInt(wVal, 10)) ? null : parseInt(wVal, 10);
+        resolve({ weight, isDirected: directedInput.checked });
+      };
+      const cancelHandler = () => {
+        modal.style.display = "none";
+        cleanup();
+        resolve(null);
+      };
+
+      const thisRef = this;
+      function cleanup() {
+        try {
+          thisRef.isEdgeModalOpen = false;
+        } catch {
+          // swallow errors
+        }
+        btnSubmit.removeEventListener("click", submitHandler);
+        btnCancel.removeEventListener("click", cancelHandler);
+      }
+
+      btnSubmit.addEventListener("click", submitHandler);
+      btnCancel.addEventListener("click", cancelHandler);
+    });
+  }
 }

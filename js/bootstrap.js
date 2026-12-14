@@ -7,6 +7,7 @@ import "./ui/editor.js"; // exposes runScript, parseGraphData, updateGraphDataTe
 import "./ui/ui-controls.js"; // exposes rename/edit/delete, switchTab, dropdowns
 import "./ui/ds-ui.js"; // data-structures UI
 import "./ui/automata-ui.js"; // automata UI actions
+import "./features/turing/turing-ui.js"; // Turing Machine UI actions
 import "./core/algorithm-runner.js"; // loadAlgorithm, runDirectly, theory modal
 import "./core/ExportManager.js"; // Export utilities
 import "./core/recorder.js"; // recording helpers

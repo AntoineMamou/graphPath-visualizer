@@ -82,6 +82,10 @@
           <i class="fa-solid fa-diagram-project"></i> Automata
         </button>
 
+        <button class="mode-tab-btn" data-target="turing" onclick="switchGlobalMode('turing')">
+          <i class="fa-solid fa-microchip"></i> Turing Machine
+        </button>
+
         <button
           class="mode-tab-btn"
           data-target="compression"
@@ -1290,6 +1294,135 @@
 
             <div id="automata-canvas" class="custom-canvas">
               <svg id="auto-svg-main" style="width: 100%; height: 100%; display: block"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-turing" class="view-section">
+        <div class="automata-side-panel">
+          <div class="panel-card text-center" style="padding: 0; overflow: hidden">
+            <div class="tabs-header" style="display: flex">
+              <button
+                class="tab-btn active"
+                onclick="switchTuringTab('test', this)"
+                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
+              >
+                <i class="fa-solid fa-vial"></i> Test
+              </button>
+              <button
+                class="tab-btn"
+                onclick="switchTuringTab('simulation', this)"
+                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
+              >
+                <i class="fa-solid fa-play"></i> Simulation
+              </button>
+              <button
+                class="tab-btn"
+                onclick="switchTuringTab('design', this)"
+                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
+              >
+                <i class="fa-solid fa-pen-ruler"></i> Design
+              </button>
+            </div>
+
+            <div id="turing-tab-test" class="tab-content" style="padding: 20px">
+              <p class="panel-subtitle">Test a word on the Turing machine.</p>
+              <div style="margin: 15px 0">
+                <input
+                  type="text"
+                  id="turing-word-input"
+                  placeholder="Enter a word (e.g. abb)"
+                  spellcheck="false"
+                  style="
+                    padding: 8px 12px;
+                    border-radius: 8px;
+                    border: 2px solid var(--border-color);
+                    width: 80%;
+                    font-family: monospace;
+                  "
+                />
+              </div>
+              <div class="controls">
+                <button class="btn-compile" onclick="testTuringWord()">
+                  <i class="fa-solid fa-play"></i> Test Word
+                </button>
+              </div>
+              <div
+                id="turing-test-result"
+                class="result-badge"
+                style="
+                  display: none;
+                  margin-top: 15px;
+                  padding: 10px;
+                  border-radius: 8px;
+                  font-weight: bold;
+                  text-align: left;
+                  font-size: 0.9rem;
+                "
+              ></div>
+            </div>
+
+            <div
+              id="turing-tab-simulation"
+              class="tab-content"
+              style="padding: 20px; display: none"
+            >
+              <p class="panel-subtitle">Configure the transition logic and test the machine.</p>
+              <div class="controls" style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button class="player-btn" onclick="stepTuringWord()">
+                  <i class="fa-solid fa-forward-step"></i> Step
+                </button>
+                <button class="player-btn" onclick="runTuringWord()">
+                  <i class="fa-solid fa-play"></i> Run
+                </button>
+              </div>
+            </div>
+
+            <div id="turing-tab-design" class="tab-content" style="padding: 20px; display: none">
+              <p class="panel-subtitle">Design states and transitions for a Turing machine.</p>
+              <div class="controls">
+                <button class="btn-compile" onclick="clearTuringMachine()">
+                  <i class="fa-solid fa-eraser"></i> Reset Machine
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <details class="panel-card" style="cursor: pointer; padding: 15px">
+            <summary style="font-weight: bold; outline: none">
+              <i class="fa-solid fa-circle-info"></i> Guide
+            </summary>
+            <ul class="guide-list" style="margin-top: 15px; cursor: default">
+              <li>
+                <i class="fa-solid fa-mouse-pointer"></i> <strong>Click</strong> to create a state.
+              </li>
+              <li>
+                <i class="fa-solid fa-arrows-left-right"></i> <strong>Click</strong> two states to
+                create a transition.
+              </li>
+              <li>
+                <i class="fa-solid fa-right-long"></i> <strong>Right-click</strong> a state to
+                toggle final state.
+              </li>
+              <li>
+                <i class="fa-solid fa-share"></i> <strong>Shift + Right-click</strong> to set the
+                initial state.
+              </li>
+            </ul>
+          </details>
+        </div>
+
+        <div class="automata-canvas-panel">
+          <div class="canvas-panel">
+            <div class="top-menu-bar">
+              <button class="top-btn" onclick="clearTuringMachine()">
+                <i class="fa-solid fa-eraser"></i> Reset Machine
+              </button>
+            </div>
+
+            <div id="turing-canvas" class="custom-canvas">
+              <svg id="turing-svg-main" style="width: 100%; height: 100%; display: block"></svg>
             </div>
           </div>
         </div>
