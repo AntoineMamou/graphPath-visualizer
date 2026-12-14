@@ -12,37 +12,46 @@ export class MinimaxEditor extends CanvasEngine {
     this.zoomLevel = this.zoomLevel || 1;
     this.panX = this.panX || 0;
     this.panY = this.panY || 0;
-
-    this.initEvents();
   }
 
+  isEventActive() {
+    const aiView = document.getElementById("view-ai");
+    return window.aiApp === this && (!aiView || aiView.classList.contains("active-view"));
+  }
+
+  createNode() {}
+
   initEvents() {
-    if (super.initEvents) super.initEvents();
+    this.svg.addEventListener(
+      "wheel",
+      (e) => {
+        if (!this.isEventActive()) return;
+        e.preventDefault();
+        const zoomSensitivity = 0.1;
+        const delta = e.deltaY > 0 ? -1 : 1;
+        const oldZoom = this.zoomLevel;
 
-    this.svg.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const zoomSensitivity = 0.1;
-      const delta = e.deltaY > 0 ? -1 : 1;
-      const oldZoom = this.zoomLevel;
+        this.zoomLevel *= 1 + delta * zoomSensitivity;
+        this.zoomLevel = Math.max(0.1, Math.min(this.zoomLevel, 5));
 
-      this.zoomLevel *= 1 + delta * zoomSensitivity;
-      this.zoomLevel = Math.max(0.1, Math.min(this.zoomLevel, 5));
+        const rect = this.svg.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
 
-      const rect = this.svg.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
+        this.panX = mouseX - (mouseX - this.panX) * (this.zoomLevel / oldZoom);
+        this.panY = mouseY - (mouseY - this.panY) * (this.zoomLevel / oldZoom);
 
-      this.panX = mouseX - (mouseX - this.panX) * (this.zoomLevel / oldZoom);
-      this.panY = mouseY - (mouseY - this.panY) * (this.zoomLevel / oldZoom);
-
-      this.render();
-    });
+        this.render();
+      },
+      { passive: false }
+    );
 
     let isPanning = false;
     let startPanX = 0;
     let startPanY = 0;
 
     this.svg.addEventListener("mousedown", (e) => {
+      if (!this.isEventActive()) return;
       if (e.target === this.svg || e.target.id === this.svg.id) {
         if (e.button === 0 || e.button === 1) {
           isPanning = true;
@@ -54,7 +63,7 @@ export class MinimaxEditor extends CanvasEngine {
     });
 
     window.addEventListener("mousemove", (e) => {
-      if (!isPanning) return;
+      if (!isPanning || !this.isEventActive()) return;
       this.panX = e.clientX - startPanX;
       this.panY = e.clientY - startPanY;
       this.render();
@@ -63,7 +72,9 @@ export class MinimaxEditor extends CanvasEngine {
     window.addEventListener("mouseup", () => {
       if (isPanning) {
         isPanning = false;
-        this.svg.style.cursor = "default";
+        if (this.isEventActive()) {
+          this.svg.style.cursor = "default";
+        }
       }
     });
   }

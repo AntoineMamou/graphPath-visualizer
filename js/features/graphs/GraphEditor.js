@@ -100,12 +100,23 @@ export class GraphEditor extends CanvasEngine {
   // =========================================
 
   updateGraphDataText() {
+    if (this.svg && this.svg.id !== "canvas") return;
+
     const formatSelect = document.getElementById("data-format");
     const inputField = document.getElementById("data-input");
 
-    if (!inputField || document.activeElement === inputField || !formatSelect) return;
+    if (!inputField || !formatSelect) return;
 
     const format = formatSelect.value;
+    const placeholders = {
+      edge_list: "1 2 5\n2 3\n3 1 12",
+      adj_list: "1: 2(5), 3(12)\n2: 1(5), 3\n3: 2, 1(12)",
+      adj_matrix: "0 5 12\n5 0 1\n12 1 0",
+    };
+    inputField.placeholder = placeholders[format] || placeholders.edge_list;
+
+    if (document.activeElement === inputField) return;
+
     let text = "";
 
     // FORMAT 1: Edge List
@@ -374,7 +385,68 @@ export class GraphEditor extends CanvasEngine {
     if (this.document.nodes.length === 0) return;
 
     this.saveState();
-    GraphLayout.applyLayout(this.document.nodes, this.document.edges);
+    const width = this.svg ? this.svg.clientWidth || 800 : 800;
+    const height = this.svg ? this.svg.clientHeight || 600 : 600;
+    GraphLayout.applyForceLayout(this.document.nodes, this.document.edges, { width, height });
+    this.panX = 0;
+    this.panY = 0;
+    this.zoomLevel = 1;
+    this.render();
+  }
+
+  /**
+   * Adjusts pan and zoom so the entire graph fits inside the visible SVG viewport.
+   */
+  fitToView(padding = 40, onlyIfClipped = true) {
+    if (!this.svg || !this.document || !this.document.nodes || this.document.nodes.length === 0) {
+      return;
+    }
+
+    const w = this.svg.clientWidth;
+    const h = this.svg.clientHeight;
+    if (!w || !h) return;
+
+    const nodeRadius = 26;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+
+    this.document.nodes.forEach((n) => {
+      if (n.x - nodeRadius < minX) minX = n.x - nodeRadius;
+      if (n.x + nodeRadius > maxX) maxX = n.x + nodeRadius;
+      if (n.y - nodeRadius < minY) minY = n.y - nodeRadius;
+      if (n.y + nodeRadius > maxY) maxY = n.y + nodeRadius;
+    });
+
+    if (onlyIfClipped) {
+      const sMinX = minX * this.zoomLevel + this.panX;
+      const sMaxX = maxX * this.zoomLevel + this.panX;
+      const sMinY = minY * this.zoomLevel + this.panY;
+      const sMaxY = maxY * this.zoomLevel + this.panY;
+      const safeMargin = 12;
+      if (
+        sMinX >= safeMargin &&
+        sMaxX <= w - safeMargin &&
+        sMinY >= safeMargin &&
+        sMaxY <= h - safeMargin
+      ) {
+        return;
+      }
+    }
+
+    const bboxW = Math.max(1, maxX - minX);
+    const bboxH = Math.max(1, maxY - minY);
+    const availW = Math.max(80, w - padding * 2);
+    const availH = Math.max(80, h - padding * 2);
+
+    const newZoom = Math.max(0.25, Math.min(1, availW / bboxW, availH / bboxH));
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+
+    this.zoomLevel = newZoom;
+    this.panX = w / 2 - midX * newZoom;
+    this.panY = h / 2 - midY * newZoom;
     this.render();
   }
 
@@ -393,17 +465,127 @@ export class GraphEditor extends CanvasEngine {
     );
     const svgNS = "http://www.w3.org/2000/svg";
 
-    // A) DRAW EDGES
+    // A) DRAW EDGES (group parallel/opposite edges & curve around intermediate nodes)
+    const pairGroups = new Map();
+    const selfLoopCounts = new Map();
+
+    this.document.edges.forEach((edge, index) => {
+      if (edge.from === edge.to) {
+        const list = selfLoopCounts.get(edge.from) || [];
+        list.push(index);
+        selfLoopCounts.set(edge.from, list);
+      } else {
+        const pairKey =
+          edge.from < edge.to ? `${edge.from}\0${edge.to}` : `${edge.to}\0${edge.from}`;
+        const list = pairGroups.get(pairKey) || [];
+        list.push(index);
+        pairGroups.set(pairKey, list);
+      }
+    });
+
+    const buildEdgeGeometry = (edge, index, fromNode, toNode) => {
+      if (edge.from === edge.to) {
+        const loopList = selfLoopCounts.get(edge.from) || [index];
+        const loopIdx = Math.max(0, loopList.indexOf(index));
+        const r = 20;
+        const spread = 35 + loopIdx * 18;
+        const height = 85 + loopIdx * 26;
+        const angleStart = -Math.PI * 0.75;
+        const angleEnd = -Math.PI * 0.25;
+        const sx = fromNode.x + r * Math.cos(angleStart);
+        const sy = fromNode.y + r * Math.sin(angleStart);
+        const ex = fromNode.x + r * Math.cos(angleEnd);
+        const ey = fromNode.y + r * Math.sin(angleEnd);
+        return {
+          dAttr: `M ${sx},${sy} C ${fromNode.x - spread},${fromNode.y - height} ${fromNode.x + spread},${fromNode.y - height} ${ex},${ey}`,
+          textX: fromNode.x,
+          textY: fromNode.y - height * 0.78,
+          isCurved: true,
+        };
+      }
+
+      const pairKey =
+        edge.from < edge.to ? `${edge.from}\0${edge.to}` : `${edge.to}\0${edge.from}`;
+      const group = pairGroups.get(pairKey) || [index];
+      const count = group.length;
+      const idxInGroup = Math.max(0, group.indexOf(index));
+
+      // Canonical direction ensures parallel/opposite edges bend apart symmetrically
+      const canonFrom = edge.from < edge.to ? fromNode : toNode;
+      const canonTo = edge.from < edge.to ? toNode : fromNode;
+      const dx = canonTo.x - canonFrom.x;
+      const dy = canonTo.y - canonFrom.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+
+      let curveOffset = 0;
+      if (count > 1) {
+        curveOffset = (idxInGroup - (count - 1) / 2) * 76;
+      } else {
+        // Avoid passing straight through any non-endpoint node
+        const segX = toNode.x - fromNode.x;
+        const segY = toNode.y - fromNode.y;
+        const lenSq = segX * segX + segY * segY;
+        let closestDist = Infinity;
+        let blockingSign = 0;
+
+        if (lenSq > 1) {
+          for (const node of this.document.nodes) {
+            if (node.id === edge.from || node.id === edge.to) continue;
+            const t = ((node.x - fromNode.x) * segX + (node.y - fromNode.y) * segY) / lenSq;
+            if (t <= 0.06 || t >= 0.94) continue;
+
+            const px = fromNode.x + t * segX;
+            const py = fromNode.y + t * segY;
+            const dNode = Math.hypot(node.x - px, node.y - py);
+            if (dNode < 38 && dNode < closestDist) {
+              closestDist = dNode;
+              const cross = dx * (node.y - canonFrom.y) - dy * (node.x - canonFrom.x);
+              blockingSign = cross >= 0 ? -1 : 1;
+            }
+          }
+        }
+
+        if (blockingSign !== 0) {
+          curveOffset = blockingSign * 95;
+        }
+      }
+
+      if (Math.abs(curveOffset) < 0.5) {
+        return {
+          dAttr: `M ${fromNode.x},${fromNode.y} L ${toNode.x},${toNode.y}`,
+          textX: (fromNode.x + toNode.x) / 2,
+          textY: (fromNode.y + toNode.y) / 2 - 12,
+          isCurved: false,
+        };
+      }
+
+      const mx = (fromNode.x + toNode.x) / 2;
+      const my = (fromNode.y + toNode.y) / 2;
+      const cx = mx + nx * curveOffset;
+      const cy = my + ny * curveOffset;
+      const midX = 0.25 * fromNode.x + 0.5 * cx + 0.25 * toNode.x;
+      const midY = 0.25 * fromNode.y + 0.5 * cy + 0.25 * toNode.y;
+
+      return {
+        dAttr: `M ${fromNode.x},${fromNode.y} Q ${cx},${cy} ${toNode.x},${toNode.y}`,
+        textX: midX,
+        textY: midY,
+        isCurved: true,
+      };
+    };
+
     this.document.edges.forEach((edge, index) => {
       const fromNode = this.document.getNode(edge.from);
       const toNode = this.document.getNode(edge.to);
       if (!fromNode || !toNode) return;
 
-      const path = document.createElementNS(svgNS, "line");
-      path.setAttribute("x1", fromNode.x);
-      path.setAttribute("y1", fromNode.y);
-      path.setAttribute("x2", toNode.x);
-      path.setAttribute("y2", toNode.y);
+      const { dAttr, textX, textY } = buildEdgeGeometry(edge, index, fromNode, toNode);
+
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", dAttr);
+      path.setAttribute("fill", "none");
       path.setAttribute("stroke-linecap", "round");
       path.classList.add("edge-line");
       path.setAttribute("data-from", edge.from);
@@ -415,11 +597,9 @@ export class GraphEditor extends CanvasEngine {
       }
       path.style.cursor = "pointer";
 
-      const hitPath = document.createElementNS(svgNS, "line");
-      hitPath.setAttribute("x1", fromNode.x);
-      hitPath.setAttribute("y1", fromNode.y);
-      hitPath.setAttribute("x2", toNode.x);
-      hitPath.setAttribute("y2", toNode.y);
+      const hitPath = document.createElementNS(svgNS, "path");
+      hitPath.setAttribute("d", dAttr);
+      hitPath.setAttribute("fill", "none");
       hitPath.setAttribute("stroke", "transparent");
       hitPath.setAttribute("stroke-width", "18");
       hitPath.setAttribute("pointer-events", "stroke");
@@ -453,24 +633,19 @@ export class GraphEditor extends CanvasEngine {
       this.container.appendChild(hitPath);
 
       if (edge.weight !== null && edge.weight !== undefined && edge.weight !== 1) {
-        const textX = (fromNode.x + toNode.x) / 2;
-        const textY = (fromNode.y + toNode.y) / 2 - 10;
-        const bg = document.createElementNS(svgNS, "rect");
-        bg.setAttribute("x", textX - 10);
-        bg.setAttribute("y", textY - 12);
-        bg.setAttribute("width", 20);
-        bg.setAttribute("height", 16);
-        bg.setAttribute("fill", "var(--canvas-bg)");
-        bg.setAttribute("rx", 4);
-        this.container.appendChild(bg);
-
         const text = document.createElementNS(svgNS, "text");
         text.setAttribute("x", textX);
-        text.setAttribute("y", textY - 3);
-        text.textContent = edge.weight;
-        text.style.fontSize = "12px";
-        text.style.fill = "var(--brand-main)";
+        text.setAttribute("y", textY);
+        text.setAttribute("dominant-baseline", "central");
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("paint-order", "stroke");
+        text.setAttribute("stroke", "var(--container-bg, #FFFFFF)");
+        text.setAttribute("stroke-width", "4");
+        text.style.fill = "var(--text-primary, #1e293b)";
+        text.style.fontWeight = "800";
+        text.style.fontSize = "16px";
         text.style.cursor = "pointer";
+        text.textContent = edge.weight;
         text.classList.add("edge-weight");
 
         text.addEventListener("mousedown", (e) => {
@@ -657,6 +832,7 @@ export class GraphEditor extends CanvasEngine {
     const directedInput = document.getElementById("edge-directed-input");
     const btnSubmit = document.getElementById("edge-form-submit");
     const btnCancel = document.getElementById("edge-form-cancel");
+    const btnClose = document.getElementById("btn-close-edge-form");
 
     if (!modal || !weightInput || !directedInput) {
       return Promise.resolve({ weight: null, isDirected: false });
@@ -679,9 +855,8 @@ export class GraphEditor extends CanvasEngine {
     this.tempEdge = null;
     this.render();
 
-    modal.style.display = "block";
-    modal.style.left = window.innerWidth / 2 - 100 + "px";
-    modal.style.top = window.innerHeight / 2 - 80 + "px";
+    modal.style.display = "flex";
+    weightInput.focus();
 
     return new Promise((resolve) => {
       const submitHandler = () => {
@@ -696,6 +871,18 @@ export class GraphEditor extends CanvasEngine {
         cleanup();
         resolve(null);
       };
+      const backdropHandler = (e) => {
+        if (e.target === modal) cancelHandler();
+      };
+      const keyHandler = (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitHandler();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          cancelHandler();
+        }
+      };
 
       const thisRef = this;
       function cleanup() {
@@ -706,10 +893,16 @@ export class GraphEditor extends CanvasEngine {
         }
         btnSubmit.removeEventListener("click", submitHandler);
         btnCancel.removeEventListener("click", cancelHandler);
+        if (btnClose) btnClose.removeEventListener("click", cancelHandler);
+        modal.removeEventListener("mousedown", backdropHandler);
+        weightInput.removeEventListener("keydown", keyHandler);
       }
 
       btnSubmit.addEventListener("click", submitHandler);
       btnCancel.addEventListener("click", cancelHandler);
+      if (btnClose) btnClose.addEventListener("click", cancelHandler);
+      modal.addEventListener("mousedown", backdropHandler);
+      weightInput.addEventListener("keydown", keyHandler);
     });
   }
 }

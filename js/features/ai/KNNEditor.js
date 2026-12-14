@@ -10,7 +10,15 @@ export class KNNEditor extends CanvasEngine {
     this.traces = [];
     this.currentStep = 0;
     this.isPlaying = false;
+    this.kNearest = [];
   }
+
+  isEventActive() {
+    const aiView = document.getElementById("view-ai");
+    return window.aiApp === this && (!aiView || aiView.classList.contains("active-view"));
+  }
+
+  createNode() {}
 
   clearCanvas() {
     this.traces = [];
@@ -276,12 +284,11 @@ export class KNNEditor extends CanvasEngine {
     this.updatePlayPauseBtn();
 
     this.traces = [];
+    this.kNearest = [];
 
-    if (this.points) {
-      this.points.forEach((p) => (p.cluster = null));
+    if (this.targetPoint) {
+      this.targetPoint.category = "UNKNOWN";
     }
-
-    this.centroids = [];
 
     this.render();
 
@@ -297,11 +304,13 @@ export class KNNEditor extends CanvasEngine {
     this.currentStep = 0;
     this.updatePlayPauseBtn();
 
-    if (this.points) {
-      this.points.forEach((p) => (p.cluster = null));
+    if (this.targetPoint) {
+      this.targetPoint.category = "UNKNOWN";
     }
+    this.kNearest = [];
 
-    this.centroids = [];
+    const explanationBox = document.getElementById("ai-explanation-box");
+    if (explanationBox) explanationBox.style.display = "none";
 
     this.render();
   }

@@ -119,6 +119,7 @@ export function handleFileImport(event) {
       }
     };
     reader.readAsText(file);
+    event.target.value = "";
   }
 }
 
@@ -126,3 +127,4 @@ window.saveGraph = saveGraph;
 window.loadGraph = loadGraph;
 window.exportGraph = exportGraph;
 window.importGraph = importGraph;
+window.handleFileImport = handleFileImport;

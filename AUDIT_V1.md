@@ -204,14 +204,14 @@ Fonctionnalités trop inachevées ou isolées pour être stabilisées rapidement
    - Synchroniser `initialState` / `finalStates` avec `isInitial` / `isFinal` dans `js/ui/automata-ui.js` (`generateAutomatonFromRegex`, `removeEpsilonFromAutomaton`, `determinizeAutomaton`, `minimizeAutomaton`, `handleRevealRegex`) et dans `AutomataEditor.getExportData()` + `ShareManager.loadFromUrl()`.
 8. [x] **Réparer `Array & Sorting`** : attacher `updateArraySize`, `startBubbleSort`, `startInsertionSort` sur `window` dans `js/features/datastructures/array.js`, implémenter `clearArrayDataStructure()` et l'activer dans `js/ui/ds-ui.js`.
 9. [x] **Réparer `Data Structures` (switch & lecteur)** : nettoyer et réafficher la structure active au changement de `#ds-selector` dans `js/ui/ds-ui.js`, et éviter la double écoute de `bstPlayer` et `heapPlayer` sur `#bst-btn-*`.
-10. [ ] **Réparer `Graphs` (`Render Graph`, `Export`, `Import`)** :
+10. [x] **Réparer `Graphs` (`Render Graph`, `Export`, `Import`)** :
     - Corriger `parseGraphData()` dans `js/ui/editor.js` (`#canvas`, `editor.render()`, mise à jour de `editor.nodeCounter`).
     - Exposer `window.ExportManager = ExportManager` dans `js/core/ExportManager.js`.
     - Ajouter `<input type="file" id="import-file" accept=".json" hidden>` dans `index.html` et câbler `handleFileImport`.
-11. [ ] **Réparer `AI & Algos`** : corriger `KNNEditor.resetAnimation()` (réinitialiser `targetPoint.category` et `kNearest`), supprimer les doubles `initEvents()` et n'exécuter les événements de `#ai-svg-main` que pour l'éditeur AI actif.
-12. [ ] **Sécuriser `CompressionEditor`** : vérifier `window.pythonEngine?.isReady` avant l'appel Pyodide dans `runCompression()`.
+11. [x] **Réparer `AI & Algos`** : corriger `KNNEditor.resetAnimation()` (réinitialiser `targetPoint.category` et `kNearest`), supprimer les doubles `initEvents()` et n'exécuter les événements de `#ai-svg-main` que pour l'éditeur AI actif.
+12. [x] **Sécuriser `CompressionEditor`** : vérifier `window.pythonEngine?.isReady` avant l'appel Pyodide dans `runCompression()`.
 13. [ ] **Corriger le responsive Mobile (`390×844`)** dans `css/style_final.css` (header `.mode-tabs`, empilement vertical des `.view-section`, largeur 100 % des panneaux latéraux, hauteur minimale des SVG, `#left-panel`, `#comp-player-controls`) et sur `learn.html`.
-14. [ ] **Supprimer le 404 `favicon.ico`** en ajoutant un `<link rel="icon">` (data URI SVG ou fichier icône) dans `index.html`, `learn.html`, `docs.html`.
+14. [x] **Supprimer le 404 `favicon.ico`** en ajoutant un `<link rel="icon">` (data URI SVG ou fichier icône) dans `index.html`, `learn.html`, `docs.html`.
 
 ### Phase 3 — Polish rapide (P1) & Validation finale
 15. [ ] **Unifier le Dark Mode** entre `main-ui.js`, `ui-controls.js` et `editor.js` (CodeMirror + XTerm).

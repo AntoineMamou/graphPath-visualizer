@@ -62,6 +62,9 @@ class GraphGenerator {
     }
 
     editor.render();
+    if (typeof editor.fitToView === "function") {
+      editor.fitToView(40, true);
+    }
   }
 
   // =========================================

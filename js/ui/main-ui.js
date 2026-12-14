@@ -4,6 +4,7 @@
 import { ShareManager } from "../core/ShareManager.js";
 import { ExportManager } from "../core/ExportManager.js";
 import { AnimationPlayer } from "../animation/AnimationPlayer.js";
+import { closeAllDropdowns } from "./ui-controls.js";
 
 function switchGlobalMode(mode) {
   document.querySelectorAll(".mode-tab-btn").forEach((btn) => btn.classList.remove("active"));
@@ -153,27 +154,31 @@ export function handleShareButtonClick(event) {
 
 window.handleShareButtonClick = handleShareButtonClick;
 
-export function exportCurrentAnimation(format) {
-  // 1. On identifie le lecteur actif
-  let activePlayer = null;
+export function getActiveAnimationPlayer() {
+  if (window.activeEditorType === "datastructures") {
+    if (window.bstPlayer?.isActive) return window.bstPlayer;
+    if (window.heapPlayer?.isActive) return window.heapPlayer;
+  }
+  return window.graphPlayer || null;
+}
 
-  if (window.currentAlgoName && window.currentAlgoName.includes("bst")) {
-    activePlayer = window.bstPlayer;
-  } else if (window.graphPlayer) {
-    activePlayer = window.graphPlayer;
-  } else if (window.heapPlayer) {
-    activePlayer = window.heapPlayer;
+window.getActiveAnimationPlayer = getActiveAnimationPlayer;
+
+export function exportCurrentAnimation(format) {
+  const activePlayer = getActiveAnimationPlayer();
+  const hasFrames = Boolean(activePlayer?.animation && activePlayer.animation.length > 0);
+
+  if (!hasFrames) {
+    alert("Run an algorithm first to generate an animation to export.");
+    return;
   }
 
-  // 2. On lance l'export correspondant
-  if (activePlayer) {
-    if (format === "gif") {
-      ExportManager.exportGIF(activePlayer);
-    } else if (format === "mp4") {
-      ExportManager.exportVideo(activePlayer);
-    }
-  } else {
-    alert("No active animation player found to export.");
+  closeAllDropdowns();
+
+  if (format === "gif") {
+    ExportManager.exportGIF(activePlayer);
+  } else if (format === "mp4") {
+    ExportManager.exportVideo(activePlayer);
   }
 }
 

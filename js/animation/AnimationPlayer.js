@@ -148,6 +148,9 @@ export class AnimationPlayer {
     // 4. On appelle TA méthode (et non _setupTimeline)
     this.updateUI();
     this.renderCurrentState();
+    if (typeof window.updateExportMenuState === "function") {
+      window.updateExportMenuState();
+    }
   }
 
   togglePlay() {
@@ -294,8 +297,12 @@ export class AnimationPlayer {
   hide() {
     this.pause();
     this.goToStep(-1); // On remet le canvas à zéro
+    this.animation = null;
     if (this.playerControls) {
       this.playerControls.style.display = "none";
+    }
+    if (typeof window.updateExportMenuState === "function") {
+      window.updateExportMenuState();
     }
   }
 }

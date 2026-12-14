@@ -88,9 +88,14 @@ export class CanvasEngine {
     };
   }
 
+  isEventActive() {
+    return true;
+  }
+
   // --- ÉVÉNEMENTS GLOBAUX ---
   initEvents() {
     this.svg.addEventListener("contextmenu", (e) => {
+      if (!this.isEventActive()) return;
       e.preventDefault();
       try {
         if (this.isSelectingRect) return;
@@ -104,6 +109,7 @@ export class CanvasEngine {
     });
 
     this.svg.addEventListener("mousedown", (e) => {
+      if (!this.isEventActive()) return;
       if (e.target.tagName.toLowerCase() === "svg" || e.target === this.container) {
         if (e.button === 1 || e.button === 2) {
           this.isPanning = true;
@@ -121,6 +127,7 @@ export class CanvasEngine {
     });
 
     this.svg.addEventListener("mousemove", (e) => {
+      if (!this.isEventActive()) return;
       const pos = this.getMouseCoords(e);
 
       if (this.pendingDrag) {
@@ -209,6 +216,7 @@ export class CanvasEngine {
     });
 
     window.addEventListener("mouseup", (e) => {
+      if (!this.isEventActive()) return;
       if (this.draggingNode) this.saveState();
       this.pendingDrag = null;
       this._draggingStarted = false;
@@ -264,6 +272,7 @@ export class CanvasEngine {
     this.svg.addEventListener(
       "wheel",
       (e) => {
+        if (!this.isEventActive()) return;
         e.preventDefault();
         const zoomAmount = e.deltaY > 0 ? 0.9 : 1.1;
         this.zoomLevel = Math.max(0.2, Math.min(5, this.zoomLevel * zoomAmount));
@@ -273,6 +282,7 @@ export class CanvasEngine {
     );
 
     window.addEventListener("click", (e) => {
+      if (!this.isEventActive()) return;
       try {
         const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
         const graphElementTags = new Set(["circle", "text", "g", "path", "line", "rect"]);

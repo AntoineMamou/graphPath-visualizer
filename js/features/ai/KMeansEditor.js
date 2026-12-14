@@ -23,9 +23,14 @@ export class KMeansEditor extends CanvasEngine {
       "#14B8A6",
       "#6366F1",
     ];
-
-    if (this.initEvents) this.initEvents();
   }
+
+  isEventActive() {
+    const aiView = document.getElementById("view-ai");
+    return window.aiApp === this && (!aiView || aiView.classList.contains("active-view"));
+  }
+
+  createNode() {}
 
   clearCanvas() {
     this.traces = [];

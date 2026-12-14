@@ -108,13 +108,14 @@ export function editEdge() {
   const directedInput = document.getElementById("edge-directed-input");
   const btnSubmit = document.getElementById("edge-form-submit");
   const btnCancel = document.getElementById("edge-form-cancel");
+  const btnClose = document.getElementById("btn-close-edge-form");
 
   weightInput.value = contextEdge.weight !== null ? contextEdge.weight : "";
   directedInput.checked = contextEdge.directed;
+  directedInput.disabled = false;
 
-  modal.style.display = "block";
-  modal.style.left = window.innerWidth / 2 - 100 + "px";
-  modal.style.top = window.innerHeight / 2 - 80 + "px";
+  modal.style.display = "flex";
+  weightInput.focus();
 
   const submitHandler = () => {
     modal.style.display = "none";
@@ -134,12 +135,32 @@ export function editEdge() {
     contextEdge = null;
   };
 
+  const backdropHandler = (e) => {
+    if (e.target === modal) cancelHandler();
+  };
+
+  const keyHandler = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitHandler();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      cancelHandler();
+    }
+  };
+
   function cleanup() {
     btnSubmit.removeEventListener("click", submitHandler);
     btnCancel.removeEventListener("click", cancelHandler);
+    if (btnClose) btnClose.removeEventListener("click", cancelHandler);
+    modal.removeEventListener("mousedown", backdropHandler);
+    weightInput.removeEventListener("keydown", keyHandler);
   }
   btnSubmit.addEventListener("click", submitHandler);
   btnCancel.addEventListener("click", cancelHandler);
+  if (btnClose) btnClose.addEventListener("click", cancelHandler);
+  modal.addEventListener("mousedown", backdropHandler);
+  weightInput.addEventListener("keydown", keyHandler);
 }
 
 document.addEventListener("keydown", (e) => {
@@ -239,6 +260,30 @@ if (splitter && leftPanel && rightPanel) {
 }
 
 // --- MENU DÉROULANT AU CLIC ---
+export function updateExportMenuState() {
+  const player = window.getActiveAnimationPlayer
+    ? window.getActiveAnimationPlayer()
+    : window.graphPlayer;
+  const hasAnim = Boolean(player?.animation && player.animation.length > 0);
+  ["btn-export-gif", "btn-export-mp4"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("export-disabled", !hasAnim);
+    el.title = hasAnim ? "" : "Run an algorithm first to export an animation";
+  });
+}
+
+window.updateExportMenuState = updateExportMenuState;
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateExportMenuState();
+  const exportMenu = document.getElementById("export-menu");
+  const exportDropdown = exportMenu ? exportMenu.closest(".dropdown") : null;
+  if (exportDropdown) {
+    exportDropdown.addEventListener("mouseenter", updateExportMenuState);
+  }
+});
+
 export function toggleDropdown(menuId) {
   const menu = document.getElementById(menuId);
   if (!menu) return;
@@ -248,6 +293,9 @@ export function toggleDropdown(menuId) {
     menu.removeAttribute("style");
   } else {
     closeAllDropdowns();
+    if (menuId === "export-menu") {
+      updateExportMenuState();
+    }
     menu.style.display = "block";
   }
 }
@@ -294,6 +342,9 @@ export function switchTab(tabName) {
   } else if (tabName === "data") {
     document.getElementById("tab-data").classList.add("active");
     document.querySelectorAll(".tab-btn")[1].classList.add("active");
+    if (typeof window.updateGraphDataText === "function") {
+      window.updateGraphDataText();
+    }
   }
 }
 
