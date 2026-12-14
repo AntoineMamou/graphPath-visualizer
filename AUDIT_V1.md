@@ -199,11 +199,11 @@ Fonctionnalités trop inachevées ou isolées pour être stabilisées rapidement
 6. [x] **Masquer `#share-btn-ai`** dans `index.html` et masquer `Search` pour `ll`/`dll` dans `js/ui/ds-ui.js`.
 
 ### Phase 2 — Correction des bugs bloquants (P0)
-7. [ ] **Réparer le module `Automata`** :
+7. [x] **Réparer le module `Automata`** :
    - Surcharger `exportJSON()` / `importJSON()` dans `js/core/Documents/AutomataDocument.js` pour persister `initialState` et `finalStates`.
    - Synchroniser `initialState` / `finalStates` avec `isInitial` / `isFinal` dans `js/ui/automata-ui.js` (`generateAutomatonFromRegex`, `removeEpsilonFromAutomaton`, `determinizeAutomaton`, `minimizeAutomaton`, `handleRevealRegex`) et dans `AutomataEditor.getExportData()` + `ShareManager.loadFromUrl()`.
-8. [ ] **Réparer `Array & Sorting`** : attacher `updateArraySize`, `startBubbleSort`, `startInsertionSort` sur `window` dans `js/features/datastructures/array.js`, implémenter `clearArrayDataStructure()` et l'activer dans `js/ui/ds-ui.js`.
-9. [ ] **Réparer `Data Structures` (switch & lecteur)** : nettoyer et réafficher la structure active au changement de `#ds-selector` dans `js/ui/ds-ui.js`, et éviter la double écoute de `bstPlayer` et `heapPlayer` sur `#bst-btn-*`.
+8. [x] **Réparer `Array & Sorting`** : attacher `updateArraySize`, `startBubbleSort`, `startInsertionSort` sur `window` dans `js/features/datastructures/array.js`, implémenter `clearArrayDataStructure()` et l'activer dans `js/ui/ds-ui.js`.
+9. [x] **Réparer `Data Structures` (switch & lecteur)** : nettoyer et réafficher la structure active au changement de `#ds-selector` dans `js/ui/ds-ui.js`, et éviter la double écoute de `bstPlayer` et `heapPlayer` sur `#bst-btn-*`.
 10. [ ] **Réparer `Graphs` (`Render Graph`, `Export`, `Import`)** :
     - Corriger `parseGraphData()` dans `js/ui/editor.js` (`#canvas`, `editor.render()`, mise à jour de `editor.nodeCounter`).
     - Exposer `window.ExportManager = ExportManager` dans `js/core/ExportManager.js`.

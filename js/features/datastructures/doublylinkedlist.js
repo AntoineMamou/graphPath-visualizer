@@ -308,6 +308,10 @@ export async function deleteDLLNode() {
   }
 }
 
+export function renderDLL() {
+  doublyLinkedListEngine.render();
+}
+
 export function clearDLLDataStructure() {
   if (doublyLinkedListEngine.isAnimating) return;
   doublyLinkedListEngine.head = null;

@@ -11,6 +11,41 @@ import { AutomataCompleteness } from "../features/automata/AutomataCompleteness.
 
 const getAutomataApp = () => window.automataApp;
 
+function getSynchronizedNodes(doc) {
+  return doc.nodes.map((node) => ({
+    ...node,
+    isInitial: doc.getInitialState() === node.id,
+    isFinal: doc.isFinalState(node.id),
+  }));
+}
+
+function hydrateAutomataDocument(automataApp, nodes, edges) {
+  const doc = automataApp.document;
+  doc.initialState = null;
+  doc.finalStates = new Set();
+
+  doc.nodes = (nodes || []).map((node) => {
+    if (node.isInitial) {
+      doc.initialState = node.id;
+    }
+    if (node.isFinal) {
+      doc.finalStates.add(node.id);
+    }
+    const cleanNode = { ...node };
+    delete cleanNode.isInitial;
+    delete cleanNode.isFinal;
+    return cleanNode;
+  });
+
+  doc.edges = (edges || []).map((edge, idx) => ({
+    ...edge,
+    id: edge.id || `e_${Date.now()}_${idx}`,
+  }));
+
+  automataApp.selectedStateForEdge = null;
+  automataApp.selectedEdgeIndex = null;
+}
+
 export function relayoutAutomaton() {
   const automataApp = getAutomataApp();
   if (!automataApp || !automataApp.document || automataApp.document.nodes.length === 0) return;
@@ -84,8 +119,7 @@ export function generateAutomatonFromRegex() {
       automataApp.saveState();
 
       // Mise à jour via le document
-      automataApp.document.nodes = generatedAutomaton.nodes;
-      automataApp.document.edges = generatedAutomaton.edges;
+      hydrateAutomataDocument(automataApp, generatedAutomaton.nodes, generatedAutomaton.edges);
       automataApp.nodeCounter = generatedAutomaton.nodes.length;
 
       automataApp.panX = 0;
@@ -107,11 +141,13 @@ export function removeEpsilonFromAutomaton() {
 
   automataApp.saveState();
 
-  // On passe les données du document
-  const result = EpsilonRemover.remove(automataApp.document.nodes, automataApp.document.edges);
+  // On passe les données synchronisées du document
+  const result = EpsilonRemover.remove(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges
+  );
 
-  automataApp.document.nodes = result.nodes;
-  automataApp.document.edges = result.edges;
+  hydrateAutomataDocument(automataApp, result.nodes, result.edges);
   automataApp.render();
 
   console.log("Epsilon transitions supprimées avec succès !");
@@ -122,7 +158,7 @@ export function determinizeAutomaton() {
   if (!automataApp || automataApp.document.nodes.length === 0) return;
 
   const hasEpsilon = automataApp.document.edges.some(
-    (e) => e.label.includes("ε") || e.label === ""
+    (e) => (e.label || "").includes("ε") || e.label === ""
   );
   if (hasEpsilon) {
     alert(
@@ -133,10 +169,12 @@ export function determinizeAutomaton() {
 
   automataApp.saveState();
 
-  const result = Determinizer.determinize(automataApp.document.nodes, automataApp.document.edges);
+  const result = Determinizer.determinize(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges
+  );
 
-  automataApp.document.nodes = result.nodes;
-  automataApp.document.edges = result.edges;
+  hydrateAutomataDocument(automataApp, result.nodes, result.edges);
 
   automataApp.render();
   console.log("Automate déterminisé !");
@@ -159,7 +197,10 @@ export function handleRevealRegex() {
   const automataApp = getAutomataApp();
   if (!automataApp || automataApp.document.nodes.length === 0) return;
 
-  const extractor = new RegexExtractor(automataApp.document.nodes, automataApp.document.edges);
+  const extractor = new RegexExtractor(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges
+  );
   const regex = extractor.getRegex();
 
   const resultContainer = document.getElementById("regex-result-container");
@@ -175,10 +216,12 @@ export function minimizeAutomaton() {
 
   automataApp.saveState();
 
-  const result = DFAMinimizer.minimize(automataApp.document.nodes, automataApp.document.edges);
+  const result = DFAMinimizer.minimize(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges
+  );
 
-  automataApp.document.nodes = result.nodes;
-  automataApp.document.edges = result.edges;
+  hydrateAutomataDocument(automataApp, result.nodes, result.edges);
   automataApp.render();
 
   setTimeout(() => {
@@ -446,14 +489,13 @@ export const makeAutomatonComplete = () => {
   automataApp.saveState();
 
   const result = AutomataCompleteness.makeComplete(
-    automataApp.document.nodes,
+    getSynchronizedNodes(automataApp.document),
     automataApp.document.edges,
     alphabet
   );
 
   if (result.trapAdded) {
-    automataApp.document.nodes = result.nodes;
-    automataApp.document.edges = result.edges;
+    hydrateAutomataDocument(automataApp, result.nodes, result.edges);
     automataApp.render();
     checkCompleteness();
   } else {

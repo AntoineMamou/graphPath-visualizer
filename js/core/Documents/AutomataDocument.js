@@ -57,6 +57,29 @@ export class AutomataDocument extends GraphDocument {
     this.finalStates.clear();
   }
 
+  exportJSON() {
+    return JSON.stringify({
+      nodes: this.nodes,
+      edges: this.edges,
+      metadata: this.metadata,
+      initialState: this.initialState,
+      finalStates: Array.from(this.finalStates),
+    });
+  }
+
+  importJSON(jsonString) {
+    try {
+      const data = JSON.parse(jsonString);
+      this.nodes = data.nodes || [];
+      this.edges = data.edges || [];
+      this.metadata = data.metadata || { directed: false, weighted: false };
+      this.initialState = data.initialState ?? null;
+      this.finalStates = new Set(Array.isArray(data.finalStates) ? data.finalStates : []);
+    } catch (error) {
+      console.error("Erreur lors de l'import du graphe :", error);
+    }
+  }
+
   // --- UTILITAIRES D'AUTOMATES ---
 
   getTransitionsFrom(nodeId) {

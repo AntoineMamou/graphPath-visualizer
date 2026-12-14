@@ -48,25 +48,60 @@ export function updateArraySize(val) {
 // --- DÉCLENCHEMENT DES TRIS ---
 
 export function startBubbleSort() {
-  console.log("3. Lancement du Bubble Sort...");
-
+  if (!arrayEditor) return;
   const currentData = arrayEditor.document.getArray();
+  if (!currentData || currentData.length === 0) return;
+
+  console.log("3. Lancement du Bubble Sort...");
   arrayVisualization.init(currentData);
 
   const animation = ArrayAlgorithms.bubbleSort(currentData);
   console.log(`4. Historique généré : ${animation.length} étapes.`);
 
+  arrayPlayer.activate();
   arrayPlayer.load(animation);
   arrayPlayer.play();
   console.log("5. Lecture démarrée !");
 }
 
 export function startInsertionSort() {
+  if (!arrayEditor) return;
   const currentData = arrayEditor.document.getArray();
+  if (!currentData || currentData.length === 0) return;
+
   arrayVisualization.init(currentData);
 
   const animation = ArrayAlgorithms.insertionSort(currentData);
 
+  arrayPlayer.activate();
   arrayPlayer.load(animation);
   arrayPlayer.play();
 }
+
+export function clearArrayDataStructure() {
+  if (arrayPlayer) {
+    arrayPlayer.hide();
+  }
+  if (arrayEditor) {
+    arrayEditor.document.setArray([]);
+  }
+  if (arrayVisualization) {
+    arrayVisualization.init([]);
+  }
+  const infoPanel = document.getElementById("ds-info-panel");
+  if (infoPanel) infoPanel.innerHTML = "";
+}
+
+export function setArrayPlayerActive(active) {
+  if (!arrayPlayer) return;
+  if (active) {
+    arrayPlayer.activate();
+  } else {
+    arrayPlayer.deactivate();
+  }
+}
+
+window.updateArraySize = updateArraySize;
+window.startBubbleSort = startBubbleSort;
+window.startInsertionSort = startInsertionSort;
+window.clearArrayDataStructure = clearArrayDataStructure;

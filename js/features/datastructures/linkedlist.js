@@ -292,6 +292,10 @@ export async function deleteLLNode() {
   }
 }
 
+export function renderLL() {
+  linkedListEngine.render();
+}
+
 export function clearLLDataStructure() {
   if (linkedListEngine.isAnimating) return;
   linkedListEngine.head = null;

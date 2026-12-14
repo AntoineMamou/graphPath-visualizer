@@ -8,6 +8,27 @@ export class AutomataEditor extends GenericAutomataEditor {
     super(svgId);
   }
 
+  getExportData() {
+    return {
+      nodes: this.document.nodes,
+      edges: this.document.edges,
+      initialState: this.document.getInitialState(),
+      finalStates: Array.from(this.document.finalStates),
+    };
+  }
+
+  setGraphData(data) {
+    this.saveState();
+    this.document.nodes = data.nodes || [];
+    this.document.edges = data.edges || [];
+    this.document.initialState = data.initialState ?? null;
+    this.document.finalStates = new Set(Array.isArray(data.finalStates) ? data.finalStates : []);
+    this.nodeCounter = data.nodeIdCounter || this.document.nodes.length;
+    this.selectedStateForEdge = null;
+    this.selectedEdgeIndex = null;
+    this.render();
+  }
+
   getExpandedGraph() {
     // 1. RECONSTRUCTION DES NOEUDS POUR LE SIMULATEUR
     // On injecte dynamiquement isInitial et isFinal en interrogeant le Document

@@ -21,6 +21,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // 3. (Optionnel) Générer un arbre par défaut
   generateRandomBST();
+  bstPlayer.deactivate();
 });
 
 // --- ACTIONS UI ---
@@ -128,7 +129,23 @@ export function generateRandomBST() {
   bstPlayer.hide(); // S'assure que le lecteur est masqué ou réinitialisé
 }
 
+export function renderBST() {
+  if (!bstVisualization) return;
+  window.activeVisualization = bstVisualization;
+  bstVisualization.render();
+}
+
+export function setBSTPlayerActive(active) {
+  if (!bstPlayer) return;
+  if (active) {
+    bstPlayer.activate();
+  } else {
+    bstPlayer.deactivate();
+  }
+}
+
 export function clearDataStructure() {
+  if (bstPlayer) bstPlayer.hide();
   bstEditor.document.clear();
   bstVisualization.render();
   const infoPanel = document.getElementById("ds-info-panel");

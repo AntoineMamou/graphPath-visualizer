@@ -86,13 +86,18 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         const nodes = payload.data.nodes || [];
         const edges = payload.data.edges || [];
-        const maxId = nodes.length > 0 ? Math.max(...nodes.map((n) => parseInt(n.id, 10) || 0)) : 0;
+        const numericIds = nodes
+          .map((n) => parseInt(String(n.id).replace(/\D+/g, ""), 10))
+          .filter((id) => !Number.isNaN(id));
+        const maxId = numericIds.length > 0 ? Math.max(...numericIds) : nodes.length;
 
         // 3. On injecte les données via la méthode officielle de l'éditeur
         if (typeof editor.setGraphData === "function") {
           editor.setGraphData({
             nodes: nodes,
             edges: edges,
+            initialState: payload.data.initialState ?? null,
+            finalStates: payload.data.finalStates || [],
             nodeIdCounter: maxId + 1,
           });
         } else {

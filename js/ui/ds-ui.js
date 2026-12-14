@@ -11,6 +11,8 @@ import {
   findBSTMin,
   findBSTMax,
   traverseBST,
+  renderBST,
+  setBSTPlayerActive,
 } from "../features/datastructures/bst.js";
 import {
   insertHeapNode,
@@ -19,18 +21,26 @@ import {
   generateRandomHeap,
   toggleHeapType as heapToggleType,
   clearHeapDataStructure,
+  renderHeap,
+  setHeapPlayerActive,
 } from "../features/datastructures/heap.js";
 import {
   appendLLNode,
   deleteLLNode,
   clearLLDataStructure,
+  renderLL,
 } from "../features/datastructures/linkedlist.js";
 import {
   appendDLLNode,
   deleteDLLNode,
   clearDLLDataStructure,
+  renderDLL,
 } from "../features/datastructures/doublylinkedlist.js";
-import { generateRandomArray } from "../features/datastructures/array.js";
+import {
+  generateRandomArray,
+  clearArrayDataStructure,
+  setArrayPlayerActive,
+} from "../features/datastructures/array.js";
 
 const DS_ACTIONS = {
   bst: {
@@ -66,7 +76,7 @@ const DS_ACTIONS = {
     theory: "linkedlist",
   },
   array: {
-    //clear: async () => await clearArrayDataStructure(),
+    clear: async () => await clearArrayDataStructure(),
     bulk: async () => await generateRandomArray(),
     theory: "array",
   },
@@ -81,7 +91,23 @@ document.getElementById("ds-selector").addEventListener("change", function (e) {
   const floatingHud = document.getElementById("floating-hud");
   const svgCanvas = document.getElementById("ds-svg-canvas");
   const domCanvas = document.getElementById("ds-dom-canvas");
+  const viewport = document.getElementById("ds-viewport");
+  const infoPanel = document.getElementById("ds-info-panel");
+  const traversalOutput = document.getElementById("ds-traversal-output");
   const placeholder = document.getElementById("ds-placeholder-text");
+
+  // Désactiver tous les lecteurs et nettoyer les résidus visuels
+  setBSTPlayerActive(false);
+  setHeapPlayerActive(false);
+  setArrayPlayerActive(false);
+
+  if (viewport) viewport.innerHTML = "";
+  if (infoPanel) infoPanel.innerHTML = "";
+  if (domCanvas) domCanvas.innerHTML = "";
+  if (traversalOutput) {
+    traversalOutput.style.display = "none";
+    traversalOutput.innerHTML = "";
+  }
 
   const panels = {
     explore: document.getElementById("ds-explore-controls"),
@@ -125,8 +151,20 @@ document.getElementById("ds-selector").addEventListener("change", function (e) {
     searchBtn.style.display = type === "ll" || type === "dll" ? "none" : "";
   }
 
-  if (isArray) {
-    setTimeout(() => handleDynamicBulkInsert(), 100);
+  // Activer le lecteur et déclencher le rendu initial de la structure choisie
+  if (type === "bst") {
+    setBSTPlayerActive(true);
+    renderBST();
+  } else if (type === "heap") {
+    setHeapPlayerActive(true);
+    renderHeap();
+  } else if (type === "ll") {
+    renderLL();
+  } else if (type === "dll") {
+    renderDLL();
+  } else if (isArray) {
+    setArrayPlayerActive(true);
+    handleDynamicBulkInsert();
   }
 });
 
