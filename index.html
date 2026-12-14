@@ -82,7 +82,13 @@
           <i class="fa-solid fa-diagram-project"></i> Automata
         </button>
 
-        <button class="mode-tab-btn" data-target="turing" onclick="switchGlobalMode('turing')">
+        <button
+          class="mode-tab-btn"
+          data-target="turing"
+          onclick="switchGlobalMode('turing')"
+          hidden
+          style="display: none"
+        >
           <i class="fa-solid fa-microchip"></i> Turing Machine
         </button>
 
@@ -332,12 +338,14 @@
                   <a id="btn-export-png" onclick="ExportManager.exportPNG()"
                     ><i class="fa-solid fa-image"></i> to PNG</a
                   >
+                  <!-- Hidden for V1: MP4/GIF exports
                   <a id="btn-export-mp4" onclick="exportCurrentAnimation('mp4')"
                     ><i class="fa-solid fa-video"></i> to MP4</a
                   >
                   <a id="btn-export-gif" onclick="exportCurrentAnimation('gif')"
                     ><i class="fa-solid fa-film"></i> to GIF</a
                   >
+                  -->
                 </div>
               </div>
 
@@ -449,6 +457,7 @@
                     </span>
                   </div>
 
+                  <!-- Hidden for V1: Bellman-Ford (missing python_scripts/bellman_ford.py and theory/bellman_ford.html)
                   <div class="algo-item">
                     <span class="algo-name" onclick="loadAlgorithm('bellman_ford')"
                       ><i class="fa-solid fa-truck-fast"></i> Bellman-Ford</span
@@ -471,6 +480,7 @@
                       ></i>
                     </span>
                   </div>
+                  -->
 
                   <div class="algo-item">
                     <span class="algo-name" onclick="loadAlgorithm('kruskal')"
@@ -1299,7 +1309,7 @@
         </div>
       </div>
 
-      <div id="view-turing" class="view-section">
+      <div id="view-turing" class="view-section" hidden style="display: none">
         <div class="automata-side-panel">
           <div class="panel-card text-center" style="padding: 0; overflow: hidden">
             <div class="tabs-header" style="display: flex">
@@ -1600,12 +1610,14 @@
                     >
                       <i class="fa-solid fa-arrow-down-short-wide"></i> Insertion
                     </button>
+                    <!-- Hidden for V1: Quick Sort & Merge Sort not yet implemented
                     <button class="action-btn" onclick="startQuickSort()" style="font-size: 0.8rem">
                       <i class="fa-solid fa-bolt"></i> Quick Sort
                     </button>
                     <button class="action-btn" onclick="startMergeSort()" style="font-size: 0.8rem">
                       <i class="fa-solid fa-code-merge"></i> Merge
                     </button>
+                    -->
                   </div>
                 </div>
               </div>
@@ -2360,6 +2372,7 @@
                 <i class="fa-solid fa-eraser"></i> Clear Canvas
               </button>
 
+              <!-- Hidden for V1: AI Share not supported
               <button
                 class="player-btn"
                 id="share-btn-ai"
@@ -2368,6 +2381,7 @@
               >
                 <i class="fa-solid fa-share"></i> Share
               </button>
+              -->
             </div>
 
             <div id="ai-canvas" class="custom-canvas">
@@ -2788,64 +2802,6 @@ this is an example of a huffman tree</textarea>
               Cancel
             </button>
             <button id="btn-submit-gen" class="player-btn btn-play-active">Generate</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="auto-node-modal" class="modal-overlay" style="display: none">
-      <div class="modal-content" style="max-width: 350px">
-        <div class="modal-header">
-          <h2>Configuration de l'État</h2>
-          <button class="icon-btn" onclick="closeAutoModals()">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 15px">
-          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer">
-            <input type="checkbox" id="auto-is-initial" style="width: 18px; height: 18px" />
-            Définir comme État Initial (Départ)
-          </label>
-          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer">
-            <input type="checkbox" id="auto-is-final" style="width: 18px; height: 18px" />
-            Définir comme État Final (Acceptant)
-          </label>
-          <div style="display: flex; justify-content: space-between; margin-top: 15px">
-            <button
-              class="player-btn"
-              style="color: #ef4444; border-color: #ef4444"
-              onclick="deleteAutoNode()"
-            >
-              <i class="fa-solid fa-trash"></i> Supprimer
-            </button>
-            <button class="btn-compile" onclick="saveAutoNodeConfig()">Enregistrer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="auto-edge-modal" class="modal-overlay" style="display: none">
-      <div class="modal-content" style="max-width: 350px">
-        <div class="modal-header">
-          <h2>Éditer la Transition</h2>
-          <button class="icon-btn" onclick="closeAutoModals()">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 15px">
-          <div>
-            <label>Lettres de transition (séparées par une virgule) :</label>
-            <input type="text" id="auto-edge-label" placeholder="ex: a, b" />
-          </div>
-          <div style="display: flex; justify-content: space-between; margin-top: 15px">
-            <button
-              class="player-btn"
-              style="color: #ef4444; border-color: #ef4444"
-              onclick="deleteAutoEdge()"
-            >
-              <i class="fa-solid fa-trash"></i> Supprimer
-            </button>
-            <button class="btn-compile" onclick="saveAutoEdgeConfig()">Enregistrer</button>
           </div>
         </div>
       </div>

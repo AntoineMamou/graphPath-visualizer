@@ -191,12 +191,12 @@ Fonctionnalités trop inachevées ou isolées pour être stabilisées rapidement
 ## 4. Plan d'action ordonné (Checklist V1)
 
 ### Phase 1 — Masquage des features inachevées (Cut/Hide)
-1. [ ] **Masquer l'onglet `Turing Machine`** : retirer/cacher `button[data-target="turing"]` et `#view-turing` dans `index.html`, et commenter/retirer l'enregistrement `turing` si inutile au boot.
-2. [ ] **Retirer `Bellman-Ford` du menu Algorithms** dans `index.html` (`#algo-menu`) pour supprimer les 404.
-3. [ ] **Masquer `Quick Sort` et `Merge`** dans `index.html` (`#ds-sorting-controls`) tant que non implémentés.
-4. [ ] **Masquer `to MP4` et `to GIF`** dans `index.html` (`#export-menu`).
-5. [ ] **Nettoyer les modales mortes** `#auto-node-modal` et `#auto-edge-modal` dans `index.html`.
-6. [ ] **Masquer `#share-btn-ai`** dans `index.html` et masquer `Search` pour `ll`/`dll` dans `js/ui/ds-ui.js`.
+1. [x] **Masquer l'onglet `Turing Machine`** : retirer/cacher `button[data-target="turing"]` et `#view-turing` dans `index.html`, et commenter/retirer l'enregistrement `turing` si inutile au boot.
+2. [x] **Retirer `Bellman-Ford` du menu Algorithms** dans `index.html` (`#algo-menu`) pour supprimer les 404.
+3. [x] **Masquer `Quick Sort` et `Merge`** dans `index.html` (`#ds-sorting-controls`) tant que non implémentés.
+4. [x] **Masquer `to MP4` et `to GIF`** dans `index.html` (`#export-menu`).
+5. [x] **Nettoyer les modales mortes** `#auto-node-modal` et `#auto-edge-modal` dans `index.html`.
+6. [x] **Masquer `#share-btn-ai`** dans `index.html` et masquer `Search` pour `ll`/`dll` dans `js/ui/ds-ui.js`.
 
 ### Phase 2 — Correction des bugs bloquants (P0)
 7. [ ] **Réparer le module `Automata`** :

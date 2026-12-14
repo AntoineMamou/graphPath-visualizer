@@ -118,6 +118,13 @@ document.getElementById("ds-selector").addEventListener("change", function (e) {
   if (panels.sorting) panels.sorting.style.display = isArray ? "flex" : "none";
   if (panels.playback) panels.playback.style.display = isArray ? "flex" : "none";
 
+  const searchBtn = document.querySelector(
+    '#ds-dynamic-controls button[onclick="handleDynamicSearch()"]'
+  );
+  if (searchBtn) {
+    searchBtn.style.display = type === "ll" || type === "dll" ? "none" : "";
+  }
+
   if (isArray) {
     setTimeout(() => handleDynamicBulkInsert(), 100);
   }
