@@ -5,6 +5,32 @@ import { GraphDataParser } from "../core/utils/graph-parser.js";
 export let codeEditor;
 let pythonEngine;
 let term;
+let fitAddon;
+
+export function refreshEditorLayout() {
+  const leftPanel = document.getElementById("left-panel");
+  if (!leftPanel || leftPanel.offsetWidth === 0 || leftPanel.offsetHeight === 0) return;
+
+  if (codeEditor && typeof codeEditor.refresh === "function") {
+    codeEditor.refresh();
+  }
+
+  const termContainer = document.getElementById("terminal-container");
+  if (
+    fitAddon &&
+    termContainer &&
+    termContainer.offsetWidth > 0 &&
+    termContainer.offsetHeight > 0
+  ) {
+    try {
+      fitAddon.fit();
+    } catch {
+      // Ignore fit errors when terminal container is transitioning or hidden
+    }
+  }
+}
+
+window.refreshEditorLayout = refreshEditorLayout;
 
 window.onload = function () {
   // Détecte si le body a la classe .dark
@@ -69,8 +95,6 @@ window.onload = function () {
   const termContainer = document.getElementById("terminal-container");
   if (termContainer) {
     termContainer.style.backgroundColor = isDarkMode ? darkTheme.background : lightTheme.background;
-    // Optionnel : on adapte aussi la bordure pour un rendu propre
-    termContainer.style.borderColor = isDarkMode ? "#181a1f" : "#e1e4e8";
   }
 
   // 1. Initialize CodeMirror
@@ -87,7 +111,7 @@ window.onload = function () {
       },
     },
   });
-  codeEditor.setSize("100%", "400px");
+  codeEditor.setSize("100%", "100%");
   codeEditor.setValue("def main():\n    pass\n\nmain()");
 
   // 2. Initialize XTerm.js
@@ -100,12 +124,32 @@ window.onload = function () {
     convertEol: true,
   });
 
-  const fitAddon = new window.FitAddon.FitAddon();
+  fitAddon = new window.FitAddon.FitAddon();
   term.loadAddon(fitAddon);
   term.open(document.getElementById("terminal-container"));
-  fitAddon.fit();
+  requestAnimationFrame(() => refreshEditorLayout());
 
-  window.addEventListener("resize", () => fitAddon.fit());
+  window.addEventListener("resize", refreshEditorLayout);
+
+  const leftPanel = document.getElementById("left-panel");
+  if (leftPanel && typeof ResizeObserver !== "undefined") {
+    let rafId = null;
+    const observer = new ResizeObserver(() => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        refreshEditorLayout();
+      });
+    });
+    observer.observe(leftPanel);
+  }
+
+  const clearTerminalBtn = document.getElementById("btn-clear-terminal");
+  if (clearTerminalBtn) {
+    clearTerminalBtn.addEventListener("click", () => {
+      term?.clear();
+    });
+  }
 
   // 3. Initialize the Python Engine with Terminal callbacks
   pythonEngine = new PythonEngine(
@@ -183,7 +227,6 @@ export function updateEditorThemes(isDarkMode) {
   const termContainer = document.getElementById("terminal-container");
   if (termContainer) {
     termContainer.style.backgroundColor = isDarkMode ? darkTheme.background : lightTheme.background;
-    termContainer.style.borderColor = isDarkMode ? "#181a1f" : "#e1e4e8";
   }
 }
 
@@ -193,7 +236,8 @@ export function updateEditorThemes(isDarkMode) {
 
 export async function runScript(customCode = null) {
   const code = customCode !== null ? customCode : codeEditor.getValue();
-  const compileBtn = document.querySelector(".btn-compile");
+  const compileBtn =
+    document.getElementById("btn-run-script") || document.querySelector("#tab-script .btn-compile");
   const graphEditor = getActiveGraphEditor();
 
   if (!graphEditor) {
@@ -239,7 +283,7 @@ export async function runScript(customCode = null) {
       term.write("\x1b[31m" + line + "\x1b[0m\r\n");
     });
   } finally {
-    if (compileBtn) compileBtn.innerHTML = '<i class="fa-solid fa-play"></i> Run script';
+    if (compileBtn) compileBtn.innerHTML = '<i class="fa-solid fa-play"></i> Run Script';
   }
 }
 

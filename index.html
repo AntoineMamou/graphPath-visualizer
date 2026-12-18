@@ -123,6 +123,7 @@
 
     <div class="main-wrapper">
       <div id="view-graphs" class="view-section active-view">
+        <div id="editor-drawer-backdrop" class="editor-drawer-backdrop" aria-hidden="true"></div>
         <div class="editor-panel" id="left-panel">
           <div class="tab-header">
             <button class="tab-btn active" onclick="switchTab('script')">
@@ -131,26 +132,29 @@
             <button class="tab-btn" onclick="switchTab('data')">
               <i class="fa-solid fa-table-list"></i> Graph Data
             </button>
+            <button
+              id="btn-close-editor"
+              class="editor-close-btn"
+              type="button"
+              title="Hide Editor"
+              aria-label="Hide Editor"
+            >
+              <i class="fa-solid fa-angles-left"></i>
+            </button>
           </div>
 
           <div id="tab-script" class="tab-content active">
-            <textarea id="script-input" spellcheck="false"></textarea>
+            <div class="script-editor-wrapper">
+              <textarea id="script-input" spellcheck="false"></textarea>
+            </div>
 
-            <div
-              style="
-                display: flex;
-                gap: 10px;
-                margin-top: 10px;
-                margin-bottom: 15px;
-                flex-wrap: wrap;
-              "
-            >
+            <div class="script-actions-bar">
               <button
+                id="btn-run-script"
                 class="run-script action-btn btn-compile"
                 onclick="runScript()"
-                style="margin: 0"
               >
-                <i class="fa-solid fa-gear fa-spin-hover"></i> Compile
+                <i class="fa-solid fa-play"></i> Run Script
               </button>
               <button
                 id="btn-open-docs"
@@ -160,45 +164,33 @@
                 <i class="fa-solid fa-book"></i> Docs
               </button>
 
-              <button id="btn-read-theory" class="action-btn">
-                <i class="fa-solid fa-book-open"></i> Read Theory
+              <button id="btn-read-theory" class="action-btn" style="display: none">
+                <i class="fa-solid fa-book-open"></i> Theory
               </button>
             </div>
 
-            <!--
-                    <div id="memory-panel" class="panel-style" style="padding: 15px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; margin-top: 15px;">
-                        <h3><i class='fa-solid fa-memory'></i> Variables State</h3>
-                        <p style="color: gray; font-style: italic;">No algorithm running or variables to inspect.</p>
-                    </div>
-                    -->
-            <div
-              id="terminal-container"
-              style="
-                width: 100%;
-                height: 250px;
-                background-color: #1e1e1e;
-                padding: 10px;
-                border-radius: 5px;
-                overflow: hidden;
-                box-sizing: border-box;
-              "
-            ></div>
+            <div class="terminal-section">
+              <div class="terminal-header">
+                <span class="terminal-title"><i class="fa-solid fa-terminal"></i> Console</span>
+                <button
+                  id="btn-clear-terminal"
+                  class="terminal-clear-btn"
+                  type="button"
+                  title="Clear Console"
+                >
+                  <i class="fa-solid fa-trash-can"></i> Clear
+                </button>
+              </div>
+              <div id="terminal-container"></div>
+            </div>
 
-            <div style="font-size: 0.8rem; color: #7f8c8d; margin-top: auto">
-              Tips : Draws the graph at the right, then write your script here to create your custom
-              animation.
+            <div class="editor-tip">
+              Draw a graph on the right, then run a Python script to animate it.
             </div>
           </div>
 
           <div id="tab-data" class="tab-content">
-            <div
-              style="
-                margin-bottom: 10px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-              "
-            >
+            <div class="data-toolbar">
               <label style="font-size: 13px; font-weight: bold; color: var(--text-primary)"
                 >Format:</label
               >
@@ -206,7 +198,7 @@
                 id="data-format"
                 onchange="updateGraphDataText()"
                 style="
-                  padding: 6px;
+                  padding: 6px 10px;
                   border-radius: 4px;
                   border: 1px solid var(--canvas-border);
                   background: var(--container-bg);
@@ -227,15 +219,7 @@
               placeholder="1 2 5&#10;2 3&#10;3 1 12"
             ></textarea>
 
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-top: 10px;
-                margin-bottom: 15px;
-              "
-            >
+            <div class="data-footer">
               <label
                 style="
                   font-size: 13px;
@@ -248,35 +232,38 @@
               >
                 <input type="checkbox" id="data-directed" /> Directed edges
               </label>
-            </div>
 
-            <button
-              class="action-btn btn-render"
-              onclick="parseGraphData()"
-              style="width: 100%; justify-content: center"
-            >
-              <i class="fa-solid fa-diagram-project"></i> Render Graph
-            </button>
+              <button
+                class="action-btn btn-render"
+                onclick="parseGraphData()"
+                style="width: 100%; justify-content: center"
+              >
+                <i class="fa-solid fa-diagram-project"></i> Render Graph
+              </button>
+            </div>
           </div>
         </div>
 
         <div class="resize-splitter" id="splitter"></div>
 
         <div class="canvas-panel" id="right-panel">
-          <div
-            style="
-              width: 100%;
-              display: flex;
-              flex-wrap: wrap;
-              justify-content: space-between;
-              align-items: center;
-              margin-bottom: 15px;
-              gap: 15px;
-            "
-          >
-            <h2 style="margin: 0; white-space: nowrap">Graph Builder</h2>
+          <div class="graph-panel-header">
+            <div class="graph-header-left">
+              <button
+                id="toggle-editor-btn"
+                class="top-btn editor-toggle-btn"
+                type="button"
+                aria-expanded="true"
+                aria-controls="left-panel"
+                title="Toggle Code & Data Editor"
+              >
+                <i class="fa-solid fa-code"></i>
+                <span>Editor</span>
+              </button>
+              <h2 class="graph-panel-title">Graph Builder</h2>
+            </div>
 
-            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+            <div class="graph-header-actions">
               <!-- 1. QUICK ACTIONS (Icons only) -->
               <div
                 style="
@@ -2999,15 +2986,6 @@ this is an example of a huffman tree</textarea>
         </div>
       </div>
     </div>
-
-    <!-- Bouton flottant visible uniquement sur mobile/tablette -->
-    <button
-      id="toggle-drawer-btn"
-      class="action-btn"
-      style="background-color: var(--brand-main); color: white"
-    >
-      <i class="fa-solid fa-code"></i> Editor
-    </button>
 
     <!-- legacy storage stays classic, other internal scripts loaded from ES module bootstrap -->
     <script type="module" src="js/bootstrap.js"></script>

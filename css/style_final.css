@@ -171,17 +171,34 @@ body {
   display: flex;
 }
 
+#view-graphs {
+  gap: 0;
+  position: relative;
+}
+
 #left-panel {
-  width: 480px;
-  min-width: 280px;
-  max-width: 600px;
-  flex-shrink: 0;
+  flex: 0 0 420px;
+  width: 420px;
+  min-width: 300px;
+  max-width: 560px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 16px;
   display: flex;
   flex-direction: column;
 }
 #right-panel {
-  flex-grow: 1;
-  width: calc(100% - 480px);
+  flex: 1 1 0%;
+  min-width: 0;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+}
+
+#view-graphs.editor-collapsed #left-panel,
+#view-graphs.editor-collapsed #splitter {
+  display: none;
 }
 
 .automata-side-panel {
@@ -202,17 +219,41 @@ body {
 }
 
 .resize-splitter {
-  width: 8px;
+  width: 10px;
   background-color: transparent;
   cursor: col-resize;
   transition: background-color 0.2s ease;
   z-index: 10;
   margin: 0 4px;
-  border-radius: 4px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  position: relative;
+}
+.resize-splitter::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 44px;
+  border-radius: 999px;
+  background-color: var(--border-color);
+  opacity: 0.7;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease,
+    height 0.2s ease;
+}
+.resize-splitter:hover::after,
+body.is-resizing .resize-splitter::after {
+  background-color: var(--brand-main);
+  opacity: 1;
+  height: 64px;
 }
 .resize-splitter:hover,
 body.is-resizing .resize-splitter {
-  background-color: var(--brand-main);
+  background-color: rgba(99, 102, 241, 0.12);
 }
 body.is-resizing {
   cursor: col-resize;
@@ -242,14 +283,57 @@ body.is-resizing {
   overflow-y: auto;
 }
 
-.editor-panel {
-  flex-grow: 1;
-}
 .canvas-panel {
   align-items: center;
   position: relative;
   width: 100%;
   height: 100%;
+}
+
+.graph-panel-header {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 10px 14px;
+  flex-shrink: 0;
+}
+
+.graph-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.graph-panel-title {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 1.35rem;
+}
+
+.graph-header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.editor-toggle-btn {
+  padding: 8px 13px;
+  font-size: 0.85rem;
+}
+
+.editor-toggle-btn.is-open {
+  border-color: var(--brand-main);
+  color: var(--brand-main);
+  background: var(--brand-light);
+}
+
+.editor-toggle-btn.is-open:hover:not(:disabled) {
+  background: var(--brand-light);
 }
 
 .editor-panel h2 {
@@ -1518,24 +1602,198 @@ textarea#script-input:focus,
   transform: scale(1.1);
 }
 
-#terminal-container {
-  padding: 12px;
-  border-radius: 8px; /* Bords arrondis pour moderniser */
-  /* Transition douce pour le changement de thème */
+#left-panel .tab-header {
+  margin-bottom: 12px;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.editor-close-btn {
+  width: 32px;
+  height: 32px;
+  margin-left: 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
   transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease;
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.editor-close-btn:hover {
+  color: var(--text-primary);
+  background: var(--editor-bg);
+  border-color: var(--border-color);
+}
+
+#left-panel .tab-content {
+  min-height: 0;
+  overflow: hidden;
+  gap: 10px;
+}
+
+.script-editor-wrapper {
+  flex: 1 1 0%;
+  min-height: 160px;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--editor-bg);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.script-editor-wrapper:focus-within {
+  border-color: var(--brand-main);
+  box-shadow: 0 0 0 3px var(--brand-light);
+}
+
+.script-editor-wrapper .CodeMirror {
+  height: 100%;
+  width: 100%;
+  font-family: "Consolas", "Monaco", monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.script-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.script-actions-bar .btn-compile {
+  flex: 1 1 auto;
+  justify-content: center;
+  margin: 0;
+  padding: 9px 14px;
+}
+
+.script-actions-bar #btn-open-docs,
+.script-actions-bar #btn-read-theory {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.terminal-section {
+  flex: 0 0 clamp(120px, 28%, 210px);
+  min-height: 115px;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  background: var(--editor-bg);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.terminal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.terminal-clear-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-family: inherit;
+}
+
+.terminal-clear-btn:hover {
+  color: var(--text-primary);
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.editor-tip {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.data-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+#tab-data #data-format {
+  width: auto;
+  min-width: 170px;
+  padding: 6px 10px;
+}
+
+#tab-data #data-input {
+  flex: 1 1 0%;
+  min-height: 160px;
+  height: auto;
+  margin-bottom: 0;
+}
+
+.data-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+#terminal-container {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: none !important;
+  border-radius: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  /* Transition douce pour le changement de thème */
+  transition: background-color 0.3s ease;
 }
 
 /* 1. On s'assure que le fond du conteneur change avec le thème */
 body:not(.dark) #terminal-container {
   background-color: #f8f9fa; /* La même couleur que ton lightTheme JS */
-  border: 1px solid #e1e4e8;
 }
 
 body.dark #terminal-container {
   background-color: #1e1e1e; /* La même couleur que ton darkTheme JS */
-  border: 1px solid #181a1f;
 }
 
 /* 2. On force les éléments internes de XTerm.js à être transparents 
@@ -1545,27 +1803,31 @@ body.dark #terminal-container {
   background-color: transparent !important;
 }
 
-/* Le bouton flottant est caché par défaut sur grand écran */
-#toggle-drawer-btn {
+.editor-drawer-backdrop {
   display: none;
-  position: fixed;
-  bottom: 20px;
-  left: 20px;
-  z-index: 2000;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 /* Comportement sur écran moyen / tiroir CodeMirror (<= 1366px) */
 @media (max-width: 1366px) {
-  #toggle-drawer-btn {
-    display: flex;
+  .editor-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 1490;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s ease;
   }
 
-  #left-panel {
-    width: 0;
-    min-width: 0;
-    max-width: 0;
-    overflow: visible;
+  .editor-drawer-backdrop.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .resize-splitter {
@@ -1574,31 +1836,61 @@ body.dark #terminal-container {
 
   #right-panel {
     width: 100%;
+    flex: 1 1 100%;
   }
 
-  .editor-panel {
+  #left-panel.editor-panel {
     position: fixed;
     top: 0;
-    left: -105%;
+    left: 0;
+    bottom: 0;
+    width: 420px !important;
+    flex: none !important;
+    min-width: 0;
+    max-width: 88vw;
     height: 100vh;
     z-index: 1500;
-    transition: left 0.3s ease;
-    width: 400px;
-    max-width: 88vw;
-    min-width: 250px;
-    border-radius: 0;
+    border-radius: 0 16px 16px 0;
     margin: 0;
-    box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+    box-shadow: 10px 0 30px rgba(15, 23, 42, 0.28);
     box-sizing: border-box;
-    overflow-x: hidden;
+    overflow: hidden;
+    transform: translateX(-105%);
     visibility: hidden;
     pointer-events: none;
+    transition:
+      transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0.28s ease;
   }
 
-  .editor-panel.open {
-    left: 0;
+  #view-graphs.editor-collapsed #left-panel.editor-panel {
+    display: flex;
+  }
+
+  #left-panel.editor-panel.open {
+    transform: translateX(0);
     visibility: visible;
     pointer-events: auto;
+  }
+}
+
+@media (max-width: 1200px) {
+  .graph-panel-header {
+    gap: 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  .graph-panel-title {
+    font-size: 1.2rem;
+  }
+
+  .graph-header-actions {
+    gap: 8px;
+  }
+
+  .graph-header-actions .top-btn {
+    padding: 8px 12px;
+    font-size: 0.85rem;
   }
 }
 

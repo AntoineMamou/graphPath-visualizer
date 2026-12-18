@@ -210,7 +210,11 @@ const rightPanel = document.getElementById("right-panel");
 let isResizing = false;
 
 if (splitter && leftPanel && rightPanel) {
+  const viewGraphs = document.getElementById("view-graphs");
+  const drawerMql = window.matchMedia("(max-width: 1366px)");
+
   splitter.addEventListener("mousedown", (e) => {
+    if (drawerMql.matches || viewGraphs?.classList.contains("editor-collapsed")) return;
     isResizing = true;
     document.body.classList.add("is-resizing");
 
@@ -220,20 +224,23 @@ if (splitter && leftPanel && rightPanel) {
 
   document.addEventListener("mousemove", (e) => {
     if (!isResizing) return;
+    if (drawerMql.matches || viewGraphs?.classList.contains("editor-collapsed")) {
+      isResizing = false;
+      document.body.classList.remove("is-resizing");
+      return;
+    }
 
     // Calculate new width for the left panel based on mouse X position
     const leftPanelOffsetLeft = leftPanel.getBoundingClientRect().left;
     const newWidth = e.clientX - leftPanelOffsetLeft;
 
-    // Enforce min and max constraints (250px to 600px)
-    if (newWidth >= 250 && newWidth <= 600) {
+    // Enforce min and max constraints (300px to 560px)
+    if (newWidth >= 300 && newWidth <= 560) {
+      leftPanel.style.flexBasis = `${newWidth}px`;
       leftPanel.style.width = `${newWidth}px`;
-      rightPanel.style.width = `calc(100% - ${newWidth}px)`;
 
-      // Trigger CodeMirror resize refresh so the editor fits smoothly
-      if (window.galEditor && typeof window.galEditor.refresh === "function") {
-        window.galEditor.refresh();
-      }
+      // Trigger CodeMirror & XTerm refresh so the editor fits smoothly
+      window.refreshEditorLayout?.();
     }
   });
 
@@ -311,23 +318,23 @@ window.onclick = function (event) {
 
 // --- GESTION DES ONGLETS DU PANNEAU GAUCHE ---
 export function switchTab(tabName) {
+  const leftPanelEl = document.getElementById("left-panel");
+  if (!leftPanelEl) return;
+
   // 1. Désactive tous les contenus et boutons
-  document.querySelectorAll(".tab-content").forEach((tab) => tab.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+  leftPanelEl.querySelectorAll(".tab-content").forEach((tab) => tab.classList.remove("active"));
+  leftPanelEl.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
 
   // 2. Active l'onglet demandé
   if (tabName === "script") {
-    document.getElementById("tab-script").classList.add("active");
-    document.querySelectorAll(".tab-btn")[0].classList.add("active");
+    document.getElementById("tab-script")?.classList.add("active");
+    leftPanelEl.querySelectorAll(".tab-btn")[0]?.classList.add("active");
 
-    // Rafraîchissement forcé de CodeMirror pour éviter les bugs d'affichage
-    // après un retour depuis display: none
-    if (window.galEditor && typeof window.galEditor.refresh === "function") {
-      setTimeout(() => window.galEditor.refresh(), 10);
-    }
+    // Rafraîchissement forcé de CodeMirror et XTerm après retour depuis display: none
+    requestAnimationFrame(() => window.refreshEditorLayout?.());
   } else if (tabName === "data") {
-    document.getElementById("tab-data").classList.add("active");
-    document.querySelectorAll(".tab-btn")[1].classList.add("active");
+    document.getElementById("tab-data")?.classList.add("active");
+    leftPanelEl.querySelectorAll(".tab-btn")[1]?.classList.add("active");
     if (typeof window.updateGraphDataText === "function") {
       window.updateGraphDataText();
     }
