@@ -3,7 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AlgoVizor - Quick Sort</title>
+    <title>Quick Sort Explained | AlgoVizor</title>
+    <meta name="description" content="Quick Sort guide: pivot selection, partitioning, average O(n log n) and worst case O(n²), with code and visualization." />
+    <link rel="canonical" href="https://algovizor.com/theory/quick-sort.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="AlgoVizor" />
+    <meta property="og:title" content="Quick Sort Explained | AlgoVizor" />
+    <meta property="og:description" content="Quick Sort guide: pivot selection, partitioning, average O(n log n) and worst case O(n²), with code and visualization." />
+    <meta property="og:url" content="https://algovizor.com/theory/quick-sort.html" />
+    <meta property="og:image" content="https://algovizor.com/assets/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Quick Sort Explained | AlgoVizor" />
+    <meta name="twitter:description" content="Quick Sort guide: pivot selection, partitioning, average O(n log n) and worst case O(n²), with code and visualization." />
+    <meta name="twitter:image" content="https://algovizor.com/assets/og-preview.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Quick Sort Explained",
+  "description": "Quick Sort guide: pivot selection, partitioning, average O(n log n) and worst case O(n²), with code and visualization.",
+  "url": "https://algovizor.com/theory/quick-sort.html",
+  "image": "https://algovizor.com/assets/og-preview.png",
+  "inLanguage": "en",
+  "dateModified": "2026-12-18",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "AlgoVizor",
+    "url": "https://algovizor.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AlgoVizor",
+    "url": "https://algovizor.com"
+  }
+}
+    </script>
+
     <link
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
       rel="stylesheet"
@@ -110,6 +145,11 @@
       >
 
       <h1>Quick Sort</h1>
+      <p class="try-in-visualizer" style="margin: 6px 0 18px">
+        <a href="../app.html?mode=datastructures" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:#6366f1;color:#fff;font-weight:800;font-size:0.9rem;text-decoration:none">
+          <i class="fa-solid fa-play"></i> Try it in the Data Structures Studio
+        </a>
+      </p>
       <p>
         <strong>Quick Sort</strong> is a highly efficient, Divide-and-Conquer sorting algorithm. It
         selects a <em>pivot element</em> from the array and partitions the other elements into two

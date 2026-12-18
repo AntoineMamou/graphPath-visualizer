@@ -118,6 +118,14 @@ body {
   font-weight: 900;
   letter-spacing: -0.02em;
 }
+.header-brand-link {
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 0.15s ease;
+}
+.header-brand-link:hover {
+  opacity: 0.85;
+}
 
 .mode-tabs {
   display: flex;

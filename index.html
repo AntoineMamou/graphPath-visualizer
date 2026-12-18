@@ -8,2942 +8,434 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Cline x1='20' y1='42' x2='32' y2='20' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='44' y1='42' x2='32' y2='20' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='20' y1='42' x2='44' y2='42' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='20' r='7' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='42' r='7' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='42' r='7' fill='%23ffffff'/%3E%3C/svg%3E"
     />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/save-svg-as-png/1.4.17/saveSvgAsPng.min.js"></script>
-    <link rel="stylesheet" href="css/style_final.css" />
+    <script>
+      if (window.location.search.includes("data=")) {
+        window.location.replace("app.html" + window.location.search);
+      }
+    </script>
+    <title>AlgoVizor | Algorithm &amp; Data Structure Visualizer</title>
+    <meta name="description" content="Free interactive visualizer for graph algorithms, automata, AI (Minimax, K-Means, K-NN), data structures and Huffman compression. Run Python in your browser and export animations." />
+    <link rel="canonical" href="https://algovizor.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlgoVizor" />
+    <meta property="og:title" content="AlgoVizor | Algorithm &amp; Data Structure Visualizer" />
+    <meta property="og:description" content="Free interactive visualizer for graph algorithms, automata, AI (Minimax, K-Means, K-NN), data structures and Huffman compression. Run Python in your browser and export animations." />
+    <meta property="og:url" content="https://algovizor.com/" />
+    <meta property="og:image" content="https://algovizor.com/assets/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AlgoVizor | Algorithm &amp; Data Structure Visualizer" />
+    <meta name="twitter:description" content="Free interactive visualizer for graph algorithms, automata, AI (Minimax, K-Means, K-NN), data structures and Huffman compression. Run Python in your browser and export animations." />
+    <meta name="twitter:image" content="https://algovizor.com/assets/og-preview.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "AlgoVizor",
+  "url": "https://algovizor.com",
+  "description": "Interactive visualizer for algorithms, graphs, automata and data structures with in-browser Python.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "en",
+  "image": "https://algovizor.com/assets/og-preview.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  }
+}
+    </script>
+
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-
-    <title>AlgoVizor - Algorithm & Data Structure Visualizer</title>
-
-    <meta
-      name="description"
-      content="AlgoVizor is an interactive online tool to visualize, simulate, and execute graph algorithms, automata, and data structures in Python."
-    />
-
-    <meta property="og:title" content="AlgoVizor - Algorithm & Data Structure Visualizer" />
-    <meta
-      property="og:description"
-      content="Interactive algorithm and data structure visualizer."
-    />
-    <meta property="og:url" content="https://algovizor.com" />
-    <meta property="og:type" content="website" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css"
-    />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css"
-    />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/mode/simple.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
-    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvg/lib/umd.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+    <link rel="stylesheet" href="css/landing.css" />
   </head>
   <body>
     <script>
       if (localStorage.getItem("theme") === "dark") {
         document.body.classList.add("dark");
+        document.documentElement.classList.add("dark");
       }
     </script>
 
-    <header class="global-header">
-      <div class="header-left">
-        <i class="fa-solid fa-diagram-project"></i>
-        <span class="app-title">Algo<span style="color: var(--brand-main)">Vizor</span></span>
+    <!-- Sticky Navbar -->
+    <nav class="landing-nav">
+      <div class="landing-nav-inner">
+        <a href="index.html" class="landing-brand">
+          <i class="fa-solid fa-diagram-project"></i>
+          <span>Algo<em>Vizor</em></span>
+        </a>
+
+        <div class="landing-nav-links">
+          <a href="#modules">Modules</a>
+          <a href="#workflow">How it Works</a>
+          <a href="learn.html">Theory Library</a>
+          <a href="docs.html">Python API</a>
+        </div>
+
+        <div class="landing-nav-actions">
+          <button
+            type="button"
+            id="landing-theme-toggle"
+            class="btn-3d"
+            aria-label="Toggle Light or Dark Mode"
+          >
+            <i class="fa-solid fa-moon"></i> <span class="theme-btn-label">Dark Mode</span>
+          </button>
+          <a href="app.html" class="btn-3d btn-3d-primary">
+            <i class="fa-solid fa-play"></i> Open Visualizer
+          </a>
+        </div>
       </div>
+    </nav>
 
-      <div class="mode-tabs">
-        <button
-          class="mode-tab-btn active"
-          data-target="graphs"
-          onclick="switchGlobalMode('graphs')"
-        >
-          <i class="fa-solid fa-circle-nodes"></i> Graph
-        </button>
+    <!-- Hero Section -->
+    <header class="landing-hero">
+      <div class="landing-container hero-grid">
+        <div>
+          <h1 class="hero-title">Visualize algorithms, graphs, and data structures.</h1>
+          <p class="hero-subtitle">
+            Draw graphs and finite automata, run Python scripts directly in your browser, step
+            through AI search and tree structures, and export your animations as SVG, PNG, GIF, or
+            video.
+          </p>
 
-        <button class="mode-tab-btn" data-target="ai" onclick="switchGlobalMode('ai')">
-          <i class="fa-solid fa-brain"></i> AI & Algos
-        </button>
+          <div class="hero-ctas">
+            <a href="app.html" class="btn-3d btn-3d-primary btn-3d-lg">
+              <i class="fa-solid fa-play"></i> Open Visualizer
+            </a>
+            <a href="learn.html" class="btn-3d btn-3d-lg">
+              <i class="fa-solid fa-book-open"></i> Browse Theory Library
+            </a>
+          </div>
 
-        <button
-          class="mode-tab-btn"
-          data-target="datastructures"
-          onclick="switchGlobalMode('datastructures')"
-        >
-          <i class="fa-solid fa-cubes"></i> Data Structures
-        </button>
+          <div class="hero-meta-strip">
+            <span><i class="fa-brands fa-python"></i> Python via Pyodide</span>
+            <span><i class="fa-solid fa-sliders"></i> Step-by-step playback</span>
+            <span><i class="fa-solid fa-check"></i> No account needed</span>
+          </div>
+        </div>
 
-        <button class="mode-tab-btn" data-target="automata" onclick="switchGlobalMode('automata')">
-          <i class="fa-solid fa-diagram-project"></i> Automata
-        </button>
+        <!-- Live Interactive BFS Mini-Preview -->
+        <div class="hero-demo-card" aria-label="Interactive BFS animation preview">
+          <div class="hero-demo-header">
+            <div class="hero-demo-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="hero-demo-title">
+              <i class="fa-solid fa-circle-nodes"></i> Graph Builder &middot; BFS Demo
+            </div>
+            <span class="hero-demo-badge">Interactive</span>
+          </div>
 
-        <button
-          class="mode-tab-btn"
-          data-target="turing"
-          onclick="switchGlobalMode('turing')"
-          hidden
-          style="display: none"
-        >
-          <i class="fa-solid fa-microchip"></i> Turing Machine
-        </button>
+          <div class="hero-demo-canvas">
+            <svg id="hero-demo-svg" viewBox="0 0 430 250" role="img" aria-label="BFS graph demo"></svg>
+          </div>
 
-        <button
-          class="mode-tab-btn"
-          data-target="compression"
-          onclick="switchGlobalMode('compression')"
-        >
-          <i class="fa-solid fa-file-zipper"></i> Compression
-        </button>
-      </div>
-
-      <div class="header-right">
-        <button
-          id="btn-open-learn"
-          class="action-btn btn-learn"
-          onclick="window.location.href = 'learn.html'"
-        >
-          <i class="fa-solid fa-book"></i> Learn
-        </button>
-
-        <button id="theme-toggle" class="top-btn" style="margin-right: 12px">
-          <i class="fa-solid fa-moon"></i> Dark Mode
-        </button>
+          <div class="hero-demo-hud">
+            <div class="hero-hud-status">
+              <i class="fa-solid fa-compass"></i>
+              <span id="hero-demo-status">Start BFS at root node 1</span>
+            </div>
+            <div class="hero-hud-controls">
+              <span id="hero-demo-step" class="hero-hud-step">2 / 8</span>
+              <button
+                type="button"
+                id="hero-btn-prev"
+                class="hero-hud-btn"
+                title="Previous step"
+                aria-label="Previous step"
+              >
+                <i class="fa-solid fa-backward-step"></i>
+              </button>
+              <button
+                type="button"
+                id="hero-btn-play"
+                class="hero-hud-btn hero-hud-btn-play"
+                title="Pause demo"
+                aria-label="Play or Pause demo"
+              >
+                <i class="fa-solid fa-pause"></i>
+              </button>
+              <button
+                type="button"
+                id="hero-btn-next"
+                class="hero-hud-btn"
+                title="Next step"
+                aria-label="Next step"
+              >
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button
+                type="button"
+                id="hero-btn-replay"
+                class="hero-hud-btn"
+                title="Replay demo"
+                aria-label="Replay demo"
+              >
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
-    <div class="main-wrapper">
-      <div id="view-graphs" class="view-section active-view">
-        <div id="editor-drawer-backdrop" class="editor-drawer-backdrop" aria-hidden="true"></div>
-        <div class="editor-panel" id="left-panel">
-          <div class="tab-header">
-            <button class="tab-btn active" onclick="switchTab('script')">
-              <i class="fa-solid fa-code"></i> Script
-            </button>
-            <button class="tab-btn" onclick="switchTab('data')">
-              <i class="fa-solid fa-table-list"></i> Graph Data
-            </button>
-            <button
-              id="btn-close-editor"
-              class="editor-close-btn"
-              type="button"
-              title="Hide Editor"
-              aria-label="Hide Editor"
-            >
-              <i class="fa-solid fa-angles-left"></i>
-            </button>
-          </div>
-
-          <div id="tab-script" class="tab-content active">
-            <div class="script-editor-wrapper">
-              <textarea id="script-input" spellcheck="false"></textarea>
-            </div>
-
-            <div class="script-actions-bar">
-              <button
-                id="btn-run-script"
-                class="run-script action-btn btn-compile"
-                onclick="runScript()"
-              >
-                <i class="fa-solid fa-play"></i> Run Script
-              </button>
-              <button
-                id="btn-open-docs"
-                class="action-btn btn-docs"
-                onclick="window.location.href = 'docs.html'"
-              >
-                <i class="fa-solid fa-book"></i> Docs
-              </button>
-
-              <button id="btn-read-theory" class="action-btn" style="display: none">
-                <i class="fa-solid fa-book-open"></i> Theory
-              </button>
-            </div>
-
-            <div class="terminal-section">
-              <div class="terminal-header">
-                <span class="terminal-title"><i class="fa-solid fa-terminal"></i> Console</span>
-                <button
-                  id="btn-clear-terminal"
-                  class="terminal-clear-btn"
-                  type="button"
-                  title="Clear Console"
-                >
-                  <i class="fa-solid fa-trash-can"></i> Clear
-                </button>
-              </div>
-              <div id="terminal-container"></div>
-            </div>
-
-            <div class="editor-tip">
-              Draw a graph on the right, then run a Python script to animate it.
-            </div>
-          </div>
-
-          <div id="tab-data" class="tab-content">
-            <div class="data-toolbar">
-              <label style="font-size: 13px; font-weight: bold; color: var(--text-primary)"
-                >Format:</label
-              >
-              <select
-                id="data-format"
-                onchange="updateGraphDataText()"
-                style="
-                  padding: 6px 10px;
-                  border-radius: 4px;
-                  border: 1px solid var(--canvas-border);
-                  background: var(--container-bg);
-                  color: var(--text-primary);
-                  outline: none;
-                  cursor: pointer;
-                "
-              >
-                <option value="edge_list">Edge List</option>
-                <option value="adj_list">Adjacency List</option>
-                <option value="adj_matrix">Adjacency Matrix</option>
-              </select>
-            </div>
-
-            <textarea
-              id="data-input"
-              spellcheck="false"
-              placeholder="1 2 5&#10;2 3&#10;3 1 12"
-            ></textarea>
-
-            <div class="data-footer">
-              <label
-                style="
-                  font-size: 13px;
-                  display: flex;
-                  align-items: center;
-                  gap: 6px;
-                  color: var(--text-primary);
-                  cursor: pointer;
-                "
-              >
-                <input type="checkbox" id="data-directed" /> Directed edges
-              </label>
-
-              <button
-                class="action-btn btn-render"
-                onclick="parseGraphData()"
-                style="width: 100%; justify-content: center"
-              >
-                <i class="fa-solid fa-diagram-project"></i> Render Graph
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="resize-splitter" id="splitter"></div>
-
-        <div class="canvas-panel" id="right-panel">
-          <div class="graph-panel-header">
-            <div class="graph-header-left">
-              <button
-                id="toggle-editor-btn"
-                class="top-btn editor-toggle-btn"
-                type="button"
-                aria-expanded="true"
-                aria-controls="left-panel"
-                title="Toggle Code & Data Editor"
-              >
-                <i class="fa-solid fa-code"></i>
-                <span>Editor</span>
-              </button>
-              <h2 class="graph-panel-title">Graph Builder</h2>
-            </div>
-
-            <div class="graph-header-actions">
-              <!-- 1. QUICK ACTIONS (Icons only) -->
-              <div
-                style="
-                  display: flex;
-                  gap: 6px;
-                  border-right: 2px solid var(--border-color);
-                  padding-right: 12px;
-                "
-              >
-                <button
-                  class="top-btn icon-btn-menu"
-                  onclick="window.graphsApp.clearCanvas()"
-                  data-tooltip="Clear Graph"
-                >
-                  <i class="fa-solid fa-eraser"></i>
-                </button>
-                <button
-                  class="top-btn icon-btn-menu"
-                  onclick="window.graphsApp.relayoutGraph()"
-                  data-tooltip="Auto Layout"
-                >
-                  <i class="fa-solid fa-diagram-project"></i>
-                </button>
-                <button
-                  class="top-btn icon-btn-menu"
-                  id="share-btn"
-                  onclick="handleShareButtonClick(event)"
-                  data-tooltip="Share"
-                >
-                  <i class="fa-solid fa-share"></i>
-                </button>
-              </div>
-
-              <!-- 2. DROPDOWN MENUS -->
-              <div class="dropdown">
-                <button onclick="toggleDropdown('file-menu')" class="dropbtn top-btn">
-                  <i class="fa-solid fa-folder-open" style="margin-right: 8px"></i>File
-                </button>
-                <div class="dropdown-content" id="file-menu">
-                  <a onclick="saveGraph()"><i class="fa-solid fa-save"></i> Save</a>
-                  <a onclick="loadGraph()"><i class="fa-solid fa-folder-open"></i> Load</a>
-                  <div style="height: 1px; background: var(--border-color); margin: 4px 0"></div>
-                  <a onclick="exportGraph()"><i class="fa-solid fa-file-export"></i> Export JSON</a>
-                  <a onclick="importGraph()"><i class="fa-solid fa-file-import"></i> Import JSON</a>
-                  <input
-                    type="file"
-                    id="import-file"
-                    accept=".json"
-                    style="display: none"
-                    onchange="handleFileImport(event)"
-                  />
-                </div>
-              </div>
-
-              <div
-                class="dropdown"
-                style="
-                  display: flex;
-                  gap: 6px;
-                  border-right: 2px solid var(--border-color);
-                  padding-right: 12px;
-                "
-              >
-                <button class="dropbtn top-btn" onclick="toggleDropdown('export-menu')">
-                  <i class="fa-solid fa-download" style="margin-right: 8px"></i>Export
-                </button>
-                <div class="dropdown-content" id="export-menu">
-                  <a id="btn-export-svg" onclick="ExportManager.exportSVG()"
-                    ><i class="fa-solid fa-file-code"></i> to SVG</a
-                  >
-                  <a id="btn-export-png" onclick="ExportManager.exportPNG()"
-                    ><i class="fa-solid fa-image"></i> to PNG</a
-                  >
-                  <div style="height: 1px; background: var(--border-color); margin: 4px 0"></div>
-                  <a id="btn-export-gif" onclick="exportCurrentAnimation('gif')"
-                    ><i class="fa-solid fa-film"></i> Animation (GIF)</a
-                  >
-                  <a id="btn-export-mp4" onclick="exportCurrentAnimation('mp4')"
-                    ><i class="fa-solid fa-video"></i> Animation (MP4 / WebM)</a
-                  >
-                </div>
-              </div>
-
-              <div class="dropdown">
-                <button onclick="toggleDropdown('generate-menu')" class="dropbtn top-btn">
-                  <i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 8px"></i>Generate
-                </button>
-                <div class="dropdown-content" id="generate-menu">
-                  <a onclick="openGeneratorModal('complete')"
-                    ><i class="fa-solid fa-star"></i> Complete Graph</a
-                  >
-                  <a onclick="openGeneratorModal('bipartite')"
-                    ><i class="fa-solid fa-code-branch"></i> Bipartite Graph</a
-                  >
-                  <a onclick="openGeneratorModal('grid')"
-                    ><i class="fa-solid fa-border-all"></i> Grid Graph</a
-                  >
-                  <a onclick="openGeneratorModal('tree')"
-                    ><i class="fa-solid fa-sitemap"></i> Binary Tree</a
-                  >
-                  <div style="height: 1px; background: var(--border-color); margin: 4px 0"></div>
-                  <a onclick="openGeneratorModal('random')"
-                    ><i class="fa-solid fa-shuffle"></i> Random Graph</a
-                  >
-                  <a onclick="openGeneratorModal('path')"
-                    ><i class="fa-solid fa-grip-lines"></i> Simple Path</a
-                  >
-                </div>
-              </div>
-
-              <div class="dropdown">
-                <button onclick="toggleDropdown('algo-menu')" class="dropbtn top-btn">
-                  <i class="fa-solid fa-code" style="margin-right: 8px"></i>Algorithms
-                </button>
-                <div id="algo-menu" class="dropdown-content">
-                  <!-- Graph Traversal -->
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('bfs')"
-                      ><i class="fa-solid fa-water"></i> Breadth-First Search (BFS)&nbsp</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('bfs')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('bfs')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('bfs')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('dfs')"
-                      ><i class="fa-solid fa-arrow-down-up-across-line"></i> Depth-First Search
-                      (DFS)</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('dfs')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('dfs')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('dfs')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div
-                    style="height: 1px; background: var(--canvas-border, #e2e8f0); margin: 4px 0"
-                  ></div>
-
-                  <!-- Pathfinding & Spanning Trees -->
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('dijkstra')"
-                      ><i class="fa-solid fa-route"></i> Dijkstra</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('dijkstra')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('dijkstra')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('dijkstra')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <!-- Hidden for V1: Bellman-Ford (missing python_scripts/bellman_ford.py and theory/bellman_ford.html)
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('bellman_ford')"
-                      ><i class="fa-solid fa-truck-fast"></i> Bellman-Ford</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('bellman_ford')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('bellman_ford')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('bellman_ford')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-                  -->
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('kruskal')"
-                      ><i class="fa-solid fa-network-wired"></i> Kruskal's MST</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('kruskal')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('kruskal')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('kruskal')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div
-                    style="height: 1px; background: var(--canvas-border, #e2e8f0); margin: 4px 0"
-                  ></div>
-
-                  <!-- Graph Properties -->
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('bipartite')"
-                      ><i class="fa-solid fa-palette"></i> Bipartite Check</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('bipartite')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('bipartite')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('bipartite')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('greedy_coloring')"
-                      ><i class="fa-solid fa-fill-drip"></i> Greedy Coloring</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('greedy_coloring')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('greedy_coloring')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('greedy_coloring')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('cycle_detection')"
-                      ><i class="fa-solid fa-rotate-left"></i> Cycle Detection</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('cycle_detection')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('cycle_detection')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('cycle_detection')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('connected_components')"
-                      ><i class="fa-solid fa-earth-europe"></i> Connected Components</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('connected_components')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('connected_components')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('connected_components')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('kosaraju')"
-                      ><i class="fa-solid fa-arrows-spin"></i> Kosaraju (SCC)</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('kosaraju')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('kosaraju')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('kosaraju')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <svg id="canvas" class="graph-panel"><g id="canvas-viewport"></g></svg>
-          <div id="context-menu" class="context-menu" style="display: none">
-            <div onclick="renameNode()">Rename</div>
-            <div onclick="deleteNodeFromMenu()">Delete</div>
-          </div>
-
-          <div
-            id="edge-context-menu"
-            style="
-              display: none;
-              position: fixed;
-              background: white;
-              border: 1px solid #ccc;
-              border-radius: 4px;
-              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-              z-index: 9999;
-              min-width: 120px;
-            "
-          >
-            <div
-              onclick="editEdge()"
-              style="padding: 10px; border-bottom: 1px solid #eee; cursor: pointer; color: #374151"
-            >
-              Modify
-            </div>
-            <div
-              onclick="deleteEdgeFromMenu()"
-              style="padding: 10px; cursor: pointer; color: #e74c3c"
-            >
-              Delete
-            </div>
-          </div>
-
-          <!-- Canvas caché pour l'export -->
-          <canvas id="recorder-canvas" style="display: none"></canvas>
-
-          <!-- Docked Animation Controls Bar (zero overlap with graph canvas) -->
-          <div id="player-controls" class="glass-hud docked-hud" style="display: none">
-            <div class="hud-content">
-              <!-- Ligne 1 : Statut + Progression + Vitesse -->
-              <div class="hud-top-row">
-                <div class="hud-status-badge">
-                  <i class="fa-solid fa-compass"></i>
-                  <span id="log-display">Status message</span>
-                </div>
-
-                <div class="hud-sliders-row">
-                  <div class="hud-slider-group">
-                    <div class="hud-label-row">
-                      <span class="hud-label">Step</span>
-                      <span id="step-counter" class="hud-value">0 / 0</span>
-                    </div>
-                    <input
-                      type="range"
-                      id="timeline-slider"
-                      min="-1"
-                      max="0"
-                      value="-1"
-                      class="hud-range"
-                      title="Timeline"
-                    />
-                  </div>
-
-                  <div class="hud-slider-group">
-                    <div class="hud-label-row">
-                      <span class="hud-label">Speed</span>
-                      <span id="speed-val" class="hud-value">x1.0</span>
-                    </div>
-                    <input
-                      type="range"
-                      id="speed-slider"
-                      min="0.25"
-                      max="4"
-                      step="0.25"
-                      value="1"
-                      class="hud-range"
-                      title="Playback Speed"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Ligne 2 : Contrôles Médias + Export -->
-              <div class="hud-buttons-row">
-                <div class="hud-playback-group">
-                  <button class="hud-btn hud-btn-icon" id="btn-prev" title="Step Backward">
-                    <i class="fa-solid fa-backward-step"></i>
-                  </button>
-
-                  <button class="hud-btn hud-btn-play" id="btn-play" title="Play / Pause">
-                    <i class="fa-solid fa-play"></i>
-                  </button>
-
-                  <button class="hud-btn hud-btn-icon" id="btn-next" title="Step Forward">
-                    <i class="fa-solid fa-forward-step"></i>
-                  </button>
-
-                  <div class="hud-btn-divider"></div>
-
-                  <button class="hud-btn hud-btn-stop" id="btn-stop" title="Stop Animation">
-                    <i class="fa-solid fa-stop"></i> Stop
-                  </button>
-
-                  <button class="hud-btn hud-btn-reset" id="btn-reset" title="Reset Animation">
-                    <i class="fa-solid fa-rotate-left"></i> Reset
-                  </button>
-                </div>
-
-                <div class="hud-export-group">
-                  <button
-                    class="hud-btn hud-btn-export"
-                    id="hud-btn-export-gif"
-                    onclick="exportCurrentAnimation('gif')"
-                    title="Export Animation as GIF"
-                  >
-                    <i class="fa-solid fa-film"></i> GIF
-                  </button>
-
-                  <button
-                    class="hud-btn hud-btn-export"
-                    id="hud-btn-export-mp4"
-                    onclick="exportCurrentAnimation('mp4')"
-                    title="Export Animation as Video (MP4 / WebM)"
-                  >
-                    <i class="fa-solid fa-video"></i> Video
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-automata" class="view-section">
-        <div class="automata-side-panel">
-          <!-- Unified Tools Card -->
-          <div class="panel-card text-center" style="padding: 0; overflow: hidden">
-            <div class="tabs-header" style="display: flex">
-              <button
-                class="tab-btn active"
-                onclick="switchAutomataTab('test', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
-              >
-                <i class="fa-solid fa-vial"></i> Test
-              </button>
-              <button
-                class="tab-btn"
-                onclick="switchAutomataTab('batch', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
-              >
-                <i class="fa-solid fa-list-check"></i> Batch
-              </button>
-              <button
-                class="tab-btn"
-                onclick="switchAutomataTab('build', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
-              >
-                <i class="fa-solid fa-hammer"></i> Build
-              </button>
-              <button
-                class="tab-btn"
-                onclick="switchAutomataTab('analyze', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
-              >
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze
-              </button>
-            </div>
-
-            <!-- Tab Test -->
-            <div id="tab-test" class="tab-content" style="padding: 20px">
-              <p class="panel-subtitle">Step-by-step verification of word acceptance.</p>
-
-              <div style="margin: 15px 0">
-                <input
-                  type="text"
-                  id="automata-word-input"
-                  placeholder="Enter a word (e.g., aabb)"
-                  spellcheck="false"
-                  style="
-                    padding: 8px 12px;
-                    border-radius: 8px;
-                    border: 2px solid var(--border-color);
-                    outline: none;
-                    width: 80%;
-                    font-family: monospace;
-                  "
-                />
-              </div>
-
-              <div class="controls">
-                <button class="btn-compile" onclick="testAutomataWord()">
-                  <i class="fa-solid fa-play"></i> Test Word
-                </button>
-              </div>
-
-              <div
-                id="test-result-badge"
-                class="result-badge"
-                style="
-                  display: none;
-                  margin-top: 15px;
-                  padding: 10px;
-                  border-radius: 8px;
-                  font-weight: bold;
-                  text-align: left;
-                  font-size: 0.9rem;
-                "
-              ></div>
-            </div>
-
-            <div
-              id="tab-batch"
-              class="tab-content"
-              style="padding: 20px; display: none; overflow-y: auto; box-sizing: border-box"
-            >
-              <p class="panel-subtitle">Test multiple words at once (one per line).</p>
-
-              <div style="margin: 15px 0">
-                <textarea
-                  id="batch-words-input"
-                  rows="6"
-                  placeholder="word1&#10;word2&#10;word3"
-                  spellcheck="false"
-                  style="
-                    width: 100%;
-                    padding: 8px 12px;
-                    border-radius: 8px;
-                    border: 2px solid var(--border-color);
-                    outline: none;
-                    font-family: monospace;
-                    resize: vertical;
-                    box-sizing: border-box;
-                  "
-                ></textarea>
-              </div>
-
-              <div class="controls">
-                <button
-                  class="btn-compile"
-                  onclick="runBatchWordTests()"
-                  style="width: 100%; justify-content: center"
-                >
-                  <i class="fa-solid fa-list-check"></i> Run Batch Tests
-                </button>
-              </div>
-
-              <div id="batch-results-container" style="margin-top: 15px; display: none">
-                <table
-                  style="
-                    width: 100%;
-                    border-collapse: collapse;
-                    font-size: 0.9rem;
-                    text-align: left;
-                  "
-                >
-                  <thead>
-                    <tr style="border-bottom: 2px solid var(--border-color)">
-                      <th style="padding: 8px 4px; color: var(--text-muted)">Word</th>
-                      <th style="padding: 8px 4px; color: var(--text-muted)">Result</th>
-                    </tr>
-                  </thead>
-                  <tbody id="batch-results-body">
-                    <!-- Les résultats seront injectés ici -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Tab Build -->
-            <div id="tab-build" class="tab-content" style="padding: 20px; display: none">
-              <p class="panel-subtitle">Generate an NFA from a Regular Expression.</p>
-
-              <div style="margin: 15px 0">
-                <input
-                  type="text"
-                  id="regex-input"
-                  placeholder="e.g.: a(a|b)*"
-                  spellcheck="false"
-                  style="
-                    padding: 8px 12px;
-                    border-radius: 8px;
-                    border: 2px solid var(--border-color);
-                    outline: none;
-                    width: 80%;
-                    font-family: monospace;
-                    text-align: center;
-                  "
-                />
-              </div>
-
-              <div class="controls">
-                <button class="btn-compile" onclick="generateAutomatonFromRegex()">
-                  <i class="fa-solid fa-gears"></i> Generate NFA
-                </button>
-              </div>
-
-              <div style="display: flex; gap: 10px; margin-top: 15px">
-                <button
-                  class="player-btn"
-                  onclick="removeEpsilonFromAutomaton()"
-                  title="Remove ε-transitions"
-                  style="flex: 1; padding: 10px 5px; font-size: 0.8rem; justify-content: center"
-                >
-                  <i class="fa-solid fa-eraser"></i> Remove ε
-                </button>
-                <button
-                  class="player-btn"
-                  onclick="determinizeAutomaton()"
-                  title="Determinize NFA"
-                  style="flex: 1; padding: 10px 5px; font-size: 0.8rem; justify-content: center"
-                >
-                  <i class="fa-solid fa-filter"></i> Determinize
-                </button>
-
-                <button
-                  class="player-btn"
-                  onclick="minimizeAutomaton()"
-                  title="Minimize DFA states"
-                  style="flex: 1; padding: 10px 5px; font-size: 0.8rem; justify-content: center"
-                >
-                  <i class="fa-solid fa-compress"></i> Minimize
-                </button>
-              </div>
-            </div>
-
-            <!-- Tab Analyze (Regex Extraction) -->
-            <!-- Tab Analyze -->
-            <div
-              id="tab-analyze"
-              class="tab-content"
-              style="padding: 15px; display: none; overflow-y: auto; box-sizing: border-box"
-            >
-              <!-- 1. Alphabet & Completeness (Ouvert par défaut) -->
-              <details class="accordion-card" open>
-                <summary>
-                  <span
-                    ><i
-                      class="fa-solid fa-font"
-                      style="margin-right: 8px; color: var(--brand-main)"
-                    ></i>
-                    Completeness</span
-                  >
-                  <i class="fa-solid fa-chevron-down"></i>
-                </summary>
-                <div class="accordion-body" style="text-align: center">
-                  <p class="panel-subtitle" style="margin-top: 0">
-                    Define &Sigma; to check missing transitions.
-                  </p>
-
-                  <div style="margin-top: 15px; text-align: left">
-                    <label style="font-size: 13px; font-weight: bold; color: var(--text-primary)"
-                      >Alphabet (&Sigma;):</label
-                    >
-                    <div style="display: flex; gap: 8px; margin-top: 5px">
-                      <input
-                        type="text"
-                        id="alphabet-input"
-                        placeholder="e.g.: a, b"
-                        autocomplete="off"
-                        style="
-                          flex: 1;
-                          padding: 8px 12px;
-                          border-radius: 6px;
-                          border: 1px solid var(--border-color);
-                          background: var(--editor-bg);
-                          font-family: monospace;
-                          outline: none;
-                        "
-                      />
-                      <button
-                        class="top-btn"
-                        onclick="extractAlphabetFromGraph()"
-                        title="Auto-detect from canvas"
-                        style="padding: 8px 12px"
-                      >
-                        <i class="fa-solid fa-rotate"></i>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div style="display: flex; gap: 10px; margin-top: 15px">
-                    <button
-                      class="player-btn"
-                      onclick="checkCompleteness()"
-                      style="
-                        flex: 1;
-                        justify-content: center;
-                        background-color: #fef3c7;
-                        color: #d97706;
-                        border-color: #fcd34d;
-                      "
-                    >
-                      <i class="fa-solid fa-magnifying-glass"></i> Check
-                    </button>
-                    <button
-                      class="btn-compile"
-                      onclick="makeAutomatonComplete()"
-                      style="flex: 1; justify-content: center"
-                    >
-                      <i class="fa-solid fa-fill-drip"></i> Complete
-                    </button>
-                  </div>
-
-                  <div
-                    id="completeness-result"
-                    style="
-                      display: none;
-                      margin-top: 15px;
-                      padding: 12px;
-                      border-radius: 6px;
-                      text-align: left;
-                      font-size: 0.9rem;
-                    "
-                  ></div>
-                </div>
-              </details>
-
-              <!-- 2. Regex Extraction -->
-              <details class="accordion-card">
-                <summary>
-                  <span
-                    ><i
-                      class="fa-solid fa-wand-magic-sparkles"
-                      style="margin-right: 8px; color: var(--brand-main)"
-                    ></i>
-                    Regex Extraction</span
-                  >
-                  <i class="fa-solid fa-chevron-down"></i>
-                </summary>
-                <div class="accordion-body" style="text-align: center">
-                  <p class="panel-subtitle" style="margin-top: 0">
-                    Extract the regular expression from the canvas.
-                  </p>
-
-                  <div style="margin-top: 15px">
-                    <button
-                      class="action-btn"
-                      id="btn-reveal-regex"
-                      onclick="handleRevealRegex()"
-                      style="width: 100%; justify-content: center"
-                    >
-                      <i class="fa-solid fa-eye"></i> Reveal Regex
-                    </button>
-                  </div>
-
-                  <div
-                    id="regex-result-container"
-                    style="display: none; margin-top: 15px; text-align: left"
-                  >
-                    <label style="font-size: 13px; font-weight: bold; color: var(--text-primary)"
-                      >Equivalent Regular Expression:</label
-                    >
-                    <div
-                      id="regex-output"
-                      style="
-                        margin-top: 8px;
-                        padding: 12px;
-                        background: var(--bg-main, #f1f5f9);
-                        border: 1px solid var(--border-color);
-                        border-radius: 6px;
-                        font-family: monospace;
-                        font-size: 1.1rem;
-                        color: var(--brand-main, #6366f1);
-                        text-align: center;
-                        word-break: break-all;
-                      "
-                    ></div>
-                    <button
-                      class="top-btn"
-                      onclick="
-                        document.getElementById('regex-result-container').style.display = 'none'
-                      "
-                      style="margin-top: 10px; width: 100%; justify-content: center"
-                    >
-                      <i class="fa-solid fa-eye-slash"></i> Hide
-                    </button>
-                  </div>
-                </div>
-              </details>
-
-              <!-- 3. Equivalence Check -->
-              <details class="accordion-card">
-                <summary>
-                  <span
-                    ><i
-                      class="fa-solid fa-scale-balanced"
-                      style="margin-right: 8px; color: var(--brand-main)"
-                    ></i>
-                    Equivalence Check</span
-                  >
-                  <i class="fa-solid fa-chevron-down"></i>
-                </summary>
-                <div class="accordion-body" style="text-align: center">
-                  <p class="panel-subtitle" style="margin-top: 0">
-                    Save this automaton, draw another one, and compare them.
-                  </p>
-
-                  <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px">
-                    <div style="display: flex; gap: 8px">
-                      <button
-                        class="player-btn"
-                        id="btn-save-ref"
-                        onclick="setReferenceAutomaton()"
-                        style="flex: 1; justify-content: center; background-color: var(--bg-main)"
-                      >
-                        <i class="fa-solid fa-thumbtack"></i> Save Ref (A)
-                      </button>
-                      <button
-                        class="player-btn"
-                        id="btn-view-ref"
-                        onclick="viewReferenceAutomaton()"
-                        style="
-                          flex: 1;
-                          justify-content: center;
-                          display: none;
-                          background-color: #e0e7ff;
-                          color: #4f46e5;
-                          border-color: #c7d2fe;
-                        "
-                      >
-                        <i class="fa-solid fa-eye"></i> View (A)
-                      </button>
-                    </div>
-                    <button
-                      class="btn-compile"
-                      id="btn-compare-automata"
-                      onclick="compareWithReference()"
-                      style="
-                        width: 100%;
-                        justify-content: center;
-                        opacity: 0.5;
-                        cursor: not-allowed;
-                      "
-                      disabled
-                    >
-                      <i class="fa-solid fa-code-compare"></i> Compare with (B)
-                    </button>
-                  </div>
-
-                  <div
-                    id="equiv-result-container"
-                    style="
-                      display: none;
-                      margin-top: 15px;
-                      padding: 12px;
-                      border-radius: 6px;
-                      text-align: left;
-                      font-size: 0.9rem;
-                    "
-                  ></div>
-                </div>
-              </details>
-            </div>
-          </div>
-
-          <!-- Guide Card -->
-          <details class="panel-card" style="cursor: pointer; padding: 15px">
-            <summary style="font-weight: bold; outline: none">
-              <i class="fa-solid fa-circle-info"></i> Guide
-            </summary>
-            <ul class="guide-list" style="margin-top: 15px; cursor: default">
-              <li>
-                <i class="fa-solid fa-mouse-pointer"></i> <strong>Click</strong> to create a new
-                state.
-              </li>
-              <li>
-                <i class="fa-solid fa-arrows-left-right"></i> <strong>Click</strong> two states in
-                sequence to create a transition.
-              </li>
-              <li>
-                <i class="fa-solid fa-right-long"></i> <strong>Right-click</strong> a state to
-                toggle <b>Final</b> state.
-              </li>
-              <li>
-                <i class="fa-solid fa-share"></i> <strong>Shift + Right-click</strong> a state to
-                set it as <b>Initial</b>.
-              </li>
-              <li>
-                <i class="fa-solid fa-circle-dot"></i> Final states are marked with a double circle.
-              </li>
-              <li>
-                <i class="fa-solid fa-pen"></i> <strong>Left-click</strong> a transition label to
-                edit its symbol.
-              </li>
-              <li>
-                <i class="fa-solid fa-arrows-up-down-left-right"></i> <strong>Drag</strong> any
-                state to reposition it.
-              </li>
-            </ul>
-          </details>
-        </div>
-
-        <div class="automata-canvas-panel">
-          <div class="canvas-panel">
-            <div class="top-menu-bar">
-              <button class="top-btn" onclick="clearAutomata()">
-                <i class="fa-solid fa-eraser"></i> Reset Automate
-              </button>
-
-              <button
-                class="player-btn"
-                onclick="relayoutAutomaton()"
-                title="Réordonner visuellement l'automate"
-              >
-                <i class="fa-solid fa-diagram-project"></i> Auto Layout
-              </button>
-
-              <button
-                class="player-btn"
-                id="share-btn-automata"
-                onclick="handleShareButtonClick(event)"
-                title="Partager l'automate"
-              >
-                <i class="fa-solid fa-share"></i> Share
-              </button>
-            </div>
-
-            <div id="automata-canvas" class="custom-canvas">
-              <svg id="auto-svg-main" style="width: 100%; height: 100%; display: block"></svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-turing" class="view-section" hidden style="display: none">
-        <div class="automata-side-panel">
-          <div class="panel-card text-center" style="padding: 0; overflow: hidden">
-            <div class="tabs-header" style="display: flex">
-              <button
-                class="tab-btn active"
-                onclick="switchTuringTab('test', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
-              >
-                <i class="fa-solid fa-vial"></i> Test
-              </button>
-              <button
-                class="tab-btn"
-                onclick="switchTuringTab('simulation', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
-              >
-                <i class="fa-solid fa-play"></i> Simulation
-              </button>
-              <button
-                class="tab-btn"
-                onclick="switchTuringTab('design', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
-              >
-                <i class="fa-solid fa-pen-ruler"></i> Design
-              </button>
-            </div>
-
-            <div id="turing-tab-test" class="tab-content" style="padding: 20px">
-              <p class="panel-subtitle">Test a word on the Turing machine.</p>
-              <div style="margin: 15px 0">
-                <input
-                  type="text"
-                  id="turing-word-input"
-                  placeholder="Enter a word (e.g. abb)"
-                  spellcheck="false"
-                  style="
-                    padding: 8px 12px;
-                    border-radius: 8px;
-                    border: 2px solid var(--border-color);
-                    width: 80%;
-                    font-family: monospace;
-                  "
-                />
-              </div>
-              <div class="controls">
-                <button class="btn-compile" onclick="testTuringWord()">
-                  <i class="fa-solid fa-play"></i> Test Word
-                </button>
-              </div>
-              <div
-                id="turing-test-result"
-                class="result-badge"
-                style="
-                  display: none;
-                  margin-top: 15px;
-                  padding: 10px;
-                  border-radius: 8px;
-                  font-weight: bold;
-                  text-align: left;
-                  font-size: 0.9rem;
-                "
-              ></div>
-            </div>
-
-            <div
-              id="turing-tab-simulation"
-              class="tab-content"
-              style="padding: 20px; display: none"
-            >
-              <p class="panel-subtitle">Configure the transition logic and test the machine.</p>
-              <div class="controls" style="display: flex; gap: 8px; flex-wrap: wrap">
-                <button class="player-btn" onclick="stepTuringWord()">
-                  <i class="fa-solid fa-forward-step"></i> Step
-                </button>
-                <button class="player-btn" onclick="runTuringWord()">
-                  <i class="fa-solid fa-play"></i> Run
-                </button>
-              </div>
-            </div>
-
-            <div id="turing-tab-design" class="tab-content" style="padding: 20px; display: none">
-              <p class="panel-subtitle">Design states and transitions for a Turing machine.</p>
-              <div class="controls">
-                <button class="btn-compile" onclick="clearTuringMachine()">
-                  <i class="fa-solid fa-eraser"></i> Reset Machine
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <details class="panel-card" style="cursor: pointer; padding: 15px">
-            <summary style="font-weight: bold; outline: none">
-              <i class="fa-solid fa-circle-info"></i> Guide
-            </summary>
-            <ul class="guide-list" style="margin-top: 15px; cursor: default">
-              <li>
-                <i class="fa-solid fa-mouse-pointer"></i> <strong>Click</strong> to create a state.
-              </li>
-              <li>
-                <i class="fa-solid fa-arrows-left-right"></i> <strong>Click</strong> two states to
-                create a transition.
-              </li>
-              <li>
-                <i class="fa-solid fa-right-long"></i> <strong>Right-click</strong> a state to
-                toggle final state.
-              </li>
-              <li>
-                <i class="fa-solid fa-share"></i> <strong>Shift + Right-click</strong> to set the
-                initial state.
-              </li>
-            </ul>
-          </details>
-        </div>
-
-        <div class="automata-canvas-panel">
-          <div class="canvas-panel">
-            <div class="top-menu-bar">
-              <button class="top-btn" onclick="clearTuringMachine()">
-                <i class="fa-solid fa-eraser"></i> Reset Machine
-              </button>
-            </div>
-
-            <div id="turing-canvas" class="custom-canvas">
-              <svg id="turing-svg-main" style="width: 100%; height: 100%; display: block"></svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-datastructures" class="view-section">
-        <!-- Left Panel: Controls and Selection -->
-        <div class="ds-side-panel" id="ds-left-panel">
-          <div class="panel-card ds-config-card">
-            <div class="ai-panel-header">
-              <h3><i class="fa-solid fa-layer-group"></i> Data Structures</h3>
-              <p id="ds-subtitle" class="panel-subtitle">
-                Ordered binary tree with fast lookup
-              </p>
-            </div>
-
-            <!-- Structure Dropdown -->
-            <select
-              id="ds-selector"
-              class="ds-select"
-              aria-label="Select Data Structure"
-              onchange="selectDataStructure(this.value)"
-            >
-              <option value="bst" selected>Binary Search Tree (BST)</option>
-              <option value="heap">Binary Heap (Min / Max)</option>
-              <option value="array">Array &amp; Sorting</option>
-              <option value="ll">Singly Linked List</option>
-              <option value="dll">Doubly Linked List</option>
-            </select>
-
-            <div id="ds-dynamic-controls" style="display: flex; flex-direction: column; gap: 12px">
-              <!-- Heap Max/Min Toggle -->
-              <div id="heap-mode-controls" class="ds-mode-switcher" style="display: none">
-                <button
-                  type="button"
-                  class="ds-mode-btn active"
-                  id="btn-heap-max"
-                  onclick="toggleHeapType('max')"
-                >
-                  Max-Heap
-                </button>
-                <button
-                  type="button"
-                  class="ds-mode-btn"
-                  id="btn-heap-min"
-                  onclick="toggleHeapType('min')"
-                >
-                  Min-Heap
-                </button>
-              </div>
-
-              <!-- 1. Node Operations (BST, Heap, LL, DLL) -->
-              <div id="ds-node-section" class="ai-section">
-                <div class="ai-section-label">1. Node Operations</div>
-                <input
-                  type="number"
-                  id="ds-value-input"
-                  placeholder="Enter value (e.g. 42)"
-                />
-                <div class="ai-btn-row">
-                  <button
-                    type="button"
-                    class="action-btn btn-compile"
-                    onclick="handleDynamicInsert()"
-                  >
-                    <i class="fa-solid fa-plus"></i> Insert
-                  </button>
-                  <button type="button" class="top-btn" onclick="handleDynamicDelete()">
-                    <i class="fa-solid fa-trash-can"></i> Delete
-                  </button>
-                </div>
-                <div id="ds-search-random-row" class="ai-btn-row">
-                  <button type="button" class="top-btn" onclick="handleDynamicSearch()">
-                    <i class="fa-solid fa-magnifying-glass"></i> Search
-                  </button>
-                  <button
-                    type="button"
-                    class="top-btn"
-                    onclick="handleDynamicBulkInsert()"
-                    title="Generate Random Data"
-                  >
-                    <i class="fa-solid fa-dice"></i> Random
-                  </button>
-                </div>
-              </div>
-
-              <!-- 1. Array Setup -->
-              <div id="data-setup-controls" class="ai-section" style="display: none">
-                <div class="ai-section-label">1. Array Setup</div>
-                <div class="ai-param-box">
-                  <div class="hud-label-row">
-                    <span class="hud-label">Array Size</span>
-                    <span id="array-size-val" class="hud-value">25</span>
-                  </div>
-                  <input
-                    type="range"
-                    id="slider-array-size"
-                    class="hud-range"
-                    min="5"
-                    max="100"
-                    value="25"
-                    oninput="updateArraySize(this.value)"
-                  />
-                </div>
-                <div class="ai-btn-stack">
-                  <button type="button" class="top-btn" onclick="handleDynamicBulkInsert()">
-                    <i class="fa-solid fa-dice"></i> Generate Random Array
-                  </button>
-                </div>
-              </div>
-
-              <!-- 2. Queries & Traversals (BST) -->
-              <div id="ds-bst-algo-section" class="ai-section">
-                <div class="ai-section-label">2. Queries &amp; Traversals</div>
-                <div id="ds-explore-controls" class="ai-btn-row">
-                  <button type="button" class="top-btn" onclick="handleDynamicFindMin()">
-                    <i class="fa-solid fa-arrow-down-short-wide"></i> Find Min
-                  </button>
-                  <button type="button" class="top-btn" onclick="handleDynamicFindMax()">
-                    <i class="fa-solid fa-arrow-up-wide-short"></i> Find Max
-                  </button>
-                </div>
-                <div id="ds-traversal-controls" class="ds-traversal-row">
-                  <select
-                    id="ds-traversal-select"
-                    class="ds-select"
-                    aria-label="Tree Traversal Order"
-                  >
-                    <option value="inorder" selected>In-Order Traversal</option>
-                    <option value="preorder">Pre-Order Traversal</option>
-                    <option value="postorder">Post-Order Traversal</option>
-                    <option value="levelorder">BFS (Level-Order)</option>
-                  </select>
-                  <button
-                    type="button"
-                    class="action-btn ai-btn-secondary-run ds-traversal-run-btn"
-                    onclick="handleSelectedTraversal()"
-                    title="Run Selected Traversal"
-                  >
-                    <i class="fa-solid fa-play"></i> Run
-                  </button>
-                </div>
-              </div>
-
-              <!-- 2. Sorting Algorithms (Array) -->
-              <div id="ds-sorting-controls" class="ai-section" style="display: none">
-                <div class="ai-section-label">2. Sorting Algorithms</div>
-                <div class="ai-btn-row">
-                  <button
-                    type="button"
-                    class="action-btn btn-compile"
-                    onclick="startBubbleSort()"
-                  >
-                    <i class="fa-solid fa-sort-amount-up"></i> Bubble Sort
-                  </button>
-                  <button
-                    type="button"
-                    class="action-btn ai-btn-secondary-run"
-                    onclick="startInsertionSort()"
-                  >
-                    <i class="fa-solid fa-arrow-down-short-wide"></i> Insertion
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Guide & Complexity Card -->
-          <div class="panel-card ds-guide-card">
-            <h3><i class="fa-solid fa-circle-info"></i> How it works</h3>
-
-            <div id="ds-guide-bst">
-              <ul class="guide-list">
-                <li>
-                  <i class="fa-solid fa-code-branch"></i>
-                  <span>Left subtree holds values <strong>&lt; node</strong>; right holds <strong>&gt; node</strong>.</span>
-                </li>
-                <li>
-                  <i class="fa-solid fa-magnifying-glass"></i>
-                  <span>Use <strong>Insert</strong>, <strong>Search</strong>, or <strong>Delete</strong> to step through comparisons.</span>
-                </li>
-                <li>
-                  <i class="fa-solid fa-route"></i>
-                  <span>Run traversals to inspect visiting sequences below the canvas.</span>
-                </li>
-              </ul>
-              <div class="ds-complexity-row">
-                <span class="ds-complexity-badge">Avg Search <code>O(log n)</code></span>
-                <span class="ds-complexity-badge">Worst <code>O(n)</code></span>
-              </div>
-            </div>
-
-            <div id="ds-guide-heap" style="display: none">
-              <ul class="guide-list">
-                <li>
-                  <i class="fa-solid fa-arrow-up-wide-short"></i>
-                  <span><strong>Max-Heap</strong> keeps the largest key at root; <strong>Min-Heap</strong> keeps the smallest.</span>
-                </li>
-                <li>
-                  <i class="fa-solid fa-plus"></i>
-                  <span><strong>Insert</strong> appends a leaf and sifts up; <strong>Delete</strong> sifts down.</span>
-                </li>
-              </ul>
-              <div class="ds-complexity-row">
-                <span class="ds-complexity-badge">Peek Root <code>O(1)</code></span>
-                <span class="ds-complexity-badge">Insert/Pop <code>O(log n)</code></span>
-              </div>
-            </div>
-
-            <div id="ds-guide-array" style="display: none">
-              <ul class="guide-list">
-                <li>
-                  <i class="fa-solid fa-sliders"></i>
-                  <span>Adjust <strong>Array Size</strong> or generate a fresh unsorted array.</span>
-                </li>
-                <li>
-                  <i class="fa-solid fa-arrow-down-short-wide"></i>
-                  <span>Run <strong>Bubble Sort</strong> or <strong>Insertion</strong> and scrub through swaps below.</span>
-                </li>
-              </ul>
-              <div class="ds-complexity-row">
-                <span class="ds-complexity-badge">Bubble <code>O(n²)</code></span>
-                <span class="ds-complexity-badge">Insertion <code>O(n²)</code></span>
-              </div>
-            </div>
-
-            <div id="ds-guide-ll" style="display: none">
-              <ul class="guide-list">
-                <li>
-                  <i class="fa-solid fa-link"></i>
-                  <span>Nodes store a value and a single <code>next</code> pointer to their successor.</span>
-                </li>
-                <li>
-                  <i class="fa-solid fa-plus"></i>
-                  <span><strong>Insert</strong> traverses from head to tail; <strong>Delete</strong> relinks the predecessor.</span>
-                </li>
-              </ul>
-              <div class="ds-complexity-row">
-                <span class="ds-complexity-badge">Append <code>O(n)</code></span>
-                <span class="ds-complexity-badge">Delete <code>O(n)</code></span>
-              </div>
-            </div>
-
-            <div id="ds-guide-dll" style="display: none">
-              <ul class="guide-list">
-                <li>
-                  <i class="fa-solid fa-arrows-left-right"></i>
-                  <span>Each node maintains both <code>prev</code> and <code>next</code> pointers.</span>
-                </li>
-                <li>
-                  <i class="fa-solid fa-trash-can"></i>
-                  <span>Deletion updates both neighboring links cleanly in-place.</span>
-                </li>
-              </ul>
-              <div class="ds-complexity-row">
-                <span class="ds-complexity-badge">Bidirectional <code>O(1)</code> relink</span>
-                <span class="ds-complexity-badge">Lookup <code>O(n)</code></span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Panel: Visualization Canvas & Docked HUD -->
-        <div class="automata-canvas-panel">
-          <div class="canvas-panel" id="ds-right-panel">
-            <div class="graph-panel-header">
-              <div class="graph-header-left">
-                <h2 id="ds-canvas-title" class="graph-panel-title">Binary Search Tree</h2>
-              </div>
-              <div class="graph-header-actions">
-                <button
-                  type="button"
-                  id="btn-ds-theory"
-                  class="top-btn"
-                  onclick="openDSTheory()"
-                >
-                  <i class="fa-solid fa-book-open"></i> Theory
-                </button>
-                <button
-                  type="button"
-                  class="top-btn icon-btn-menu"
-                  onclick="handleDynamicClear()"
-                  data-tooltip="Clear Board"
-                  title="Clear Board"
-                >
-                  <i class="fa-solid fa-eraser"></i>
-                </button>
-              </div>
-            </div>
-
-            <div
-              id="ds-canvas-container"
-              class="custom-canvas"
-              style="
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                position: relative;
-              "
-            >
-              <p id="ds-placeholder-text" style="color: var(--text-muted); font-weight: 600">
-                Insert a value or click Random to build the tree.
-              </p>
-              <svg id="ds-svg-canvas" style="width: 100%; height: 100%">
-                <g id="ds-viewport"></g>
-              </svg>
-              <div
-                id="ds-dom-canvas"
-                style="display: none; width: 100%; height: 100%; padding: 20px"
-              ></div>
-            </div>
-
-            <!-- Docked BST Traversal Sequence -->
-            <div id="ds-traversal-output" style="display: none"></div>
-
-            <!-- Docked Status Bar (Linked List & Doubly Linked List) -->
-            <div id="ds-status-bar" style="display: none">
-              <i class="fa-solid fa-compass" style="color: var(--brand-main)"></i>
-              <div id="ds-info-panel"></div>
-            </div>
-
-            <!-- Docked BST / Heap Animation HUD -->
-            <div id="bst-player-controls" class="glass-hud docked-hud" style="display: none">
-              <div class="hud-content">
-                <div class="hud-top-row">
-                  <div class="hud-status-badge">
-                    <i class="fa-solid fa-compass"></i>
-                    <span id="bst-log-display">Ready</span>
-                  </div>
-
-                  <div class="hud-sliders-row">
-                    <div class="hud-slider-group">
-                      <div class="hud-label-row">
-                        <span class="hud-label">Step</span>
-                        <span id="bst-step-counter" class="hud-value">0 / 0</span>
-                      </div>
-                      <input
-                        type="range"
-                        id="bst-timeline-slider"
-                        min="-1"
-                        max="0"
-                        value="-1"
-                        class="hud-range"
-                        title="Timeline"
-                      />
-                    </div>
-
-                    <div class="hud-slider-group">
-                      <div class="hud-label-row">
-                        <span class="hud-label">Speed</span>
-                        <span id="bst-speed-val" class="hud-value">x1.0</span>
-                      </div>
-                      <input
-                        type="range"
-                        id="bst-speed-slider"
-                        min="0.25"
-                        max="4"
-                        step="0.25"
-                        value="1"
-                        class="hud-range"
-                        title="Playback Speed"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="hud-buttons-row">
-                  <div class="hud-playback-group">
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-icon"
-                      id="bst-btn-prev"
-                      title="Step Backward"
-                    >
-                      <i class="fa-solid fa-backward-step"></i>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-play"
-                      id="bst-btn-play"
-                      title="Play / Pause"
-                    >
-                      <i class="fa-solid fa-play"></i>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-icon"
-                      id="bst-btn-next"
-                      title="Step Forward"
-                    >
-                      <i class="fa-solid fa-forward-step"></i>
-                    </button>
-
-                    <div class="hud-btn-divider"></div>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-stop"
-                      id="bst-btn-stop"
-                      title="Stop Animation"
-                    >
-                      <i class="fa-solid fa-stop"></i> Stop
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-reset"
-                      id="bst-btn-reset"
-                      title="Reset Animation"
-                    >
-                      <i class="fa-solid fa-rotate-left"></i> Reset
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Docked Array Animation HUD -->
-            <div id="array-player-controls" class="glass-hud docked-hud" style="display: none">
-              <div class="hud-content">
-                <div class="hud-top-row">
-                  <div class="hud-status-badge">
-                    <i class="fa-solid fa-compass"></i>
-                    <span id="array-log-display">Ready</span>
-                  </div>
-
-                  <div class="hud-sliders-row">
-                    <div class="hud-slider-group">
-                      <div class="hud-label-row">
-                        <span class="hud-label">Step</span>
-                        <span id="array-step-counter" class="hud-value">0 / 0</span>
-                      </div>
-                      <input
-                        type="range"
-                        id="array-timeline-slider"
-                        min="-1"
-                        max="0"
-                        value="-1"
-                        class="hud-range"
-                        title="Timeline"
-                      />
-                    </div>
-
-                    <div class="hud-slider-group">
-                      <div class="hud-label-row">
-                        <span class="hud-label">Speed</span>
-                        <span id="array-speed-val" class="hud-value">x1.0</span>
-                      </div>
-                      <input
-                        type="range"
-                        id="array-speed-slider"
-                        min="0.25"
-                        max="4"
-                        step="0.25"
-                        value="1"
-                        class="hud-range"
-                        title="Playback Speed"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="hud-buttons-row">
-                  <div class="hud-playback-group">
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-icon"
-                      id="array-btn-prev"
-                      title="Step Backward"
-                    >
-                      <i class="fa-solid fa-backward-step"></i>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-play"
-                      id="array-btn-play"
-                      title="Play / Pause"
-                    >
-                      <i class="fa-solid fa-play"></i>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-icon"
-                      id="array-btn-next"
-                      title="Step Forward"
-                    >
-                      <i class="fa-solid fa-forward-step"></i>
-                    </button>
-
-                    <div class="hud-btn-divider"></div>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-stop"
-                      id="array-btn-stop"
-                      title="Stop Animation"
-                    >
-                      <i class="fa-solid fa-stop"></i> Stop
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-reset"
-                      id="array-btn-reset"
-                      title="Reset Animation"
-                    >
-                      <i class="fa-solid fa-rotate-left"></i> Reset
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-ai" class="view-section">
-        <!-- Left Side Panel (Structured Controls & Guide) -->
-        <div class="ai-side-panel">
-          <div class="panel-card ai-config-card">
-            <div class="ai-panel-header">
-              <h3><i class="fa-solid fa-microchip"></i> AI &amp; Algos</h3>
-              <p id="ai-algo-subtitle" class="panel-subtitle">
-                Game-tree search with optional pruning
-              </p>
-            </div>
-
-            <!-- Segmented Algorithm Switcher -->
-            <div class="ai-algo-switcher" role="tablist" aria-label="AI Algorithms">
-              <button
-                type="button"
-                class="ai-algo-tab active"
-                data-algo="minimax"
-                role="tab"
-                aria-selected="true"
-                onclick="switchAiAlgorithm('minimax')"
-              >
-                Minimax
-              </button>
-              <button
-                type="button"
-                class="ai-algo-tab"
-                data-algo="kmeans"
-                role="tab"
-                aria-selected="false"
-                onclick="switchAiAlgorithm('kmeans')"
-              >
-                K-Means
-              </button>
-              <button
-                type="button"
-                class="ai-algo-tab"
-                data-algo="knn"
-                role="tab"
-                aria-selected="false"
-                onclick="switchAiAlgorithm('knn')"
-              >
-                K-NN
-              </button>
-            </div>
-
-            <!-- 1. Setup & Parameters -->
-            <div class="ai-section">
-              <div class="ai-section-label">1. Setup &amp; Parameters</div>
-
-              <!-- Dynamic Parameter (Depth for Minimax, K for K-Means) -->
-              <div id="ai-param-container" class="ai-param-box">
-                <div class="hud-label-row">
-                  <span id="ai-param-label" class="hud-label">Tree Depth</span>
-                  <span id="ai-param-val" class="hud-value">3</span>
-                </div>
-                <input
-                  type="range"
-                  id="ai-depth-slider"
-                  class="hud-range"
-                  min="2"
-                  max="6"
-                  step="1"
-                  value="3"
-                />
-              </div>
-
-              <!-- K-NN Neighbors Slider -->
-              <div id="ai-knn-param-container" class="ai-param-box" style="display: none">
-                <div class="hud-label-row">
-                  <span class="hud-label">Neighbors (K)</span>
-                  <span id="knn-k-val" class="hud-value">3</span>
-                </div>
-                <input
-                  type="range"
-                  id="knn-k-slider"
-                  class="hud-range"
-                  min="1"
-                  max="15"
-                  step="2"
-                  value="3"
-                  oninput="document.getElementById('knn-k-val').textContent = this.value"
-                />
-              </div>
-
-              <div id="ai-minimax-setup" class="ai-btn-stack">
-                <button
-                  type="button"
-                  class="top-btn"
-                  onclick="
-                    window.aiApp.generateTree(document.getElementById('ai-depth-slider').value)
-                  "
-                >
-                  <i class="fa-solid fa-sitemap"></i> Generate Tree
-                </button>
-              </div>
-
-              <div id="ai-kmeans-setup" class="ai-btn-stack" style="display: none">
-                <button
-                  type="button"
-                  class="top-btn"
-                  onclick="window.aiApp.generateRandomPoints()"
-                >
-                  <i class="fa-solid fa-braille"></i> Scatter Random Points
-                </button>
-              </div>
-
-              <div id="ai-knn-setup" class="ai-btn-row" style="display: none">
-                <button
-                  type="button"
-                  class="top-btn"
-                  onclick="window.aiApp.generateTrainingData()"
-                >
-                  <i class="fa-solid fa-braille"></i> Scatter Data
-                </button>
-                <button type="button" class="top-btn" onclick="window.aiApp.spawnTargetPoint()">
-                  <i class="fa-solid fa-crosshairs"></i> Add Target
-                </button>
-              </div>
-            </div>
-
-            <!-- 2. Run Algorithm -->
-            <div class="ai-section">
-              <div class="ai-section-label">2. Run Algorithm</div>
-
-              <div id="ai-minimax-controls" class="ai-btn-row">
-                <button
-                  type="button"
-                  class="action-btn btn-compile"
-                  onclick="window.aiApp.runMinimax(false)"
-                >
-                  <i class="fa-solid fa-play"></i> Minimax
-                </button>
-                <button
-                  type="button"
-                  class="action-btn ai-btn-secondary-run"
-                  onclick="window.aiApp.runMinimax(true)"
-                >
-                  <i class="fa-solid fa-scissors"></i> Alpha-Beta
-                </button>
-              </div>
-
-              <div id="ai-kmeans-controls" class="ai-btn-stack" style="display: none">
-                <button
-                  type="button"
-                  class="action-btn btn-compile"
-                  onclick="window.aiApp.runKMeans()"
-                >
-                  <i class="fa-solid fa-object-group"></i> Run K-Means Clustering
-                </button>
-              </div>
-
-              <div id="ai-knn-controls" class="ai-btn-stack" style="display: none">
-                <button
-                  type="button"
-                  class="action-btn btn-compile"
-                  onclick="window.aiApp.runKNN(document.getElementById('knn-k-slider').value)"
-                >
-                  <i class="fa-solid fa-magnifying-glass-chart"></i> Run K-NN Classification
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Guide & Legend Card -->
-          <div class="panel-card ai-guide-card">
-            <h3><i class="fa-solid fa-circle-info"></i> How it works</h3>
-
-            <!-- Minimax Guide -->
-            <div id="ai-minimax-guide">
-              <ul class="guide-list">
-                <li>
-                  <i class="fa-solid fa-sitemap"></i>
-                  <span
-                    ><strong>Generate Tree</strong> builds a random game tree at the chosen
-                    depth.</span
-                  >
-                </li>
-                <li>
-                  <i class="fa-solid fa-play"></i>
-                  <span><strong>Minimax</strong> explores every branch to find the optimal score.</span>
-                </li>
-                <li>
-                  <i class="fa-solid fa-scissors"></i>
-                  <span
-                    ><strong>Alpha-Beta</strong> prunes branches that cannot beat the current
-                    bound.</span
-                  >
-                </li>
-              </ul>
-              <div class="ai-legend">
-                <span class="ai-legend-item">
-                  <span class="ai-swatch ai-swatch-square" style="border: 2px solid #e74c3c"></span>
-                  MAX node
-                </span>
-                <span class="ai-legend-item">
-                  <span class="ai-swatch" style="border: 2px solid #3498db"></span> MIN node
-                </span>
-                <span class="ai-legend-item">
-                  <span class="ai-swatch ai-swatch-dashed"></span> Pruned
-                </span>
-              </div>
-            </div>
-
-            <!-- K-Means Guide -->
-            <div id="ai-kmeans-guide" style="display: none">
-              <ul class="guide-list">
-                <li>
-                  <i class="fa-solid fa-braille"></i>
-                  <span
-                    ><strong>Scatter Points</strong> places 150 unlabeled data points on the
-                    canvas.</span
-                  >
-                </li>
-                <li>
-                  <i class="fa-solid fa-sliders"></i>
-                  <span>Choose <strong>K</strong> centroids with the slider above.</span>
-                </li>
-                <li>
-                  <i class="fa-solid fa-object-group"></i>
-                  <span
-                    ><strong>Run Clustering</strong> assigns points and shifts centroids until
-                    convergence.</span
-                  >
-                </li>
-              </ul>
-              <div class="ai-legend">
-                <span class="ai-legend-item">
-                  <span class="ai-swatch" style="background: #3b82f6"></span> Data point
-                </span>
-                <span class="ai-legend-item">
-                  <span
-                    class="ai-swatch ai-swatch-square"
-                    style="background: #ef4444; border: 2px solid #1e293b"
-                  ></span>
-                  Centroid
-                </span>
-              </div>
-            </div>
-
-            <!-- K-NN Guide -->
-            <div id="ai-knn-guide" style="display: none">
-              <ul class="guide-list">
-                <li>
-                  <i class="fa-solid fa-braille"></i>
-                  <span
-                    ><strong>Scatter Data</strong> generates labeled Class A &amp; Class B
-                    points.</span
-                  >
-                </li>
-                <li>
-                  <i class="fa-solid fa-crosshairs"></i>
-                  <span
-                    ><strong>Add Target</strong> places a point you can drag anywhere on the
-                    canvas.</span
-                  >
-                </li>
-                <li>
-                  <i class="fa-solid fa-magnifying-glass-chart"></i>
-                  <span><strong>Run K-NN</strong> votes using the K closest neighbors.</span>
-                </li>
-              </ul>
-              <div class="ai-legend">
-                <span class="ai-legend-item">
-                  <span class="ai-swatch" style="background: #3b82f6"></span> Class A
-                </span>
-                <span class="ai-legend-item">
-                  <span class="ai-swatch" style="background: #f97316"></span> Class B
-                </span>
-                <span class="ai-legend-item">
-                  <span
-                    class="ai-swatch"
-                    style="background: #94a3b8; border: 2px solid #1e293b"
-                  ></span>
-                  Target
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Canvas Panel -->
-        <div class="automata-canvas-panel">
-          <div class="canvas-panel" id="ai-right-panel">
-            <div class="graph-panel-header">
-              <div class="graph-header-left">
-                <h2 id="ai-canvas-title" class="graph-panel-title">Minimax &amp; Alpha-Beta</h2>
-              </div>
-              <div class="graph-header-actions">
-                <button
-                  type="button"
-                  class="top-btn icon-btn-menu"
-                  onclick="window.aiApp.clearCanvas()"
-                  data-tooltip="Clear Canvas"
-                  title="Clear Canvas"
-                >
-                  <i class="fa-solid fa-eraser"></i>
-                </button>
-              </div>
-            </div>
-
-            <div id="ai-canvas" class="custom-canvas">
-              <svg id="ai-svg-main" style="width: 100%; height: 100%; display: block"></svg>
-            </div>
-
-            <!-- Docked Animation Controls Bar (matches Graphs HUD) -->
-            <div id="ai-playback-controls" class="glass-hud docked-hud" style="display: none">
-              <div class="hud-content">
-                <div class="hud-top-row">
-                  <div class="hud-status-badge">
-                    <i class="fa-solid fa-compass"></i>
-                    <span id="ai-log-display">Ready</span>
-                  </div>
-
-                  <div class="hud-sliders-row">
-                    <div class="hud-slider-group">
-                      <div class="hud-label-row">
-                        <span class="hud-label">Step</span>
-                        <span id="ai-step-counter" class="hud-value">0 / 0</span>
-                      </div>
-                      <input
-                        type="range"
-                        id="ai-timeline-slider"
-                        min="0"
-                        max="0"
-                        value="0"
-                        class="hud-range"
-                        title="Timeline"
-                      />
-                    </div>
-
-                    <div class="hud-slider-group">
-                      <div class="hud-label-row">
-                        <span class="hud-label">Speed</span>
-                        <span id="ai-speed-val" class="hud-value">x1.0</span>
-                      </div>
-                      <input
-                        type="range"
-                        id="ai-speed-slider"
-                        min="0.25"
-                        max="4"
-                        step="0.25"
-                        value="1"
-                        class="hud-range"
-                        title="Playback Speed"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="hud-buttons-row">
-                  <div class="hud-playback-group">
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-icon"
-                      id="ai-btn-prev"
-                      onclick="window.aiApp.stepBackward()"
-                      title="Step Backward"
-                    >
-                      <i class="fa-solid fa-backward-step"></i>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-play"
-                      id="btn-ai-playpause"
-                      onclick="window.aiApp.togglePlayPause()"
-                      title="Play / Pause"
-                    >
-                      <i class="fa-solid fa-pause"></i>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-icon"
-                      id="ai-btn-next"
-                      onclick="window.aiApp.stepForward()"
-                      title="Step Forward"
-                    >
-                      <i class="fa-solid fa-forward-step"></i>
-                    </button>
-
-                    <div class="hud-btn-divider"></div>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-stop"
-                      id="ai-btn-stop"
-                      onclick="window.aiApp.stopAnimation()"
-                      title="Stop Animation"
-                    >
-                      <i class="fa-solid fa-stop"></i> Stop
-                    </button>
-
-                    <button
-                      type="button"
-                      class="hud-btn hud-btn-reset"
-                      id="ai-btn-reset"
-                      onclick="window.aiApp.resetAnimation()"
-                      title="Reset Animation"
-                    >
-                      <i class="fa-solid fa-rotate-left"></i> Reset
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-compression" class="view-section">
-        <div class="automata-side-panel">
-          <div class="panel-card text-center" style="padding: 20px">
-            <h3><i class="fa-solid fa-file-zipper"></i> Compression</h3>
-            <p class="panel-subtitle">Select and visualize algorithms.</p>
-
-            <div style="margin: 15px 0">
-              <select
-                id="compression-selector"
-                style="
-                  padding: 8px;
-                  border-radius: 6px;
-                  width: 100%;
-                  border: 2px solid var(--border-color);
-                  background: var(--editor-bg);
-                  color: var(--text-primary);
-                "
-              >
-                <option value="huffman" selected>Huffman Coding</option>
-              </select>
-            </div>
-
-            <div
-              class="controls"
-              style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px"
-            >
-              <textarea
-                id="compression-text-input"
-                rows="4"
-                placeholder="Texte à compresser..."
-                style="
-                  width: 100%;
-                  padding: 10px;
-                  border-radius: 6px;
-                  border: 1px solid var(--border-color);
-                  background: var(--editor-bg);
-                  color: var(--text-primary);
-                  font-family: monospace;
-                "
-              >
-this is an example of a huffman tree</textarea>
-
-              <button
-                id="btn-run-compression"
-                class="player-btn"
-                style="
-                  width: 100%;
-                  justify-content: center;
-                  background: var(--primary-blue);
-                  color: var(--text-primary);
-                "
-              >
-                <i class="fa-solid fa-play"></i> Run Compression
-              </button>
-
-              <button
-                id="btn-huffman-theory"
-                class="action-btn"
-                onclick="openHuffmanTheory()"
-                style="
-                  width: 100%;
-                  justify-content: center;
-                  background: #10b981;
-                  color: white;
-                  border-color: #059669;
-                  box-shadow: 0 4px 0 #059669;
-                "
-              >
-                <i class="fa-solid fa-book-open"></i> Read Theory
-              </button>
-            </div>
-
-            <div
-              class="panel-card"
-              style="
-                margin-top: 15px;
-                padding: 0;
-                overflow: hidden;
-                border: 1px solid var(--border-color);
-                border-radius: 8px;
-                background: var(--editor-bg);
-              "
-            >
-              <div
-                style="
-                  display: flex;
-                  border-bottom: 1px solid var(--border-color);
-                  background: var(--bg-dark);
-                "
-              >
-                <button
-                  id="comp-tab-dico"
-                  style="
-                    flex: 1;
-                    padding: 12px 10px;
-                    background: transparent;
-                    border: none;
-                    color: var(--primary-blue);
-                    font-weight: bold;
-                    cursor: pointer;
-                    border-bottom: 2px solid var(--primary-blue);
-                    transition: all 0.2s;
-                  "
-                >
-                  <i class="fa-solid fa-table"></i> Codes
-                </button>
-                <button
-                  id="comp-tab-stats"
-                  style="
-                    flex: 1;
-                    padding: 12px 10px;
-                    background: transparent;
-                    border: none;
-                    color: var(--text-muted);
-                    font-weight: 600;
-                    cursor: pointer;
-                    border-bottom: 2px solid transparent;
-                    transition: all 0.2s;
-                  "
-                >
-                  <i class="fa-solid fa-chart-pie"></i> Stats
-                </button>
-              </div>
-
-              <div id="comp-content-dico" style="padding: 15px; display: block">
-                <div id="freq-table-wrapper" style="max-height: 200px; overflow-y: auto">
-                  <table
-                    style="
-                      width: 100%;
-                      border-collapse: collapse;
-                      font-family: monospace;
-                      font-size: 0.85em;
-                    "
-                  >
-                    <thead>
-                      <tr style="border-bottom: 1px solid var(--border-color); text-align: left">
-                        <th style="padding: 4px; color: var(--text-muted)">Char</th>
-                        <th style="padding: 4px; color: var(--text-muted)">Freq</th>
-                        <th style="padding: 4px; color: var(--text-muted)">Code</th>
-                      </tr>
-                    </thead>
-                    <tbody id="freq-table-body">
-                      <tr>
-                        <td
-                          colspan="3"
-                          style="text-align: center; color: var(--text-muted); padding: 10px"
-                        >
-                          No data
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div id="comp-content-stats" style="padding: 15px; display: none">
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    margin-top: 5px;
-                    color: var(--text-primary);
-                  "
-                >
-                  <span>Original Size :</span> <strong id="stat-original">-</strong>
-                </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    margin-top: 10px;
-                    color: var(--text-primary);
-                  "
-                >
-                  <span>Compressed Size :</span> <strong id="stat-compressed">-</strong>
-                </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    margin-top: 15px;
-                    padding-top: 15px;
-                    border-top: 1px dashed var(--border-color);
-                    color: var(--primary-blue);
-                    font-weight: bold;
-                    font-size: 1.1em;
-                  "
-                >
-                  <span>Ratio :</span> <span id="stat-ratio">-</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="automata-canvas-panel">
-          <div class="canvas-panel">
-            <div class="top-menu-bar">
-              <button
-                class="top-btn"
-                onclick="
-                  if (window.activeEditor && window.activeEditor.clearCanvas)
-                    window.activeEditor.clearCanvas();
-                "
-              >
-                <i class="fa-solid fa-eraser"></i> Clear Canvas
-              </button>
-            </div>
-
-            <div id="compression-canvas-container" class="custom-canvas" style="position: relative">
-              <style>
-                /* Rend les arêtes et leurs textes complètement ignorés par la souris */
-                #compression-svg-main .edge-hit,
-                #compression-svg-main .edge-weight,
-                #compression-svg-main .edge-line,
-                #compression-svg-main .edge {
-                  pointer-events: none !important;
-                }
-              </style>
-              <div
-                id="huffman-table-container"
-                style="
-                  position: absolute;
-                  top: 15px;
-                  right: 15px;
-                  background: var(--canvas-bg);
-                  padding: 12px;
-                  border-radius: 8px;
-                  z-index: 10;
-                  display: none;
-                  border: 1px solid var(--border-color);
-                  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-                "
-              >
-                <h4 style="margin: 0 0 10px 0; font-size: 13px">
-                  <i class="fa-solid fa-table"></i> Dictionnaire
-                </h4>
-                <div
-                  id="huffman-table-wrapper"
-                  style="display: flex; gap: 6px; flex-wrap: wrap; max-width: 400px"
-                ></div>
-              </div>
-
-              <svg
-                id="compression-svg-main"
-                style="width: 100%; height: 100%; display: block"
-              ></svg>
-
-              <div
-                id="comp-player-controls"
-                class="glass-hud"
-                style="
-                  display: none;
-                  position: absolute;
-                  bottom: 20px;
-                  left: 50%;
-                  transform: translateX(-50%);
-                  z-index: 100;
-                  width: min(440px, calc(100% - 20px));
-                "
-              >
-                <div class="hud-status-badge">
-                  <i class="fa-solid fa-compass"></i>
-                  <span id="comp-log-display">Prêt à compresser</span>
-                </div>
-
-                <div class="hud-content">
-                  <div class="hud-sliders-row" style="display: flex; gap: 15px">
-                    <div class="hud-slider-group" style="flex-grow: 1">
-                      <div
-                        class="hud-label-row"
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          font-size: 0.8em;
-                          color: var(--text-muted);
-                        "
-                      >
-                        <span class="hud-label">Step</span>
-                        <span id="comp-step-counter" class="hud-value">0 / 0</span>
-                      </div>
-                      <input
-                        type="range"
-                        id="comp-timeline-slider"
-                        min="0"
-                        max="0"
-                        value="0"
-                        class="hud-range"
-                        title="Timeline"
-                        style="width: 100%"
-                      />
-                    </div>
-
-                    <div class="hud-slider-group" style="width: 100px">
-                      <div
-                        class="hud-label-row"
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          font-size: 0.8em;
-                          color: var(--text-muted);
-                        "
-                      >
-                        <span class="hud-label">Speed</span>
-                        <span id="comp-speed-val" class="hud-value">x1.0</span>
-                      </div>
-                      <input
-                        type="range"
-                        id="comp-speed-slider"
-                        min="0.25"
-                        max="4"
-                        step="0.25"
-                        value="1"
-                        class="hud-range"
-                        title="Playback Speed"
-                        style="width: 100%"
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    class="hud-buttons-row"
-                    style="
-                      display: flex;
-                      justify-content: center;
-                      align-items: center;
-                      gap: 10px;
-                      margin-top: 10px;
-                    "
-                  >
-                    <button class="hud-btn hud-btn-icon" id="comp-btn-prev" title="Step Backward">
-                      <i class="fa-solid fa-backward-step"></i>
-                    </button>
-                    <button class="hud-btn hud-btn-play" id="comp-btn-play" title="Play / Pause">
-                      <i class="fa-solid fa-play"></i>
-                    </button>
-                    <button class="hud-btn hud-btn-icon" id="comp-btn-next" title="Step Forward">
-                      <i class="fa-solid fa-forward-step"></i>
-                    </button>
-                    <div
-                      class="hud-btn-divider"
-                      style="
-                        width: 1px;
-                        height: 20px;
-                        background: var(--border-color);
-                        margin: 0 5px;
-                      "
-                    ></div>
-                    <button class="hud-btn hud-btn-stop" id="comp-btn-stop" title="Stop Animation">
-                      <i class="fa-solid fa-stop"></i> Stop
-                    </button>
-                    <button
-                      class="hud-btn hud-btn-reset"
-                      id="comp-btn-reset"
-                      title="Reset Animation"
-                    >
-                      <i class="fa-solid fa-rotate-left"></i> Reset
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="generator-modal" class="modal-overlay" style="display: none">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3 id="generator-title">Generate Graph</h3>
-          <button id="btn-close-generator" class="icon-btn">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div id="gen-param-nodes" class="gen-field" style="margin-bottom: 15px">
-            <label style="font-size: 13px; display: block; margin-bottom: 5px"
-              >Number of nodes:</label
-            >
-            <input
-              type="number"
-              id="gen-input-nodes"
-              value="5"
-              min="1"
-              max="50"
-              style="
-                width: 100%;
-                padding: 8px;
-                border-radius: 6px;
-                border: 1px solid var(--canvas-border);
-                background: var(--editor-bg);
-                color: var(--text-primary);
-              "
-            />
-          </div>
-
-          <div style="display: flex; gap: 15px; margin-bottom: 20px">
-            <label style="font-size: 13px; display: flex; align-items: center; gap: 6px">
-              <input type="checkbox" id="gen-input-weighted" /> Weighted edges
-            </label>
-            <label style="font-size: 13px; display: flex; align-items: center; gap: 6px">
-              <input type="checkbox" id="gen-input-directed" /> Directed edges
-            </label>
-          </div>
-
-          <div style="text-align: right">
-            <button id="btn-cancel-gen" class="player-btn" style="margin-right: 10px">
-              Cancel
-            </button>
-            <button id="btn-submit-gen" class="player-btn btn-play-active">Generate</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal for Algorithm Theory -->
-    <div id="theory-modal" class="modal" style="display: none">
-      <div class="modal-content theory-modal-content">
-        <div class="theory-modal-header">
-          <h3 style="margin: 0; color: var(--text-primary)">
-            <i class="fa-solid fa-graduation-cap"></i> Algorithm Theory
-          </h3>
-          <button id="btn-close-theory" class="icon-btn" onclick="closeTheoryModal()">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div class="modal-body" style="padding: 0; height: 70vh">
-          <iframe
-            id="theory-iframe"
-            src=""
-            style="width: 100%; height: 100%; border: none; border-radius: 0 0 8px 8px"
-          ></iframe>
-        </div>
-      </div>
-    </div>
-
-    <div id="edge-form-modal" class="modal-overlay" style="display: none">
-      <div class="modal-content" style="max-width: 400px">
-        <div class="modal-header">
-          <h3><i class="fa-solid fa-diagram-project"></i> Edge Parameters</h3>
-          <button id="btn-close-edge-form" class="icon-btn" type="button">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 15px">
-            Configure the weight and direction for this edge.
+    <!-- Modules Grid -->
+    <section id="modules" class="landing-section">
+      <div class="landing-container">
+        <div class="section-header">
+          <span class="section-kicker">5 Studios + Documentation</span>
+          <h2 class="section-title">Everything you need to explore CS visually</h2>
+          <p class="section-subtitle">
+            Pick a workspace directly below or switch freely between modules inside the app.
           </p>
+        </div>
 
-          <div style="margin-bottom: 20px">
-            <label for="edge-weight-input">Weight (optional)</label>
-            <input
-              type="number"
-              id="edge-weight-input"
-              placeholder="Leave blank for unweighted edge"
-              style="
-                width: 100%;
-                padding: 8px 12px;
-                border-radius: 6px;
-                border: 1px solid var(--canvas-border, #cbd5e1);
-                background: var(--editor-bg, #ffffff);
-                color: var(--text-primary);
-                font-size: 1rem;
-                box-sizing: border-box;
-                outline: none;
-              "
-            />
-          </div>
-
-          <div
-            style="
-              margin-bottom: 20px;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              padding: 12px;
-              background: var(--bg-main, #f8fafc);
-              border: 1px solid var(--border-color, #e2e8f0);
-              border-radius: 8px;
-            "
-          >
-            <div style="display: flex; flex-direction: column; padding-right: 15px">
-              <span
-                style="
-                  font-size: 13.5px;
-                  font-weight: 600;
-                  color: var(--text-primary, #334155);
-                  margin-bottom: 2px;
-                "
-                >Directed Edge</span
-              >
-              <span style="font-size: 11.5px; color: var(--text-muted, #64748b); line-height: 1.3"
-                >One-way transition from source to target</span
-              >
+        <div class="modules-grid">
+          <a href="app.html?mode=graphs" class="module-card">
+            <div class="module-icon" style="background: #e0e7ff; color: #4f46e5">
+              <i class="fa-solid fa-circle-nodes"></i>
             </div>
-            <label class="toggle-switch">
-              <input type="checkbox" id="edge-directed-input" />
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
+            <h3>Graphs &amp; Python Studio</h3>
+            <p>
+              Build weighted or directed graphs, auto-layout cleanly, run classic algorithms (BFS,
+              DFS, Dijkstra, Bellman-Ford, Kruskal), or script your own in Python.
+            </p>
+            <div class="module-tags">
+              <span class="module-tag">Python API</span>
+              <span class="module-tag">Edge / Adj Matrix</span>
+              <span class="module-tag">GIF / MP4</span>
+            </div>
+            <div class="module-footer">
+              <span>Launch Graphs Studio</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </a>
 
-          <div style="text-align: right">
-            <button id="edge-form-cancel" class="player-btn" type="button" style="margin-right: 10px">
-              Cancel
-            </button>
-            <button id="edge-form-submit" class="player-btn btn-play-active" type="button">
-              Save
-            </button>
+          <a href="app.html?mode=ai" class="module-card">
+            <div class="module-icon" style="background: #e0f2fe; color: #0284c7">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <h3>AI &amp; Machine Learning</h3>
+            <p>
+              Watch Minimax and Alpha-Beta pruning evaluate game trees, cluster scattered points
+              with K-Means, and classify interactive target points with K-NN.
+            </p>
+            <div class="module-tags">
+              <span class="module-tag">Minimax &amp; Pruning</span>
+              <span class="module-tag">K-Means</span>
+              <span class="module-tag">K-NN</span>
+            </div>
+            <div class="module-footer">
+              <span>Explore AI &amp; Algos</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </a>
+
+          <a href="app.html?mode=datastructures" class="module-card">
+            <div class="module-icon" style="background: #ede9fe; color: #7c3aed">
+              <i class="fa-solid fa-cubes"></i>
+            </div>
+            <h3>Data Structures &amp; Sorting</h3>
+            <p>
+              Insert, search, delete, and traverse Binary Search Trees, toggle Min/Max Heaps, animate
+              sorting arrays, and trace Singly or Doubly Linked Lists.
+            </p>
+            <div class="module-tags">
+              <span class="module-tag">BST &amp; Heaps</span>
+              <span class="module-tag">Sorting</span>
+              <span class="module-tag">Linked Lists</span>
+            </div>
+            <div class="module-footer">
+              <span>Open Data Structures</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </a>
+
+          <a href="app.html?mode=automata" class="module-card">
+            <div class="module-icon" style="background: #fef3c7; color: #d97706">
+              <i class="fa-solid fa-diagram-project"></i>
+            </div>
+            <h3>Finite Automata &amp; Regex</h3>
+            <p>
+              Compile regular expressions into NFAs, remove epsilon transitions, determinize to
+              DFAs, minimize states, and test input strings live.
+            </p>
+            <div class="module-tags">
+              <span class="module-tag">Regex -&gt; NFA</span>
+              <span class="module-tag">Determinize</span>
+              <span class="module-tag">Minimize</span>
+            </div>
+            <div class="module-footer">
+              <span>Build Automata</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </a>
+
+          <a href="app.html?mode=compression" class="module-card">
+            <div class="module-icon" style="background: #dcfce7; color: #059669">
+              <i class="fa-solid fa-file-zipper"></i>
+            </div>
+            <h3>Huffman Compression</h3>
+            <p>
+              Enter any text to watch character frequency queues merge step by step into a binary
+              Huffman coding tree with generated prefix codes.
+            </p>
+            <div class="module-tags">
+              <span class="module-tag">Frequency Table</span>
+              <span class="module-tag">Tree Merge</span>
+              <span class="module-tag">Bit Codes</span>
+            </div>
+            <div class="module-footer">
+              <span>Try Compression</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </a>
+
+          <div class="module-card">
+            <div class="module-icon" style="background: #fee2e2; color: #dc2626">
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+            <h3>Theory Library &amp; Python Docs</h3>
+            <p>
+              Read concise complexity guides, pseudocode, and walkthroughs for every built-in
+              algorithm, plus the complete Python scripting API reference.
+            </p>
+            <div class="module-tags">
+              <span class="module-tag">Complexity</span>
+              <span class="module-tag">Guides</span>
+              <span class="module-tag">API Reference</span>
+            </div>
+            <div class="module-footer">
+              <a href="learn.html">
+                <span>Browse Theory</span> <i class="fa-solid fa-arrow-right"></i>
+              </a>
+              <a href="docs.html" class="module-secondary-link">Python Docs &rarr;</a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div id="edge-label-modal" class="modal-overlay" style="display: none">
-      <div class="modal-content" style="max-width: 400px">
-        <div class="modal-header">
-          <h3><i class="fa-solid fa-pen-to-square"></i> Transition Symbol</h3>
-          <button id="btn-close-edge" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="modal-body">
-          <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 15px">
-            Enter the symbol(s) for this transition (comma-separated). Leave empty for <b>ε</b>.
+    <!-- How it Works + Highlights -->
+    <section id="workflow" class="landing-section landing-section-alt">
+      <div class="landing-container">
+        <div class="section-header">
+          <span class="section-kicker">Simple Workflow</span>
+          <h2 class="section-title">From idea to step-by-step animation in seconds</h2>
+          <p class="section-subtitle">
+            Every workspace follows the same intuitive flow so you never get lost.
           </p>
+        </div>
 
-          <div style="margin-bottom: 20px">
-            <input
-              type="text"
-              id="edge-label-input"
-              autocomplete="off"
-              placeholder="e.g.: a, b"
-              style="
-                width: 100%;
-                padding: 8px 12px;
-                border-radius: 6px;
-                border: 1px solid var(--canvas-border, #cbd5e1);
-                background: var(--editor-bg, #ffffff);
-                color: var(--text-primary);
-                font-family: monospace;
-                font-size: 1rem;
-                box-sizing: border-box;
-                outline: none;
-              "
-            />
+        <div class="workflow-grid">
+          <div class="workflow-card">
+            <span class="workflow-step-num">01</span>
+            <h3>Build or Generate</h3>
+            <p>
+              Click directly on the canvas, paste an edge list or adjacency matrix, compile a regex,
+              or generate balanced trees and random datasets with one click.
+            </p>
           </div>
 
-          <!-- Nouvelle option pour les séquences avec Switch -->
-          <div
-            style="
-              margin-bottom: 20px;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              padding: 12px;
-              background: var(--bg-main, #f8fafc);
-              border: 1px solid var(--border-color, #e2e8f0);
-              border-radius: 8px;
-            "
-          >
-            <div style="display: flex; flex-direction: column; padding-right: 15px">
-              <span
-                style="
-                  font-size: 13.5px;
-                  font-weight: 600;
-                  color: var(--text-primary, #334155);
-                  margin-bottom: 2px;
-                "
-                >Parse as Sequence</span
-              >
-              <span style="font-size: 11.5px; color: var(--text-muted, #64748b); line-height: 1.3"
-                >Allow multi-character paths (e.g., "ab")</span
-              >
+          <div class="workflow-card">
+            <span class="workflow-step-num">02</span>
+            <h3>Run &amp; Scrub Every Step</h3>
+            <p>
+              Use the docked playback bar below the canvas to pause, step forward or backward, drag
+              the timeline slider, and adjust playback speed in real time.
+            </p>
+          </div>
+
+          <div class="workflow-card">
+            <span class="workflow-step-num">03</span>
+            <h3>Export &amp; Share</h3>
+            <p>
+              Copy a compressed share link that preserves your exact graph or automaton state, or
+              export crisp SVG, PNG, GIF, and video recordings for slides.
+            </p>
+          </div>
+        </div>
+
+        <div class="highlights-grid">
+          <div class="highlight-item">
+            <i class="fa-brands fa-python"></i>
+            <div>
+              <h4>Real Python in Browser</h4>
+              <p>
+                Write and execute Python scripts powered by Pyodide with live terminal output and
+                zero server backend required.
+              </p>
             </div>
-            <label class="toggle-switch">
-              <input type="checkbox" id="edge-sequence-toggle" />
-              <span class="toggle-slider"></span>
-            </label>
           </div>
 
-          <div style="text-align: right">
-            <button id="btn-cancel-edge" class="player-btn" style="margin-right: 10px">
-              Cancel
-            </button>
-            <button id="btn-save-edge" class="player-btn btn-play-active">Save</button>
+          <div class="highlight-item">
+            <i class="fa-solid fa-sliders"></i>
+            <div>
+              <h4>Consistent Docked Controls</h4>
+              <p>
+                One unified playback HUD across Graphs, AI, and Data Structures keeps the canvas
+                100% unobstructed.
+              </p>
+            </div>
+          </div>
+
+          <div class="highlight-item">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+            <div>
+              <h4>Light &amp; Dark Themes</h4>
+              <p>
+                Switch seamlessly between crisp Light Mode and comfortable Dark Mode across every
+                editor and SVG canvas.
+              </p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Modale de visionnage avec fermeture au clic extérieur -->
-    <div
-      id="ref-automaton-modal"
-      class="modal-overlay"
-      onclick="if (event.target === this) this.style.display = 'none';"
-      style="display: none; z-index: 2000"
-    >
-      <div
-        class="modal-content"
-        style="max-width: 800px; width: 90%; height: 80vh; display: flex; flex-direction: column"
-      >
-        <div class="modal-header">
-          <h2><i class="fa-solid fa-thumbtack"></i> Reference Automaton (A)</h2>
-          <button
-            class="icon-btn"
-            onclick="document.getElementById('ref-automaton-modal').style.display = 'none'"
-          >
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <div
-          style="
-            flex: 1;
-            position: relative;
-            background: var(--container-bg, #ffffff);
-            border-radius: 8px;
-            overflow: hidden;
-            border: 1px solid var(--border-color, #e2e8f0);
-            margin-bottom: 10px;
-          "
-        >
-          <svg
-            id="ref-automaton-svg"
-            style="width: 100%; height: 100%; display: block; pointer-events: none"
-          ></svg>
-        </div>
-
-        <div style="text-align: right">
-          <button
-            class="player-btn"
-            onclick="document.getElementById('ref-automaton-modal').style.display = 'none'"
-          >
-            Close
-          </button>
+    <!-- Bottom CTA Banner -->
+    <section class="landing-section">
+      <div class="landing-container">
+        <div class="landing-cta-banner">
+          <div>
+            <h2>Ready to visualize your next algorithm?</h2>
+            <p>Pick a workspace and start building right in your browser. No account required.</p>
+          </div>
+          <div class="landing-cta-actions">
+            <a href="app.html?mode=graphs" class="btn-3d btn-3d-primary">
+              <i class="fa-solid fa-circle-nodes"></i> Launch Graphs
+            </a>
+            <a href="app.html?mode=ai" class="btn-3d">
+              <i class="fa-solid fa-brain"></i> Explore AI &amp; Algos
+            </a>
+            <a href="app.html?mode=datastructures" class="btn-3d">
+              <i class="fa-solid fa-cubes"></i> Data Structures
+            </a>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- legacy storage stays classic, other internal scripts loaded from ES module bootstrap -->
-    <script type="module" src="js/bootstrap.js"></script>
+    <!-- Footer -->
+    <footer class="landing-footer">
+      <div class="landing-container landing-footer-inner">
+        <span>
+          <i class="fa-solid fa-diagram-project" style="color: var(--brand-main)"></i>
+          &nbsp;<strong>AlgoVizor</strong> &middot; Algorithm &amp; Data Structure Visualizer
+        </span>
+        <div class="landing-footer-links">
+          <a href="app.html">Visualizer</a>
+          <a href="learn.html">Theory Library</a>
+          <a href="docs.html">Python API</a>
+          <a href="app.html?mode=automata">Automata</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="js/ui/landing.js"></script>
   </body>
 </html>
