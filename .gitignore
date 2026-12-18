@@ -4,3 +4,5 @@ node_modules/
 
 venv/
 __pycache__/
+
+AUDIT_V1.md
