@@ -1,7 +1,3 @@
-import { updateEditorThemes } from "./editor.js";
-
-const themeToggle = document.getElementById("theme-toggle");
-
 const getActiveGraphEditor = () => {
   if (window.activeEditor) return window.activeEditor;
   if (window.AppRegistry) return window.AppRegistry.get("graphs");
@@ -27,16 +23,6 @@ const deleteSelectedNodes = (nodeSet) => {
   }
   renderEditor();
 };
-
-if (themeToggle) {
-  themeToggle.addEventListener("click", () => {
-    document.documentElement.classList.toggle("dark");
-    const isDark = document.documentElement.classList.contains("dark");
-
-    // On met à jour l'éditeur et le terminal !
-    updateEditorThemes(isDark);
-  });
-}
 
 // --- MENUS CONTEXTUELS ---
 let contextNodeId = null;
@@ -357,6 +343,9 @@ export function switchAiAlgorithm(algo) {
 
   // 2. Basculer le pointeur vers le bon éditeur via le Registre !
   window.aiApp = window.AppRegistry.get(algo);
+  if (window.activeEditorType === "ai") {
+    window.activeEditor = window.aiApp;
+  }
 
   // 3. Cacher toutes les sections (Ajout des sections K-NN)
   document.getElementById("ai-minimax-controls").style.display = "none";
@@ -367,6 +356,7 @@ export function switchAiAlgorithm(algo) {
   document.getElementById("ai-kmeans-guide").style.display = "none";
   document.getElementById("ai-knn-guide").style.display = "none";
 
+  const paramContainer = document.getElementById("ai-param-container");
   const paramLabel = document.getElementById("ai-param-label");
   const paramSlider = document.getElementById("ai-depth-slider");
 
@@ -377,34 +367,32 @@ export function switchAiAlgorithm(algo) {
   if (algo === "minimax") {
     document.getElementById("ai-minimax-controls").style.display = "flex";
     document.getElementById("ai-minimax-guide").style.display = "block";
+    if (paramContainer) paramContainer.style.display = "flex";
 
-    paramLabel.innerHTML = `Depth: <span id="ai-param-val">${paramSlider.value}</span>`;
     paramSlider.min = 2;
     paramSlider.max = 6;
+    const clamped = Math.min(6, Math.max(2, parseInt(paramSlider.value, 10) || 3));
+    paramSlider.value = String(clamped);
+    paramLabel.innerHTML = `Depth: <span id="ai-param-val">${clamped}</span>`;
     paramSlider.onchange = function () {
       window.aiApp.generateTree(this.value);
     };
   } else if (algo === "kmeans") {
     document.getElementById("ai-kmeans-controls").style.display = "flex";
     document.getElementById("ai-kmeans-guide").style.display = "block";
+    if (paramContainer) paramContainer.style.display = "flex";
 
-    paramLabel.innerHTML = `Clusters (K): <span id="ai-param-val">${paramSlider.value}</span>`;
     paramSlider.min = 2;
     paramSlider.max = 10;
+    const clamped = Math.min(10, Math.max(2, parseInt(paramSlider.value, 10) || 3));
+    paramSlider.value = String(clamped);
+    paramLabel.innerHTML = `Clusters (K): <span id="ai-param-val">${clamped}</span>`;
     paramSlider.onchange = function () {
       /* K-Means lira cette valeur au clic sur Run */
     };
   } else if (algo === "knn") {
     document.getElementById("ai-knn-controls").style.display = "flex";
     document.getElementById("ai-knn-guide").style.display = "block";
-
-    // Configuration spécifique pour K-NN (nombres impairs recommandés)
-    paramLabel.innerHTML = `K (Neighbors): <span id="ai-param-val">${paramSlider.value}</span>`;
-    paramSlider.min = 1;
-    paramSlider.max = 15;
-    paramSlider.step = 2; // Avance de 2 en 2 (1, 3, 5, 7...)
-    paramSlider.onchange = function () {
-      /* K-NN lira cette valeur au clic sur Run */
-    };
+    if (paramContainer) paramContainer.style.display = "none";
   }
 }
