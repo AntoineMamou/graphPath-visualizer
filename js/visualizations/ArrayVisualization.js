@@ -15,9 +15,24 @@ export class ArrayVisualization extends Visualization {
   init(initialArray) {
     // CORRECTION : On vide le DOM directement ici pour éviter la récursion infinie avec clear()
     if (this.container) this.container.innerHTML = "";
-    if (this.infoPanel) this.infoPanel.innerHTML = "";
+    const isArrayActive = document.getElementById("ds-selector")?.value === "array";
+    if (!isArrayActive) return;
 
-    if (!initialArray || initialArray.length === 0) return;
+    const placeholder = document.getElementById("ds-placeholder-text");
+    const logDisplay = document.getElementById("array-log-display");
+    if (logDisplay) {
+      logDisplay.textContent = "Ready";
+      logDisplay.title = "";
+    }
+
+    if (!initialArray || initialArray.length === 0) {
+      if (this.container) this.container.style.display = "none";
+      if (placeholder) placeholder.style.display = "block";
+      return;
+    }
+
+    if (this.container) this.container.style.display = "block";
+    if (placeholder) placeholder.style.display = "none";
 
     this.arrayLength = initialArray.length;
     this.maxVal = Math.max(...initialArray, 100);
@@ -28,8 +43,9 @@ export class ArrayVisualization extends Visualization {
     wrapper.style.justifyContent = "center";
     wrapper.style.gap = this.arrayLength > 50 ? "2px" : "6px";
     wrapper.style.width = "100%";
-    wrapper.style.height = "350px";
-    wrapper.style.paddingBottom = "20px";
+    wrapper.style.height = "100%";
+    wrapper.style.minHeight = "200px";
+    wrapper.style.paddingBottom = "12px";
     wrapper.id = "array-wrapper";
 
     for (let i = 0; i < this.arrayLength; i++) {
@@ -105,17 +121,11 @@ export class ArrayVisualization extends Visualization {
       }
     }
 
-    // 2. Mise à jour du journal (Logs)
-    if (message && this.infoPanel) {
-      this.infoPanel.innerHTML = "";
-      const msgDiv = document.createElement("div");
-      msgDiv.style.padding = "8px 12px";
-      msgDiv.style.borderRadius = "6px";
-      msgDiv.style.fontSize = "0.85rem";
-      msgDiv.style.lineHeight = "1.4";
-      msgDiv.style.color = "var(--text-primary)";
-      msgDiv.innerHTML = `<i class="fa-solid fa-arrow-right" style="color: var(--brand-main); margin-right: 8px;"></i> ${message}`;
-      this.infoPanel.appendChild(msgDiv);
+    // 2. Mise à jour du journal (Logs) dans le HUD
+    const logDisplay = document.getElementById("array-log-display");
+    if (message && logDisplay) {
+      logDisplay.innerHTML = message;
+      logDisplay.title = logDisplay.textContent || "";
     }
   }
 

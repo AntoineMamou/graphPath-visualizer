@@ -1382,554 +1382,289 @@
 
       <div id="view-datastructures" class="view-section">
         <!-- Left Panel: Controls and Selection -->
-        <div class="automata-side-panel" id="ds-left-panel">
-          <div class="panel-card text-center">
-            <h3><i class="fa-solid fa-layer-group"></i> Structure Explorer</h3>
-            <p class="panel-subtitle">Select and interact with fundamental data structures.</p>
-
-            <div style="margin: 15px 0">
-              <select
-                id="ds-selector"
-                style="
-                  padding: 8px;
-                  border-radius: 6px;
-                  width: 100%;
-                  border: 2px solid var(--border-color);
-                  background: var(--editor-bg);
-                  color: var(--text-primary);
-                "
-              >
-                <option value="" disabled selected>Choose a structure...</option>
-                <option value="bst">Binary Search Tree</option>
-                <option value="heap">Min/Max Heap</option>
-                <option value="array">Array & Sorting</option>
-                <option value="ll">Linked List</option>
-                <option value="dll">Doubly Linked List</option>
-              </select>
+        <div class="ds-side-panel" id="ds-left-panel">
+          <div class="panel-card ds-config-card">
+            <div class="ai-panel-header">
+              <h3><i class="fa-solid fa-layer-group"></i> Data Structures</h3>
+              <p id="ds-subtitle" class="panel-subtitle">
+                Ordered binary tree with fast lookup
+              </p>
             </div>
 
-            <div
-              id="heap-mode-controls"
-              style="
-                display: none;
-                margin-bottom: 10px;
-                gap: 8px;
-                align-items: center;
-                justify-content: center;
-                background: var(--bg-main);
-                padding: 6px;
-                border-radius: 8px;
-                border: 1px solid var(--border-color);
-              "
+            <!-- Structure Dropdown -->
+            <select
+              id="ds-selector"
+              class="ds-select"
+              aria-label="Select Data Structure"
+              onchange="selectDataStructure(this.value)"
             >
-              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted)"
-                >Mode:</span
-              >
-              <button
-                class="action-btn active"
-                id="btn-heap-max"
-                onclick="toggleHeapType('max')"
-                style="flex: 1; font-size: 0.8rem; padding: 4px 8px"
-              >
-                Max-Heap
-              </button>
-              <button
-                class="action-btn"
-                id="btn-heap-min"
-                onclick="toggleHeapType('min')"
-                style="flex: 1; font-size: 0.8rem; padding: 4px 8px"
-              >
-                Min-Heap
-              </button>
-            </div>
+              <option value="bst" selected>Binary Search Tree (BST)</option>
+              <option value="heap">Binary Heap (Min / Max)</option>
+              <option value="array">Array &amp; Sorting</option>
+              <option value="ll">Singly Linked List</option>
+              <option value="dll">Doubly Linked List</option>
+            </select>
 
-            <button
-              id="btn-ds-theory"
-              class="action-btn"
-              onclick="openDSTheory()"
-              style="
-                width: 100%;
-                justify-content: center;
-                background: #10b981;
-                color: white;
-                border-color: #059669;
-                box-shadow: 0 4px 0 #059669;
-                display: none;
-              "
-            >
-              <i class="fa-solid fa-book-open"></i> Read Theory
-            </button>
-
-            <!-- Dynamic controls (e.g., Insert/Delete/Search) will be injected here via JS based on selection -->
-            <div
-              id="ds-dynamic-controls"
-              style="display: none; flex-direction: column; gap: 10px; margin-top: 15px"
-            >
-              <input
-                type="number"
-                id="ds-value-input"
-                placeholder="Enter a value"
-                style="width: 100%"
-              />
-              <div class="controls" style="margin-top: 5px">
-                <button class="btn-compile" onclick="handleDynamicInsert()">
-                  <i class="fa-solid fa-plus"></i> Insert
-                </button>
-                <button class="action-btn" onclick="handleDynamicSearch()">
-                  <i class="fa-solid fa-magnifying-glass"></i> Search
-                </button>
-                <button class="action-btn" onclick="handleDynamicDelete()">
-                  <i class="fa-solid fa-eraser"></i> Delete
+            <div id="ds-dynamic-controls" style="display: flex; flex-direction: column; gap: 12px">
+              <!-- Heap Max/Min Toggle -->
+              <div id="heap-mode-controls" class="ds-mode-switcher" style="display: none">
+                <button
+                  type="button"
+                  class="ds-mode-btn active"
+                  id="btn-heap-max"
+                  onclick="toggleHeapType('max')"
+                >
+                  Max-Heap
                 </button>
                 <button
-                  class="action-btn"
-                  onclick="handleDynamicBulkInsert()"
-                  title="Generate Random Data"
+                  type="button"
+                  class="ds-mode-btn"
+                  id="btn-heap-min"
+                  onclick="toggleHeapType('min')"
                 >
-                  <i class="fa-solid fa-dice"></i> Random
+                  Min-Heap
                 </button>
               </div>
 
-              <!-- Bloc de configuration des données -->
-              <div
-                id="data-setup-controls"
-                style="
-                  margin-bottom: 15px;
-                  padding: 12px;
-                  background: var(--bg-main);
-                  border-radius: 8px;
-                  border: 1px solid var(--border-color);
-                "
-              >
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    font-size: 0.8rem;
-                    font-weight: 700;
-                    color: var(--text-primary);
-                  "
-                >
-                  <label>Array Size: <span id="array-size-val">25</span></label>
+              <!-- 1. Node Operations (BST, Heap, LL, DLL) -->
+              <div id="ds-node-section" class="ai-section">
+                <div class="ai-section-label">1. Node Operations</div>
+                <input
+                  type="number"
+                  id="ds-value-input"
+                  placeholder="Enter value (e.g. 42)"
+                />
+                <div class="ai-btn-row">
+                  <button
+                    type="button"
+                    class="action-btn btn-compile"
+                    onclick="handleDynamicInsert()"
+                  >
+                    <i class="fa-solid fa-plus"></i> Insert
+                  </button>
+                  <button type="button" class="top-btn" onclick="handleDynamicDelete()">
+                    <i class="fa-solid fa-trash-can"></i> Delete
+                  </button>
                 </div>
-                <div style="display: flex; gap: 10px; align-items: center; margin-top: 8px">
+                <div id="ds-search-random-row" class="ai-btn-row">
+                  <button type="button" class="top-btn" onclick="handleDynamicSearch()">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                  </button>
+                  <button
+                    type="button"
+                    class="top-btn"
+                    onclick="handleDynamicBulkInsert()"
+                    title="Generate Random Data"
+                  >
+                    <i class="fa-solid fa-dice"></i> Random
+                  </button>
+                </div>
+              </div>
+
+              <!-- 1. Array Setup -->
+              <div id="data-setup-controls" class="ai-section" style="display: none">
+                <div class="ai-section-label">1. Array Setup</div>
+                <div class="ai-param-box">
+                  <div class="hud-label-row">
+                    <span class="hud-label">Array Size</span>
+                    <span id="array-size-val" class="hud-value">25</span>
+                  </div>
                   <input
                     type="range"
                     id="slider-array-size"
+                    class="hud-range"
                     min="5"
                     max="100"
                     value="25"
-                    style="flex: 1; accent-color: var(--brand-main)"
                     oninput="updateArraySize(this.value)"
                   />
                 </div>
-                <div
-                  id="ds-sorting-controls"
-                  style="display: none; margin-top: 15px; flex-direction: column; gap: 8px"
-                >
-                  <span
-                    style="
-                      font-size: 0.85rem;
-                      font-weight: 700;
-                      color: var(--text-muted);
-                      text-transform: uppercase;
-                      letter-spacing: 0.5px;
-                    "
-                    >Sorting Algorithms</span
-                  >
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
-                    <button
-                      class="action-btn"
-                      onclick="startBubbleSort()"
-                      style="font-size: 0.8rem"
-                    >
-                      <i class="fa-solid fa-sort-amount-up"></i> Bubble Sort
-                    </button>
-                    <button
-                      class="action-btn"
-                      onclick="startInsertionSort()"
-                      style="font-size: 0.8rem"
-                    >
-                      <i class="fa-solid fa-arrow-down-short-wide"></i> Insertion
-                    </button>
-                    <!-- Hidden for V1: Quick Sort & Merge Sort not yet implemented
-                    <button class="action-btn" onclick="startQuickSort()" style="font-size: 0.8rem">
-                      <i class="fa-solid fa-bolt"></i> Quick Sort
-                    </button>
-                    <button class="action-btn" onclick="startMergeSort()" style="font-size: 0.8rem">
-                      <i class="fa-solid fa-code-merge"></i> Merge
-                    </button>
-                    -->
-                  </div>
-                </div>
-              </div>
-
-              <div
-                class="controls"
-                id="ds-explore-controls"
-                style="margin-top: 10px; display: flex; gap: 10px"
-              >
-                <button class="action-btn" onclick="handleDynamicFindMin()" style="flex: 1">
-                  <i class="fa-solid fa-arrow-down-short-wide"></i> Find Min
-                </button>
-                <button class="action-btn" onclick="handleDynamicFindMax()" style="flex: 1">
-                  <i class="fa-solid fa-arrow-up-wide-short"></i> Find Max
-                </button>
-              </div>
-
-              <!-- Le lecteur universel (identique sur toutes les pages) -->
-              <div
-                id="array-player-controls"
-                style="
-                  display: none;
-                  margin-top: 15px;
-                  flex-direction: column;
-                  gap: 12px;
-                  padding: 12px;
-                  background: var(--bg-main);
-                  border-radius: 8px;
-                  border: 1px solid var(--border-color);
-                "
-              >
-                <!-- Timeline et Vitesse -->
-                <div style="display: flex; flex-direction: column; gap: 8px">
-                  <div
-                    style="
-                      display: flex;
-                      justify-content: space-between;
-                      font-size: 0.8rem;
-                      font-weight: 700;
-                      color: var(--text-primary);
-                    "
-                  >
-                    <label>Step: <span id="array-step-counter">0 / 0</span></label>
-                    <label>Speed: <span id="array-speed-val">x1.0</span></label>
-                  </div>
-                  <div style="display: flex; gap: 10px; align-items: center">
-                    <input
-                      type="range"
-                      id="array-timeline-slider"
-                      min="-1"
-                      max="0"
-                      value="-1"
-                      style="flex: 1; accent-color: var(--brand-main)"
-                      title="Timeline"
-                    />
-                    <input
-                      type="range"
-                      id="array-speed-slider"
-                      min="0.25"
-                      max="4"
-                      step="0.25"
-                      value="1"
-                      style="flex: 1; accent-color: var(--brand-main)"
-                      title="Playback Speed"
-                    />
-                  </div>
-                </div>
-
-                <!-- Contrôles principaux -->
-                <div style="display: flex; gap: 8px; margin-top: 5px">
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="array-btn-prev"
-                    style="
-                      flex: 1;
-                      background: #e0e7ff;
-                      color: #4f46e5;
-                      border: 1px solid #c7d2fe;
-                      border-radius: 4px;
-                      padding: 8px;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-backward-step"></i>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="array-btn-play"
-                    style="
-                      flex: 1;
-                      background: #fef3c7;
-                      color: #d97706;
-                      border: 1px solid #fcd34d;
-                      border-radius: 4px;
-                      padding: 8px;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-play"></i>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="array-btn-next"
-                    style="
-                      flex: 1;
-                      background: #e0e7ff;
-                      color: #4f46e5;
-                      border: 1px solid #c7d2fe;
-                      border-radius: 4px;
-                      padding: 8px;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-forward-step"></i>
-                  </button>
-                </div>
-
-                <!-- Actions secondaires -->
-                <div style="display: flex; gap: 6px; margin-top: 6px">
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="array-btn-stop"
-                    style="
-                      flex: 1;
-                      background: #fee2e2;
-                      color: #ef4444;
-                      border: 1px solid #fecaca;
-                      border-radius: 4px;
-                      padding: 6px;
-                      font-size: 0.8rem;
-                      font-weight: 700;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-stop"></i> Stop
-                  </button>
-
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="array-btn-reset"
-                    style="
-                      flex: 1;
-                      background: #f3f4f6;
-                      color: #4b5563;
-                      border: 1px solid #e5e7eb;
-                      border-radius: 4px;
-                      padding: 6px;
-                      font-size: 0.8rem;
-                      font-weight: 700;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-rotate-left"></i> Reset
+                <div class="ai-btn-stack">
+                  <button type="button" class="top-btn" onclick="handleDynamicBulkInsert()">
+                    <i class="fa-solid fa-dice"></i> Generate Random Array
                   </button>
                 </div>
               </div>
 
-              <div
-                id="bst-player-controls"
-                style="
-                  display: none;
-                  margin-top: 15px;
-                  flex-direction: column;
-                  gap: 12px;
-                  padding: 12px;
-                  background: var(--bg-main);
-                  border-radius: 8px;
-                  border: 1px solid var(--border-color);
-                "
-              >
-                <!-- Timeline et Vitesse -->
-                <div style="display: flex; flex-direction: column; gap: 8px">
-                  <div
-                    style="
-                      display: flex;
-                      justify-content: space-between;
-                      font-size: 0.8rem;
-                      font-weight: 700;
-                      color: var(--text-primary);
-                    "
-                  >
-                    <label>Step: <span id="bst-step-counter">0 / 0</span></label>
-                    <label>Speed: <span id="bst-speed-val">x1.0</span></label>
-                  </div>
-                  <div style="display: flex; gap: 10px; align-items: center">
-                    <input
-                      type="range"
-                      id="bst-timeline-slider"
-                      min="-1"
-                      max="0"
-                      value="-1"
-                      style="flex: 1; accent-color: var(--brand-main)"
-                      title="Timeline"
-                    />
-                    <input
-                      type="range"
-                      id="bst-speed-slider"
-                      min="0.25"
-                      max="4"
-                      step="0.25"
-                      value="1"
-                      style="flex: 1; accent-color: var(--brand-main)"
-                      title="Playback Speed"
-                    />
-                  </div>
-                </div>
-
-                <!-- Contrôles principaux -->
-                <div style="display: flex; gap: 8px; margin-top: 5px">
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="bst-btn-prev"
-                    style="
-                      flex: 1;
-                      background: #e0e7ff;
-                      color: #4f46e5;
-                      border: 1px solid #c7d2fe;
-                      border-radius: 4px;
-                      padding: 8px;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-backward-step"></i>
+              <!-- 2. Queries & Traversals (BST) -->
+              <div id="ds-bst-algo-section" class="ai-section">
+                <div class="ai-section-label">2. Queries &amp; Traversals</div>
+                <div id="ds-explore-controls" class="ai-btn-row">
+                  <button type="button" class="top-btn" onclick="handleDynamicFindMin()">
+                    <i class="fa-solid fa-arrow-down-short-wide"></i> Find Min
                   </button>
-
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="bst-btn-play"
-                    style="
-                      flex: 1;
-                      background: #fef3c7;
-                      color: #d97706;
-                      border: 1px solid #fcd34d;
-                      border-radius: 4px;
-                      padding: 8px;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-play"></i>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="bst-btn-next"
-                    style="
-                      flex: 1;
-                      background: #e0e7ff;
-                      color: #4f46e5;
-                      border: 1px solid #c7d2fe;
-                      border-radius: 4px;
-                      padding: 8px;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-forward-step"></i>
+                  <button type="button" class="top-btn" onclick="handleDynamicFindMax()">
+                    <i class="fa-solid fa-arrow-up-wide-short"></i> Find Max
                   </button>
                 </div>
-
-                <!-- Actions secondaires -->
-                <div style="display: flex; gap: 6px; margin-top: 6px">
+                <div id="ds-traversal-controls" class="ds-traversal-row">
+                  <select
+                    id="ds-traversal-select"
+                    class="ds-select"
+                    aria-label="Tree Traversal Order"
+                  >
+                    <option value="inorder" selected>In-Order Traversal</option>
+                    <option value="preorder">Pre-Order Traversal</option>
+                    <option value="postorder">Post-Order Traversal</option>
+                    <option value="levelorder">BFS (Level-Order)</option>
+                  </select>
                   <button
                     type="button"
-                    class="action-btn"
-                    id="bst-btn-stop"
-                    style="
-                      flex: 1;
-                      background: #fee2e2;
-                      color: #ef4444;
-                      border: 1px solid #fecaca;
-                      border-radius: 4px;
-                      padding: 6px;
-                      font-size: 0.8rem;
-                      font-weight: 700;
-                      cursor: pointer;
-                    "
+                    class="action-btn ai-btn-secondary-run ds-traversal-run-btn"
+                    onclick="handleSelectedTraversal()"
+                    title="Run Selected Traversal"
                   >
-                    <i class="fa-solid fa-stop"></i> Stop
-                  </button>
-
-                  <button
-                    type="button"
-                    class="action-btn"
-                    id="bst-btn-reset"
-                    style="
-                      flex: 1;
-                      background: #f3f4f6;
-                      color: #4b5563;
-                      border: 1px solid #e5e7eb;
-                      border-radius: 4px;
-                      padding: 6px;
-                      font-size: 0.8rem;
-                      font-weight: 700;
-                      cursor: pointer;
-                    "
-                  >
-                    <i class="fa-solid fa-rotate-left"></i> Reset
+                    <i class="fa-solid fa-play"></i> Run
                   </button>
                 </div>
               </div>
 
-              <div
-                id="ds-traversal-controls"
-                style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px"
-              >
-                <span
-                  style="
-                    font-size: 0.85rem;
-                    font-weight: 700;
-                    color: var(--text-muted);
-                    text-transform: uppercase;
-                    letter-spacing: 0.5px;
-                  "
-                  >Tree Traversals</span
-                >
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+              <!-- 2. Sorting Algorithms (Array) -->
+              <div id="ds-sorting-controls" class="ai-section" style="display: none">
+                <div class="ai-section-label">2. Sorting Algorithms</div>
+                <div class="ai-btn-row">
                   <button
-                    class="action-btn"
-                    onclick="handleDynamicTraverse('inorder')"
-                    style="font-size: 0.8rem"
+                    type="button"
+                    class="action-btn btn-compile"
+                    onclick="startBubbleSort()"
                   >
-                    <i class="fa-solid fa-arrow-right-sort"></i> In-Order
+                    <i class="fa-solid fa-sort-amount-up"></i> Bubble Sort
                   </button>
                   <button
-                    class="action-btn"
-                    onclick="handleDynamicTraverse('preorder')"
-                    style="font-size: 0.8rem"
+                    type="button"
+                    class="action-btn ai-btn-secondary-run"
+                    onclick="startInsertionSort()"
                   >
-                    <i class="fa-solid fa-sitemap"></i> Pre-Order
-                  </button>
-                  <button
-                    class="action-btn"
-                    onclick="handleDynamicTraverse('postorder')"
-                    style="font-size: 0.8rem"
-                  >
-                    <i class="fa-solid fa-turn-up"></i> Post-Order
-                  </button>
-                  <button
-                    class="action-btn"
-                    onclick="handleDynamicTraverse('levelorder')"
-                    style="font-size: 0.8rem"
-                  >
-                    <i class="fa-solid fa-layer-group"></i> BFS (Level)
+                    <i class="fa-solid fa-arrow-down-short-wide"></i> Insertion
                   </button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Right Panel: Visualization Canvas -->
-        <div class="automata-canvas-panel">
-          <div class="canvas-panel">
-            <div class="top-menu-bar">
-              <button class="top-btn" onclick="handleDynamicClear()">
-                <i class="fa-solid fa-eraser"></i> Clear Board
-              </button>
-              <!-- Add animation speed controls or step-by-step buttons here later -->
+          <!-- Guide & Complexity Card -->
+          <div class="panel-card ds-guide-card">
+            <h3><i class="fa-solid fa-circle-info"></i> How it works</h3>
+
+            <div id="ds-guide-bst">
+              <ul class="guide-list">
+                <li>
+                  <i class="fa-solid fa-code-branch"></i>
+                  <span>Left subtree holds values <strong>&lt; node</strong>; right holds <strong>&gt; node</strong>.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>Use <strong>Insert</strong>, <strong>Search</strong>, or <strong>Delete</strong> to step through comparisons.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-route"></i>
+                  <span>Run traversals to inspect visiting sequences below the canvas.</span>
+                </li>
+              </ul>
+              <div class="ds-complexity-row">
+                <span class="ds-complexity-badge">Avg Search <code>O(log n)</code></span>
+                <span class="ds-complexity-badge">Worst <code>O(n)</code></span>
+              </div>
             </div>
 
-            <!-- We can use a standard div for DOM-based structures (like Arrays) or an SVG for Trees -->
+            <div id="ds-guide-heap" style="display: none">
+              <ul class="guide-list">
+                <li>
+                  <i class="fa-solid fa-arrow-up-wide-short"></i>
+                  <span><strong>Max-Heap</strong> keeps the largest key at root; <strong>Min-Heap</strong> keeps the smallest.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-plus"></i>
+                  <span><strong>Insert</strong> appends a leaf and sifts up; <strong>Delete</strong> sifts down.</span>
+                </li>
+              </ul>
+              <div class="ds-complexity-row">
+                <span class="ds-complexity-badge">Peek Root <code>O(1)</code></span>
+                <span class="ds-complexity-badge">Insert/Pop <code>O(log n)</code></span>
+              </div>
+            </div>
+
+            <div id="ds-guide-array" style="display: none">
+              <ul class="guide-list">
+                <li>
+                  <i class="fa-solid fa-sliders"></i>
+                  <span>Adjust <strong>Array Size</strong> or generate a fresh unsorted array.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-arrow-down-short-wide"></i>
+                  <span>Run <strong>Bubble Sort</strong> or <strong>Insertion</strong> and scrub through swaps below.</span>
+                </li>
+              </ul>
+              <div class="ds-complexity-row">
+                <span class="ds-complexity-badge">Bubble <code>O(n²)</code></span>
+                <span class="ds-complexity-badge">Insertion <code>O(n²)</code></span>
+              </div>
+            </div>
+
+            <div id="ds-guide-ll" style="display: none">
+              <ul class="guide-list">
+                <li>
+                  <i class="fa-solid fa-link"></i>
+                  <span>Nodes store a value and a single <code>next</code> pointer to their successor.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-plus"></i>
+                  <span><strong>Insert</strong> traverses from head to tail; <strong>Delete</strong> relinks the predecessor.</span>
+                </li>
+              </ul>
+              <div class="ds-complexity-row">
+                <span class="ds-complexity-badge">Append <code>O(n)</code></span>
+                <span class="ds-complexity-badge">Delete <code>O(n)</code></span>
+              </div>
+            </div>
+
+            <div id="ds-guide-dll" style="display: none">
+              <ul class="guide-list">
+                <li>
+                  <i class="fa-solid fa-arrows-left-right"></i>
+                  <span>Each node maintains both <code>prev</code> and <code>next</code> pointers.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>Deletion updates both neighboring links cleanly in-place.</span>
+                </li>
+              </ul>
+              <div class="ds-complexity-row">
+                <span class="ds-complexity-badge">Bidirectional <code>O(1)</code> relink</span>
+                <span class="ds-complexity-badge">Lookup <code>O(n)</code></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Visualization Canvas & Docked HUD -->
+        <div class="automata-canvas-panel">
+          <div class="canvas-panel" id="ds-right-panel">
+            <div class="graph-panel-header">
+              <div class="graph-header-left">
+                <h2 id="ds-canvas-title" class="graph-panel-title">Binary Search Tree</h2>
+              </div>
+              <div class="graph-header-actions">
+                <button
+                  type="button"
+                  id="btn-ds-theory"
+                  class="top-btn"
+                  onclick="openDSTheory()"
+                >
+                  <i class="fa-solid fa-book-open"></i> Theory
+                </button>
+                <button
+                  type="button"
+                  class="top-btn icon-btn-menu"
+                  onclick="handleDynamicClear()"
+                  data-tooltip="Clear Board"
+                  title="Clear Board"
+                >
+                  <i class="fa-solid fa-eraser"></i>
+                </button>
+              </div>
+            </div>
+
             <div
               id="ds-canvas-container"
               class="custom-canvas"
@@ -1941,29 +1676,219 @@
               "
             >
               <p id="ds-placeholder-text" style="color: var(--text-muted); font-weight: 600">
-                The visualization will appear here.
+                Insert a value or click Random to build the tree.
               </p>
-              <svg id="ds-svg-canvas" style="display: none; width: 100%; height: 100%">
+              <svg id="ds-svg-canvas" style="width: 100%; height: 100%">
                 <g id="ds-viewport"></g>
               </svg>
               <div
                 id="ds-dom-canvas"
                 style="display: none; width: 100%; height: 100%; padding: 20px"
               ></div>
+            </div>
 
-              <div id="floating-hud" class="glass-hud" style="display: none">
-                <div class="hud-header"><i class="fa-solid fa-terminal"></i> Execution Log</div>
-                <div
-                  id="ds-traversal-output"
-                  style="
-                    display: none;
-                    padding: 12px;
-                    background: rgba(0, 0, 0, 0.03);
-                    border-bottom: 1px solid var(--border-color);
-                    font-size: 0.85rem;
-                  "
-                ></div>
-                <div id="ds-info-panel" style="font-size: 0.9rem; color: var(--text-primary)"></div>
+            <!-- Docked BST Traversal Sequence -->
+            <div id="ds-traversal-output" style="display: none"></div>
+
+            <!-- Docked Status Bar (Linked List & Doubly Linked List) -->
+            <div id="ds-status-bar" style="display: none">
+              <i class="fa-solid fa-compass" style="color: var(--brand-main)"></i>
+              <div id="ds-info-panel"></div>
+            </div>
+
+            <!-- Docked BST / Heap Animation HUD -->
+            <div id="bst-player-controls" class="glass-hud docked-hud" style="display: none">
+              <div class="hud-content">
+                <div class="hud-top-row">
+                  <div class="hud-status-badge">
+                    <i class="fa-solid fa-compass"></i>
+                    <span id="bst-log-display">Ready</span>
+                  </div>
+
+                  <div class="hud-sliders-row">
+                    <div class="hud-slider-group">
+                      <div class="hud-label-row">
+                        <span class="hud-label">Step</span>
+                        <span id="bst-step-counter" class="hud-value">0 / 0</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="bst-timeline-slider"
+                        min="-1"
+                        max="0"
+                        value="-1"
+                        class="hud-range"
+                        title="Timeline"
+                      />
+                    </div>
+
+                    <div class="hud-slider-group">
+                      <div class="hud-label-row">
+                        <span class="hud-label">Speed</span>
+                        <span id="bst-speed-val" class="hud-value">x1.0</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="bst-speed-slider"
+                        min="0.25"
+                        max="4"
+                        step="0.25"
+                        value="1"
+                        class="hud-range"
+                        title="Playback Speed"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hud-buttons-row">
+                  <div class="hud-playback-group">
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-icon"
+                      id="bst-btn-prev"
+                      title="Step Backward"
+                    >
+                      <i class="fa-solid fa-backward-step"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-play"
+                      id="bst-btn-play"
+                      title="Play / Pause"
+                    >
+                      <i class="fa-solid fa-play"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-icon"
+                      id="bst-btn-next"
+                      title="Step Forward"
+                    >
+                      <i class="fa-solid fa-forward-step"></i>
+                    </button>
+
+                    <div class="hud-btn-divider"></div>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-stop"
+                      id="bst-btn-stop"
+                      title="Stop Animation"
+                    >
+                      <i class="fa-solid fa-stop"></i> Stop
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-reset"
+                      id="bst-btn-reset"
+                      title="Reset Animation"
+                    >
+                      <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Docked Array Animation HUD -->
+            <div id="array-player-controls" class="glass-hud docked-hud" style="display: none">
+              <div class="hud-content">
+                <div class="hud-top-row">
+                  <div class="hud-status-badge">
+                    <i class="fa-solid fa-compass"></i>
+                    <span id="array-log-display">Ready</span>
+                  </div>
+
+                  <div class="hud-sliders-row">
+                    <div class="hud-slider-group">
+                      <div class="hud-label-row">
+                        <span class="hud-label">Step</span>
+                        <span id="array-step-counter" class="hud-value">0 / 0</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="array-timeline-slider"
+                        min="-1"
+                        max="0"
+                        value="-1"
+                        class="hud-range"
+                        title="Timeline"
+                      />
+                    </div>
+
+                    <div class="hud-slider-group">
+                      <div class="hud-label-row">
+                        <span class="hud-label">Speed</span>
+                        <span id="array-speed-val" class="hud-value">x1.0</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="array-speed-slider"
+                        min="0.25"
+                        max="4"
+                        step="0.25"
+                        value="1"
+                        class="hud-range"
+                        title="Playback Speed"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hud-buttons-row">
+                  <div class="hud-playback-group">
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-icon"
+                      id="array-btn-prev"
+                      title="Step Backward"
+                    >
+                      <i class="fa-solid fa-backward-step"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-play"
+                      id="array-btn-play"
+                      title="Play / Pause"
+                    >
+                      <i class="fa-solid fa-play"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-icon"
+                      id="array-btn-next"
+                      title="Step Forward"
+                    >
+                      <i class="fa-solid fa-forward-step"></i>
+                    </button>
+
+                    <div class="hud-btn-divider"></div>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-stop"
+                      id="array-btn-stop"
+                      title="Stop Animation"
+                    >
+                      <i class="fa-solid fa-stop"></i> Stop
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-reset"
+                      id="array-btn-reset"
+                      title="Reset Animation"
+                    >
+                      <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

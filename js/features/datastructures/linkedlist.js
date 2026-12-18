@@ -224,50 +224,20 @@ class LinkedList {
   }
 
   updateStatus(message, type = "normal") {
+    const statusBar = document.getElementById("ds-status-bar");
     const infoPanel = document.getElementById("ds-info-panel");
-    if (infoPanel) {
-      if (infoPanel.style.overflowY !== "auto") {
-        infoPanel.style.maxHeight = "300px";
-        infoPanel.style.overflowY = "auto";
-        infoPanel.style.display = "flex";
-        infoPanel.style.flexDirection = "column";
-        infoPanel.style.gap = "8px";
-        infoPanel.style.paddingRight = "5px";
-        infoPanel.innerHTML = "";
-      }
+    if (!infoPanel) return;
 
-      const msgDiv = document.createElement("div");
-      msgDiv.style.padding = "8px 12px";
-      msgDiv.style.borderRadius = "6px";
-      msgDiv.style.fontSize = "0.85rem";
-      msgDiv.style.lineHeight = "1.4";
-      msgDiv.style.animation = "modalPop 0.2s ease-out";
-
-      if (type === "header") {
-        msgDiv.style.background = "var(--brand-main)";
-        msgDiv.style.color = "white";
-        msgDiv.style.fontWeight = "800";
-        msgDiv.innerHTML = `<i class="fa-solid fa-play" style="margin-right: 8px;"></i> ${message}`;
-      } else if (type === "success") {
-        msgDiv.style.background = "#D1FAE5";
-        msgDiv.style.borderLeft = "4px solid #10B981";
-        msgDiv.style.color = "var(--text-primary)";
-        msgDiv.innerHTML = `<i class="fa-solid fa-check" style="color: #10B981; margin-right: 8px;"></i> ${message}`;
-      } else if (type === "error") {
-        msgDiv.style.background = "#FEE2E2";
-        msgDiv.style.borderLeft = "4px solid #EF4444";
-        msgDiv.style.color = "var(--text-primary)";
-        msgDiv.innerHTML = `<i class="fa-solid fa-xmark" style="color: #EF4444; margin-right: 8px;"></i> ${message}`;
-      } else {
-        msgDiv.style.background = "var(--brand-light)";
-        msgDiv.style.borderLeft = "4px solid var(--brand-main)";
-        msgDiv.style.color = "var(--text-primary)";
-        msgDiv.innerHTML = `<i class="fa-solid fa-arrow-right" style="color: var(--brand-main); margin-right: 8px;"></i> ${message}`;
-      }
-
-      infoPanel.appendChild(msgDiv);
-      infoPanel.scrollTop = infoPanel.scrollHeight;
+    if (statusBar) {
+      statusBar.style.display = "flex";
+      statusBar.className = "";
+      if (type === "header") statusBar.classList.add("ds-status-header");
+      else if (type === "success") statusBar.classList.add("ds-status-success");
+      else if (type === "error") statusBar.classList.add("ds-status-error");
     }
+
+    infoPanel.innerHTML = message;
+    infoPanel.title = infoPanel.textContent || "";
   }
 }
 

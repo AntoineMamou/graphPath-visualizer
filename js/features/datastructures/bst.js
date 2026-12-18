@@ -7,7 +7,7 @@ let bstEditor = null;
 let bstVisualization = null;
 let bstPlayer = null;
 
-window.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
   // 1. Initialisation de l'éditeur et du document
   bstEditor = {
     document: new BSTDocument(),

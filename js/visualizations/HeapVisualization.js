@@ -35,8 +35,17 @@ export class HeapVisualization extends Visualization {
   }
 
   render(heap) {
+    if (document.getElementById("ds-selector")?.value !== "heap") return;
     if (this.viewport) this.viewport.innerHTML = "";
-    if (!heap || heap.length === 0) return;
+    const placeholder = document.getElementById("ds-placeholder-text");
+    if (!heap || heap.length === 0) {
+      if (this.svg) this.svg.style.display = "none";
+      if (placeholder) placeholder.style.display = "block";
+      return;
+    }
+
+    if (this.svg) this.svg.style.display = "block";
+    if (placeholder) placeholder.style.display = "none";
 
     this.updatePositions(heap);
 
@@ -67,9 +76,6 @@ export class HeapVisualization extends Visualization {
   applyFrame(frame, history, currentIndex) {
     const currentFrame = frame || (history ? history[currentIndex] : null);
 
-    const floatingHud = document.getElementById("floating-hud");
-    if (floatingHud) floatingHud.style.display = "block";
-
     // Sécurité : On vérifie l'action
     if (!currentFrame || currentFrame.action !== "update_heap") {
       this.clear();
@@ -97,24 +103,20 @@ export class HeapVisualization extends Visualization {
       });
     }
 
-    // Afficher les logs
-    const infoPanel = document.getElementById("ds-info-panel");
-    if (message && infoPanel) {
-      infoPanel.innerHTML = "";
-      const msgDiv = document.createElement("div");
-      msgDiv.style.padding = "8px 12px";
-      msgDiv.style.borderRadius = "6px";
-      msgDiv.style.fontSize = "0.85rem";
-      msgDiv.style.lineHeight = "1.4";
-      msgDiv.style.color = "var(--text-primary)";
-      msgDiv.innerHTML = `<i class="fa-solid fa-arrow-right" style="color: var(--brand-main); margin-right: 8px;"></i> ${message}`;
-      infoPanel.appendChild(msgDiv);
+    // Afficher les logs dans le HUD
+    const logDisplay = document.getElementById("bst-log-display");
+    if (message && logDisplay) {
+      logDisplay.innerHTML = message;
+      logDisplay.title = logDisplay.textContent || "";
     }
   }
 
   clear() {
     this.render(this.editor.document.heap);
-    const infoPanel = document.getElementById("ds-info-panel");
-    if (infoPanel) infoPanel.innerHTML = "";
+    const logDisplay = document.getElementById("bst-log-display");
+    if (logDisplay) {
+      logDisplay.textContent = "Ready";
+      logDisplay.title = "";
+    }
   }
 }

@@ -23,6 +23,8 @@ function switchGlobalMode(mode) {
     window.setGraphEditorOpen?.(false);
   } else if (mode === "graphs") {
     requestAnimationFrame(() => window.refreshEditorLayout?.());
+  } else if (mode === "datastructures") {
+    requestAnimationFrame(() => window.refreshActiveDataStructure?.());
   }
 
   const editor = window.AppRegistry.get(mode);
