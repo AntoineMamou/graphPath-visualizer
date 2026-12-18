@@ -31,6 +31,7 @@ export const AppRegistry = {
     this.register("kmeans", new KMeansEditor("ai-svg-main"));
     this.register("knn", new KNNEditor("ai-svg-main"));
     this.register("compression", new CompressionEditor());
+    this.register("datastructures", { type: "datastructures" });
 
     // Pointeur dynamique global pour la vue IA (par défaut : Minimax)
     window.aiApp = this.get("minimax");
@@ -44,6 +45,7 @@ export const AppRegistry = {
   },
 
   get(name) {
+    if (name === "ai") return window.aiApp || this.editors.minimax;
     return this.editors[name];
   },
 };

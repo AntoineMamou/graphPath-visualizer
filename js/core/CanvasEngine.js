@@ -16,12 +16,16 @@ export class CanvasEngine {
       this.svg = svg;
     }
 
-    const existingViewport = this.svg ? this.svg.querySelector("#viewport") : null;
+    const viewportId = `${svgId}-viewport`;
+    const existingViewport = this.svg
+      ? this.svg.querySelector(`#${viewportId}, #viewport`)
+      : null;
     if (existingViewport) {
       this.container = existingViewport;
+      this.container.setAttribute("id", viewportId);
     } else {
       this.container = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      this.container.setAttribute("id", "viewport");
+      this.container.setAttribute("id", viewportId);
       if (this.svg) this.svg.appendChild(this.container);
     }
 
@@ -105,7 +109,9 @@ export class CanvasEngine {
           this.isDrawingEdge = false;
           this.render();
         }
-      } catch {}
+      } catch (err) {
+        void err;
+      }
     });
 
     this.svg.addEventListener("mousedown", (e) => {
@@ -304,12 +310,14 @@ export class CanvasEngine {
             this.render();
           }
         }
-      } catch {}
+      } catch (err) {
+        void err;
+      }
     });
   }
 
   // --- MÉTHODES ABSTRAITES (Polymorphisme) ---
-  createNode(x, y) {
+  createNode() {
     console.warn("createNode() doit être implémenté par l'enfant");
   }
   render() {

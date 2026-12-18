@@ -7,8 +7,8 @@ let pythonEngine;
 let term;
 
 window.onload = function () {
-  // Détecte si le body a la classe de ton mode sombre (adapte 'dark-mode' selon ton CSS)
-  const isDarkMode = document.body.classList.contains("dark-mode");
+  // Détecte si le body a la classe .dark
+  const isDarkMode = document.body.classList.contains("dark");
 
   const lightTheme = {
     background: "#f8f9fa", // Un gris ultra-léger (plus doux que le blanc pur)
@@ -129,16 +129,52 @@ export function updateEditorThemes(isDarkMode) {
   // 1. Thème CodeMirror
   codeEditor.setOption("theme", isDarkMode ? "dracula" : "default");
 
-  // 2. Thème XTerm.js (On redéfinit ou on récupère les objets lightTheme/darkTheme)
+  // 2. Thème XTerm.js
   const darkTheme = {
     background: "#1e1e1e",
     foreground: "#d4d4d4",
-    cursor: "#ffffff" /* ... reste des couleurs ... */,
+    cursor: "#ffffff",
+    cursorAccent: "#000000",
+    selectionBackground: "#264f78",
+    black: "#000000",
+    red: "#f44747",
+    green: "#619955",
+    yellow: "#ffcc00",
+    blue: "#0a84ff",
+    magenta: "#c678dd",
+    cyan: "#56b6c2",
+    white: "#d4d4d4",
+    brightBlack: "#666666",
+    brightRed: "#ff6c6b",
+    brightGreen: "#98c379",
+    brightYellow: "#e5c07b",
+    brightBlue: "#61afef",
+    brightMagenta: "#c678dd",
+    brightCyan: "#56b6c2",
+    brightWhite: "#ffffff",
   };
   const lightTheme = {
     background: "#f8f9fa",
     foreground: "#383a42",
-    cursor: "#526fff" /* ... reste des couleurs ... */,
+    cursor: "#526fff",
+    cursorAccent: "#ffffff",
+    selectionBackground: "#dce2f2",
+    black: "#383a42",
+    red: "#e45649",
+    green: "#50a14f",
+    yellow: "#986801",
+    blue: "#4078f2",
+    magenta: "#a626a4",
+    cyan: "#0184bc",
+    white: "#fafafa",
+    brightBlack: "#a0a1a7",
+    brightRed: "#e06c75",
+    brightGreen: "#98c379",
+    brightYellow: "#d19a66",
+    brightBlue: "#61afef",
+    brightMagenta: "#c678dd",
+    brightCyan: "#56b6c2",
+    brightWhite: "#ffffff",
   };
 
   term.options.theme = isDarkMode ? darkTheme : lightTheme;

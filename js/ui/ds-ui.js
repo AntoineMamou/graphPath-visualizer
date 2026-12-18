@@ -148,7 +148,31 @@ document.getElementById("ds-selector").addEventListener("change", function (e) {
     '#ds-dynamic-controls button[onclick="handleDynamicSearch()"]'
   );
   if (searchBtn) {
-    searchBtn.style.display = type === "ll" || type === "dll" ? "none" : "";
+    searchBtn.style.display = isArray || type === "ll" || type === "dll" ? "none" : "";
+  }
+
+  const valueInput = document.getElementById("ds-value-input");
+  if (valueInput) {
+    valueInput.style.display = isArray ? "none" : "";
+  }
+
+  const insertBtn = document.querySelector(
+    '#ds-dynamic-controls button[onclick="handleDynamicInsert()"]'
+  );
+  if (insertBtn) {
+    insertBtn.style.display = isArray ? "none" : "";
+  }
+
+  const deleteBtn = document.querySelector(
+    '#ds-dynamic-controls button[onclick="handleDynamicDelete()"]'
+  );
+  if (deleteBtn) {
+    deleteBtn.style.display = isArray ? "none" : "";
+  }
+
+  const dataSetupControls = document.getElementById("data-setup-controls");
+  if (dataSetupControls) {
+    dataSetupControls.style.display = isArray ? "block" : "none";
   }
 
   // Activer le lecteur et déclencher le rendu initial de la structure choisie

@@ -507,6 +507,7 @@ export class GenericAutomataEditor extends CanvasEngine {
   }
 
   onKeyDown(e) {
+    if (window.activeEditor !== this) return;
     if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
 
     if (e.key === "Delete" || e.key === "Backspace") {

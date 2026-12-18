@@ -14,7 +14,7 @@ export class AnimationPlayer {
     const p = prefix ? `${prefix}-` : "";
 
     // Récupération de tous les éléments du nouveau lecteur
-    console.log("${p}player-controls");
+    console.log(`${p}player-controls`);
     this.playerControls = document.getElementById(`${p}player-controls`);
     console.log(this.playerControls);
 

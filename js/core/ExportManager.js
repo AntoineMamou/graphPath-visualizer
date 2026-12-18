@@ -30,7 +30,7 @@ export class ExportManager {
   }
 
   static getContentBoundingBox(svg, margin = 40) {
-    const viewport = svg.querySelector("#viewport, #ds-viewport");
+    const viewport = svg.querySelector('[id$="-viewport"], #viewport, #ds-viewport');
     const target = viewport || svg;
     const fallbackWidth = svg.clientWidth || 800;
     const fallbackHeight = svg.clientHeight || 600;
@@ -64,7 +64,7 @@ export class ExportManager {
     const svgClone = svg.cloneNode(true);
 
     if (box.resetViewportTransform) {
-      const clonedViewport = svgClone.querySelector("#viewport, #ds-viewport");
+      const clonedViewport = svgClone.querySelector('[id$="-viewport"], #viewport, #ds-viewport');
       if (clonedViewport) {
         clonedViewport.removeAttribute("transform");
       }

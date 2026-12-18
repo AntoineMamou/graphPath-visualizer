@@ -63,7 +63,10 @@ export class CompressionEditor extends GraphEditor {
     document.getElementById("comp-btn-next")?.addEventListener("click", () => this.nextStep());
     document.getElementById("comp-btn-prev")?.addEventListener("click", () => this.prevStep());
     document.getElementById("comp-btn-stop")?.addEventListener("click", () => this.stop());
-    document.getElementById("comp-btn-reset")?.addEventListener("click", () => this.goToStep(0));
+    document.getElementById("comp-btn-reset")?.addEventListener("click", () => {
+      this.pause();
+      this.goToStep(0);
+    });
 
     const tabDico = document.getElementById("comp-tab-dico");
     const tabStats = document.getElementById("comp-tab-stats");

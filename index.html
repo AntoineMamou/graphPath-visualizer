@@ -640,7 +640,7 @@
             </div>
           </div>
 
-          <svg id="canvas" class="graph-panel"><g id="viewport"></g></svg>
+          <svg id="canvas" class="graph-panel"><g id="canvas-viewport"></g></svg>
           <div id="context-menu" class="context-menu" style="display: none">
             <div onclick="renameNode()">Rename</div>
             <div onclick="deleteNodeFromMenu()">Delete</div>
@@ -1249,7 +1249,7 @@
 
               <button
                 class="player-btn"
-                id="share-btn"
+                id="share-btn-automata"
                 onclick="handleShareButtonClick(event)"
                 title="Partager l'automate"
               >
@@ -2011,6 +2011,40 @@
               </select>
             </div>
 
+            <!-- Dynamic Parameter (Depth for Minimax, K for K-Means) -->
+            <div
+              id="ai-param-container"
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                margin-bottom: 12px;
+                padding: 10px 12px;
+                background: var(--bg-main);
+                border-radius: 8px;
+                border: 1px solid var(--border-color);
+                font-size: 0.8rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                text-align: left;
+              "
+            >
+              <label id="ai-param-label">Depth: <span id="ai-param-val">3</span></label>
+              <input
+                type="range"
+                id="ai-depth-slider"
+                min="2"
+                max="6"
+                value="3"
+                style="width: 100%; accent-color: var(--brand-main)"
+                oninput="document.getElementById('ai-param-val').textContent = this.value"
+                onchange="
+                  if (document.getElementById('ai-selector').value === 'minimax')
+                    window.aiApp.generateTree(this.value);
+                "
+              />
+            </div>
+
             <!-- MINIMAX CONTROLS -->
             <div
               id="ai-minimax-controls"
@@ -2132,9 +2166,7 @@
             "
           >
             <div style="display: flex; flex-direction: column; gap: 8px">
-              <!-- Dynamic Parameter (Depth for Minimax, K for K-Means) -->
               <div
-                id="ai-param-container"
                 style="
                   display: flex;
                   justify-content: space-between;
@@ -2143,26 +2175,10 @@
                   color: var(--text-primary);
                 "
               >
-                <label id="ai-param-label">Depth: <span id="ai-param-val">3</span></label>
                 <label>Speed: <span id="ai-speed-val">x1.0</span></label>
               </div>
 
               <div style="display: flex; gap: 10px; align-items: center">
-                <!-- Slider reused for both Depth (Minimax) and K (K-Means) -->
-                <input
-                  type="range"
-                  id="ai-depth-slider"
-                  min="2"
-                  max="6"
-                  value="3"
-                  style="flex: 1; accent-color: var(--brand-main)"
-                  oninput="document.getElementById('ai-param-val').textContent = this.value"
-                  onchange="
-                    if (document.getElementById('ai-selector').value === 'minimax')
-                      window.aiApp.generateTree(this.value);
-                  "
-                />
-
                 <input
                   type="range"
                   id="ai-speed-slider"
@@ -2402,7 +2418,7 @@ this is an example of a huffman tree</textarea>
               </button>
 
               <button
-                id="btn-hufffman-theory"
+                id="btn-huffman-theory"
                 class="action-btn"
                 onclick="openHuffmanTheory()"
                 style="
@@ -2604,7 +2620,7 @@ this is an example of a huffman tree</textarea>
                   left: 50%;
                   transform: translateX(-50%);
                   z-index: 100;
-                  min-width: 400px;
+                  width: min(440px, calc(100% - 20px));
                 "
               >
                 <div class="hud-status-badge">
@@ -2769,7 +2785,7 @@ this is an example of a huffman tree</textarea>
           <h3 style="margin: 0; color: var(--text-primary)">
             <i class="fa-solid fa-graduation-cap"></i> Algorithm Theory
           </h3>
-          <button id="btn-close-generator" class="icon-btn" onclick="closeTheoryModal()">
+          <button id="btn-close-theory" class="icon-btn" onclick="closeTheoryModal()">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>

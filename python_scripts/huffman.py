@@ -78,7 +78,7 @@ while len(heap) > 1:
     frames.append(
         {
             "step": step_idx,
-            "desc": f"Fusion of the 2 smallest frequencies : {left_lbl} et {right_lbl} → New node ({parent.freq}).",
+            "desc": f"Fusion of the 2 smallest frequencies: {left_lbl} and {right_lbl} → New node ({parent.freq}).",
             "forest": [tree_to_dict(n) for n in heap],
             "active_parent": parent.id,
             "merged_ids": [left.id, right.id],
