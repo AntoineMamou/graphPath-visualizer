@@ -1,4 +1,11 @@
 import { CanvasEngine } from "../../core/CanvasEngine.js";
+import {
+  showAiHud,
+  syncAiHud,
+  hideAiHud,
+  updateAiPlayPauseBtn,
+  getAiSpeedMultiplier,
+} from "./ai-hud.js";
 
 export class KMeansEditor extends CanvasEngine {
   constructor(svgId) {
@@ -10,6 +17,7 @@ export class KMeansEditor extends CanvasEngine {
     this.traces = [];
     this.currentStep = 0;
     this.isPlaying = false;
+    this._playSessionId = 0;
 
     this.clusterColors = [
       "#EF4444",
@@ -33,12 +41,12 @@ export class KMeansEditor extends CanvasEngine {
   createNode() {}
 
   clearCanvas() {
+    this.stopAnimation();
     this.traces = [];
 
     this.points = [];
     this.centroids = [];
 
-    this.resetAnimation();
     this.render();
   }
 
@@ -148,10 +156,12 @@ export class KMeansEditor extends CanvasEngine {
       "<b>Convergence:</b> Centroids no longer move. The K-Means algorithm is complete!"
     );
 
-    document.getElementById("ai-playback-controls").style.display = "flex";
+    this.applyTrace(0);
+    showAiHud(this.traces.length, 0, this.traces[0]?.message || "");
     this.isPlaying = true;
+    this._playSessionId += 1;
     this.updatePlayPauseBtn();
-    this.playLoop();
+    this.playLoop(this._playSessionId);
   }
 
   captureTrace(message = "") {
@@ -183,40 +193,45 @@ export class KMeansEditor extends CanvasEngine {
     this.points = JSON.parse(JSON.stringify(trace.points));
     this.centroids = JSON.parse(JSON.stringify(trace.centroids));
 
-    const explanationBox = document.getElementById("ai-explanation-box");
-    const stepText = document.getElementById("ai-step-text");
-
-    if (explanationBox && stepText) {
-      if (trace.message) {
-        explanationBox.style.display = "block";
-        stepText.innerHTML = trace.message;
-      } else {
-        explanationBox.style.display = "none";
-      }
-    }
-
+    syncAiHud(index, this.traces.length, trace.message || "");
     this.render();
   }
 
-  async playLoop() {
-    while (this.isPlaying && this.currentStep < this.traces.length - 1) {
-      const speedSlider = document.getElementById("ai-speed-slider");
-      const speedMultiplier = speedSlider ? parseFloat(speedSlider.value) : 1;
-
-      const delay = 1000 / speedMultiplier;
+  async playLoop(sessionId = this._playSessionId) {
+    while (
+      sessionId === this._playSessionId &&
+      this.isPlaying &&
+      this.currentStep < this.traces.length - 1
+    ) {
+      const delay = 1000 / getAiSpeedMultiplier();
       await this.sleep(delay);
 
-      if (!this.isPlaying) break;
-      this.stepForward();
+      if (sessionId !== this._playSessionId || !this.isPlaying) break;
+      this.currentStep++;
+      this.applyTrace(this.currentStep);
     }
 
-    if (this.currentStep >= this.traces.length - 1) {
+    if (sessionId === this._playSessionId && this.currentStep >= this.traces.length - 1) {
       this.isPlaying = false;
       this.updatePlayPauseBtn();
     }
   }
 
+  pauseAnimation() {
+    this.isPlaying = false;
+    this._playSessionId += 1;
+    this.updatePlayPauseBtn();
+  }
+
+  goToStep(index) {
+    if (!this.traces || this.traces.length === 0) return;
+    const clamped = Math.max(0, Math.min(this.traces.length - 1, index));
+    this.currentStep = clamped;
+    this.applyTrace(clamped);
+  }
+
   stepForward() {
+    this.pauseAnimation();
     if (this.currentStep < this.traces.length - 1) {
       this.currentStep++;
       this.applyTrace(this.currentStep);
@@ -224,6 +239,7 @@ export class KMeansEditor extends CanvasEngine {
   }
 
   stepBackward() {
+    this.pauseAnimation();
     if (this.currentStep > 0) {
       this.currentStep--;
       this.applyTrace(this.currentStep);
@@ -231,15 +247,23 @@ export class KMeansEditor extends CanvasEngine {
   }
 
   togglePlayPause() {
-    this.isPlaying = !this.isPlaying;
-    this.updatePlayPauseBtn();
     if (this.isPlaying) {
-      if (this.currentStep >= this.traces.length - 1) this.currentStep = 0;
-      this.playLoop();
+      this.pauseAnimation();
+      return;
     }
+    if (!this.traces || this.traces.length === 0) return;
+    if (this.currentStep >= this.traces.length - 1) {
+      this.currentStep = 0;
+      this.applyTrace(0);
+    }
+    this.isPlaying = true;
+    this._playSessionId += 1;
+    this.updatePlayPauseBtn();
+    this.playLoop(this._playSessionId);
   }
 
   stopAnimation() {
+    this._playSessionId += 1;
     this.isPlaying = false;
     this.currentStep = 0;
     this.updatePlayPauseBtn();
@@ -253,43 +277,31 @@ export class KMeansEditor extends CanvasEngine {
     this.centroids = [];
 
     this.render();
-
-    const controls = document.getElementById("ai-playback-controls");
-    if (controls) controls.style.display = "none";
-
-    const explanationBox = document.getElementById("ai-explanation-box");
-    if (explanationBox) explanationBox.style.display = "none";
+    hideAiHud();
   }
 
   resetAnimation() {
+    this._playSessionId += 1;
     this.isPlaying = false;
     this.currentStep = 0;
     this.updatePlayPauseBtn();
+
+    if (this.traces && this.traces.length > 0) {
+      this.applyTrace(0);
+      return;
+    }
 
     if (this.points) {
       this.points.forEach((p) => (p.cluster = null));
     }
 
     this.centroids = [];
-
+    syncAiHud(0, 0, "Ready");
     this.render();
   }
 
   updatePlayPauseBtn() {
-    const btn = document.getElementById("btn-ai-playpause");
-    if (btn) {
-      if (this.isPlaying) {
-        btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-        btn.style.background = "#FEF3C7";
-        btn.style.color = "#D97706";
-        btn.style.borderColor = "#FCD34D";
-      } else {
-        btn.innerHTML = '<i class="fa-solid fa-play"></i>';
-        btn.style.background = "#D1FAE5";
-        btn.style.color = "#059669";
-        btn.style.borderColor = "#A7F3D0";
-      }
-    }
+    updateAiPlayPauseBtn(this.isPlaying);
   }
 
   render() {

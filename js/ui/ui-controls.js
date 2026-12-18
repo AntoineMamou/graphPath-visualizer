@@ -341,6 +341,46 @@ export function switchTab(tabName) {
   }
 }
 
+const AI_ALGO_META = {
+  minimax: {
+    title: "Minimax & Alpha-Beta",
+    subtitle: "Game-tree search with optional pruning",
+    paramLabel: "Tree Depth",
+    min: 2,
+    max: 6,
+    defaultVal: 3,
+  },
+  kmeans: {
+    title: "K-Means Clustering",
+    subtitle: "Iterative centroid-based clustering",
+    paramLabel: "Clusters (K)",
+    min: 2,
+    max: 10,
+    defaultVal: 3,
+  },
+  knn: {
+    title: "K-Nearest Neighbors",
+    subtitle: "Distance-based classification by majority vote",
+  },
+};
+
+function bindAiParamSlider(algo) {
+  const paramSlider = document.getElementById("ai-depth-slider");
+  const paramVal = document.getElementById("ai-param-val");
+  if (!paramSlider) return;
+
+  paramSlider.step = "1";
+  paramSlider.oninput = function () {
+    if (paramVal) paramVal.textContent = this.value;
+  };
+  paramSlider.onchange =
+    algo === "minimax"
+      ? function () {
+          window.aiApp?.generateTree(this.value);
+        }
+      : null;
+}
+
 export function switchAiAlgorithm(algo) {
   // 1. Stopper et nettoyer l'éditeur actuel avant de changer
   if (window.aiApp) {
@@ -354,52 +394,68 @@ export function switchAiAlgorithm(algo) {
     window.activeEditor = window.aiApp;
   }
 
-  // 3. Cacher toutes les sections (Ajout des sections K-NN)
-  document.getElementById("ai-minimax-controls").style.display = "none";
-  document.getElementById("ai-kmeans-controls").style.display = "none";
-  document.getElementById("ai-knn-controls").style.display = "none";
+  // 3. Synchroniser les onglets segmentés et les titres
+  document.querySelectorAll(".ai-algo-tab").forEach((btn) => {
+    const isActive = btn.dataset.algo === algo;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", String(isActive));
+  });
 
-  document.getElementById("ai-minimax-guide").style.display = "none";
-  document.getElementById("ai-kmeans-guide").style.display = "none";
-  document.getElementById("ai-knn-guide").style.display = "none";
+  const meta = AI_ALGO_META[algo] || AI_ALGO_META.minimax;
+  const titleEl = document.getElementById("ai-canvas-title");
+  const subtitleEl = document.getElementById("ai-algo-subtitle");
+  if (titleEl) titleEl.textContent = meta.title;
+  if (subtitleEl) subtitleEl.textContent = meta.subtitle;
+
+  // 4. Masquer toutes les sections spécifiques
+  ["minimax", "kmeans", "knn"].forEach((key) => {
+    const setupEl = document.getElementById(`ai-${key}-setup`);
+    const controlsEl = document.getElementById(`ai-${key}-controls`);
+    const guideEl = document.getElementById(`ai-${key}-guide`);
+    if (setupEl) setupEl.style.display = "none";
+    if (controlsEl) controlsEl.style.display = "none";
+    if (guideEl) guideEl.style.display = "none";
+  });
 
   const paramContainer = document.getElementById("ai-param-container");
+  const knnParamContainer = document.getElementById("ai-knn-param-container");
   const paramLabel = document.getElementById("ai-param-label");
+  const paramVal = document.getElementById("ai-param-val");
   const paramSlider = document.getElementById("ai-depth-slider");
 
-  // Réinitialiser le "step" du slider à 1 par défaut (pour Minimax et K-Means)
-  paramSlider.step = 1;
+  // 5. Afficher la configuration correspondant à l'algorithme choisi
+  const setupMode = algo === "knn" ? "grid" : "flex";
+  const controlsMode = algo === "minimax" ? "grid" : "flex";
 
-  // 4. Afficher selon la sélection
-  if (algo === "minimax") {
-    document.getElementById("ai-minimax-controls").style.display = "flex";
-    document.getElementById("ai-minimax-guide").style.display = "block";
-    if (paramContainer) paramContainer.style.display = "flex";
+  const activeSetup = document.getElementById(`ai-${algo}-setup`);
+  const activeControls = document.getElementById(`ai-${algo}-controls`);
+  const activeGuide = document.getElementById(`ai-${algo}-guide`);
+  if (activeSetup) activeSetup.style.display = setupMode;
+  if (activeControls) activeControls.style.display = controlsMode;
+  if (activeGuide) activeGuide.style.display = "block";
 
-    paramSlider.min = 2;
-    paramSlider.max = 6;
-    const clamped = Math.min(6, Math.max(2, parseInt(paramSlider.value, 10) || 3));
-    paramSlider.value = String(clamped);
-    paramLabel.innerHTML = `Depth: <span id="ai-param-val">${clamped}</span>`;
-    paramSlider.onchange = function () {
-      window.aiApp.generateTree(this.value);
-    };
-  } else if (algo === "kmeans") {
-    document.getElementById("ai-kmeans-controls").style.display = "flex";
-    document.getElementById("ai-kmeans-guide").style.display = "block";
-    if (paramContainer) paramContainer.style.display = "flex";
-
-    paramSlider.min = 2;
-    paramSlider.max = 10;
-    const clamped = Math.min(10, Math.max(2, parseInt(paramSlider.value, 10) || 3));
-    paramSlider.value = String(clamped);
-    paramLabel.innerHTML = `Clusters (K): <span id="ai-param-val">${clamped}</span>`;
-    paramSlider.onchange = function () {
-      /* K-Means lira cette valeur au clic sur Run */
-    };
-  } else if (algo === "knn") {
-    document.getElementById("ai-knn-controls").style.display = "flex";
-    document.getElementById("ai-knn-guide").style.display = "block";
+  if (algo === "knn") {
     if (paramContainer) paramContainer.style.display = "none";
+    if (knnParamContainer) knnParamContainer.style.display = "flex";
+  } else {
+    if (paramContainer) paramContainer.style.display = "flex";
+    if (knnParamContainer) knnParamContainer.style.display = "none";
+
+    if (paramSlider) {
+      paramSlider.min = String(meta.min);
+      paramSlider.max = String(meta.max);
+      const clamped = Math.min(
+        meta.max,
+        Math.max(meta.min, parseInt(paramSlider.value, 10) || meta.defaultVal)
+      );
+      paramSlider.value = String(clamped);
+      if (paramVal) paramVal.textContent = String(clamped);
+    }
+    if (paramLabel) paramLabel.textContent = meta.paramLabel;
+    bindAiParamSlider(algo);
   }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  bindAiParamSlider("minimax");
+});

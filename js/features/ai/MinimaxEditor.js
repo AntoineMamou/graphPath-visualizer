@@ -1,4 +1,11 @@
 import { CanvasEngine } from "../../core/CanvasEngine.js";
+import {
+  showAiHud,
+  syncAiHud,
+  hideAiHud,
+  updateAiPlayPauseBtn,
+  getAiSpeedMultiplier,
+} from "./ai-hud.js";
 
 export class MinimaxEditor extends CanvasEngine {
   constructor(svgId) {
@@ -8,6 +15,7 @@ export class MinimaxEditor extends CanvasEngine {
     this.nodes = [];
     this.edges = [];
     this.leafValues = [];
+    this._playSessionId = 0;
 
     this.zoomLevel = this.zoomLevel || 1;
     this.panX = this.panX || 0;
@@ -84,9 +92,12 @@ export class MinimaxEditor extends CanvasEngine {
   }
 
   clearCanvas() {
+    this.stopAnimation();
     this.saveState();
     this.nodes = [];
     this.edges = [];
+    this.traces = [];
+    this.activeNodeId = null;
     this.nodeCounter = 1;
     this.render();
   }
@@ -96,8 +107,11 @@ export class MinimaxEditor extends CanvasEngine {
 
     this.clearCanvas();
     this.saveState();
+    this.panX = 0;
+    this.panY = 0;
+    this.zoomLevel = 1;
 
-    const startX = this.svg.clientWidth / 2;
+    const startX = (this.svg.clientWidth || 700) / 2;
     const startY = 50;
 
     const horizontalSpacing = d > 4 ? 40 : 80;
@@ -185,17 +199,19 @@ export class MinimaxEditor extends CanvasEngine {
     this.activeNodeId = null;
     this.traces = [];
     this.currentStep = 0;
-    this.captureTrace();
+    this.captureTrace("<b>Initial Tree:</b> Starting evaluation from root node 1.");
 
     const root = this.nodes.find((n) => n.id === "1");
     if (root) {
       this.evaluateNode(root, useAlphaBeta, -Infinity, Infinity);
     }
 
-    document.getElementById("ai-playback-controls").style.display = "flex";
+    this.applyTrace(0);
+    showAiHud(this.traces.length, 0, this.traces[0]?.message || "");
     this.isPlaying = true;
+    this._playSessionId += 1;
     this.updatePlayPauseBtn();
-    this.playLoop();
+    this.playLoop(this._playSessionId);
   }
 
   evaluateNode(node, useAlphaBeta, alpha, beta) {
@@ -300,24 +316,22 @@ export class MinimaxEditor extends CanvasEngine {
     children.forEach((child) => this.pruneBranch(child));
   }
 
-  async playLoop() {
-    console.log("Starting playback...");
-
-    while (this.isPlaying && this.currentStep < this.traces.length - 1) {
-      const speedSlider = document.getElementById("ai-speed-slider");
-      const speedMultiplier = speedSlider ? parseFloat(speedSlider.value) : 1;
-
-      const baseDelay = 1000;
-      const delay = baseDelay / speedMultiplier;
-
+  async playLoop(sessionId = this._playSessionId) {
+    while (
+      sessionId === this._playSessionId &&
+      this.isPlaying &&
+      this.currentStep < this.traces.length - 1
+    ) {
+      const delay = 1000 / getAiSpeedMultiplier();
       await this.sleep(delay);
 
-      if (!this.isPlaying) break;
+      if (sessionId !== this._playSessionId || !this.isPlaying) break;
 
-      this.stepForward();
+      this.currentStep++;
+      this.applyTrace(this.currentStep);
     }
 
-    if (this.currentStep >= this.traces.length - 1) {
+    if (sessionId === this._playSessionId && this.currentStep >= this.traces.length - 1) {
       this.isPlaying = false;
       this.updatePlayPauseBtn();
     }
@@ -331,22 +345,25 @@ export class MinimaxEditor extends CanvasEngine {
     this.edges = JSON.parse(JSON.stringify(trace.edges));
     this.activeNodeId = trace.activeNodeId;
 
-    const explanationBox = document.getElementById("ai-explanation-box");
-    const stepText = document.getElementById("ai-step-text");
-
-    if (explanationBox && stepText) {
-      if (trace.message) {
-        explanationBox.style.display = "block";
-        stepText.innerHTML = trace.message;
-      } else {
-        explanationBox.style.display = "none";
-      }
-    }
-
+    syncAiHud(index, this.traces.length, trace.message || "");
     this.render();
   }
 
+  pauseAnimation() {
+    this.isPlaying = false;
+    this._playSessionId += 1;
+    this.updatePlayPauseBtn();
+  }
+
+  goToStep(index) {
+    if (!this.traces || this.traces.length === 0) return;
+    const clamped = Math.max(0, Math.min(this.traces.length - 1, index));
+    this.currentStep = clamped;
+    this.applyTrace(clamped);
+  }
+
   stepForward() {
+    this.pauseAnimation();
     if (this.currentStep < this.traces.length - 1) {
       this.currentStep++;
       this.applyTrace(this.currentStep);
@@ -354,6 +371,7 @@ export class MinimaxEditor extends CanvasEngine {
   }
 
   stepBackward() {
+    this.pauseAnimation();
     if (this.currentStep > 0) {
       this.currentStep--;
       this.applyTrace(this.currentStep);
@@ -361,17 +379,23 @@ export class MinimaxEditor extends CanvasEngine {
   }
 
   togglePlayPause() {
-    this.isPlaying = !this.isPlaying;
-    this.updatePlayPauseBtn();
     if (this.isPlaying) {
-      if (this.currentStep >= this.traces.length - 1) {
-        this.currentStep = 0;
-      }
-      this.playLoop();
+      this.pauseAnimation();
+      return;
     }
+    if (!this.traces || this.traces.length === 0) return;
+    if (this.currentStep >= this.traces.length - 1) {
+      this.currentStep = 0;
+      this.applyTrace(0);
+    }
+    this.isPlaying = true;
+    this._playSessionId += 1;
+    this.updatePlayPauseBtn();
+    this.playLoop(this._playSessionId);
   }
 
   stopAnimation() {
+    this._playSessionId += 1;
     this.isPlaying = false;
     this.currentStep = 0;
     this.updatePlayPauseBtn();
@@ -380,44 +404,27 @@ export class MinimaxEditor extends CanvasEngine {
       this.applyTrace(0);
     }
 
-    const controls = document.getElementById("ai-playback-controls");
-    if (controls) controls.style.display = "none";
+    hideAiHud();
   }
 
   resetAnimation() {
+    this._playSessionId += 1;
     this.isPlaying = false;
     this.updatePlayPauseBtn();
 
     if (this.traces && this.traces.length > 0) {
       this.currentStep = 0;
       this.applyTrace(0);
+    } else {
+      syncAiHud(0, 0, "Ready");
     }
 
     this.activeNodeId = null;
-
-    const explanationBox = document.getElementById("ai-explanation-box");
-    if (explanationBox) {
-      explanationBox.style.display = "none";
-    }
-
     this.render();
   }
 
   updatePlayPauseBtn() {
-    const btn = document.getElementById("btn-ai-playpause");
-    if (btn) {
-      if (this.isPlaying) {
-        btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-        btn.style.background = "#FEF3C7";
-        btn.style.color = "#D97706";
-        btn.style.borderColor = "#FCD34D";
-      } else {
-        btn.innerHTML = '<i class="fa-solid fa-play"></i>';
-        btn.style.background = "#D1FAE5";
-        btn.style.color = "#059669";
-        btn.style.borderColor = "#A7F3D0";
-      }
-    }
+    updateAiPlayPauseBtn(this.isPlaying);
   }
 
   render() {
@@ -518,7 +525,10 @@ export class MinimaxEditor extends CanvasEngine {
       } else {
         text.textContent = "?";
       }
-      text.style.fill = "var(--text-color)";
+      text.style.fill =
+        node.id === this.activeNodeId || node.isEvaluating || node.isPruned
+          ? "#0f172a"
+          : "var(--text-primary)";
 
       group.appendChild(shape);
       group.appendChild(text);

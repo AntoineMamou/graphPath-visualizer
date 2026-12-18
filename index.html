@@ -1971,379 +1971,410 @@
       </div>
 
       <div id="view-ai" class="view-section">
-        <!-- Left Side Panel (Controls & Guide) -->
-        <div class="automata-side-panel">
-          <!-- Algorithm Explorer Card -->
-          <div class="panel-card text-center" style="padding: 20px">
-            <h3><i class="fa-solid fa-microchip"></i> Algorithm Explorer</h3>
-            <p class="panel-subtitle">Select and interact with AI models.</p>
-
-            <!-- Selector -->
-            <div style="margin: 15px 0">
-              <select
-                id="ai-selector"
-                onchange="switchAiAlgorithm(this.value)"
-                style="
-                  padding: 8px;
-                  border-radius: 6px;
-                  width: 100%;
-                  border: 2px solid var(--border-color);
-                  background: var(--editor-bg);
-                  color: var(--text-primary);
-                "
-              >
-                <option value="minimax" selected>Minimax & Alpha-Beta</option>
-                <option value="kmeans">K-Means Clustering</option>
-                <option value="knn">K-Nearest Neighbors</option>
-              </select>
+        <!-- Left Side Panel (Structured Controls & Guide) -->
+        <div class="ai-side-panel">
+          <div class="panel-card ai-config-card">
+            <div class="ai-panel-header">
+              <h3><i class="fa-solid fa-microchip"></i> AI &amp; Algos</h3>
+              <p id="ai-algo-subtitle" class="panel-subtitle">
+                Game-tree search with optional pruning
+              </p>
             </div>
 
-            <!-- Dynamic Parameter (Depth for Minimax, K for K-Means) -->
-            <div
-              id="ai-param-container"
-              style="
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                margin-bottom: 12px;
-                padding: 10px 12px;
-                background: var(--bg-main);
-                border-radius: 8px;
-                border: 1px solid var(--border-color);
-                font-size: 0.8rem;
-                font-weight: 700;
-                color: var(--text-primary);
-                text-align: left;
-              "
-            >
-              <label id="ai-param-label">Depth: <span id="ai-param-val">3</span></label>
-              <input
-                type="range"
-                id="ai-depth-slider"
-                min="2"
-                max="6"
-                value="3"
-                style="width: 100%; accent-color: var(--brand-main)"
-                oninput="document.getElementById('ai-param-val').textContent = this.value"
-                onchange="
-                  if (document.getElementById('ai-selector').value === 'minimax')
-                    window.aiApp.generateTree(this.value);
-                "
-              />
-            </div>
-
-            <!-- MINIMAX CONTROLS -->
-            <div
-              id="ai-minimax-controls"
-              class="controls"
-              style="
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-                align-items: center;
-                margin-top: 15px;
-              "
-            >
+            <!-- Segmented Algorithm Switcher -->
+            <div class="ai-algo-switcher" role="tablist" aria-label="AI Algorithms">
               <button
-                class="btn-compile"
-                onclick="
-                  window.aiApp.generateTree(document.getElementById('ai-depth-slider').value)
-                "
-                style="width: 100%; justify-content: center"
+                type="button"
+                class="ai-algo-tab active"
+                data-algo="minimax"
+                role="tab"
+                aria-selected="true"
+                onclick="switchAiAlgorithm('minimax')"
               >
-                <i class="fa-solid fa-sitemap"></i> Generate Tree
+                Minimax
               </button>
-
               <button
-                class="player-btn"
-                onclick="window.aiApp.runMinimax(false)"
-                style="width: 100%; justify-content: center"
+                type="button"
+                class="ai-algo-tab"
+                data-algo="kmeans"
+                role="tab"
+                aria-selected="false"
+                onclick="switchAiAlgorithm('kmeans')"
               >
-                <i class="fa-solid fa-play"></i> Run Minimax
+                K-Means
               </button>
-
               <button
-                class="player-btn"
-                onclick="window.aiApp.runMinimax(true)"
-                style="width: 100%; justify-content: center"
+                type="button"
+                class="ai-algo-tab"
+                data-algo="knn"
+                role="tab"
+                aria-selected="false"
+                onclick="switchAiAlgorithm('knn')"
               >
-                <i class="fa-solid fa-forward-step"></i> Run Alpha-Beta
+                K-NN
               </button>
             </div>
 
-            <!-- K-MEANS CONTROLS -->
-            <div
-              id="ai-kmeans-controls"
-              class="controls"
-              style="
-                display: none;
-                flex-direction: column;
-                gap: 12px;
-                align-items: center;
-                margin-top: 15px;
-              "
-            >
-              <button
-                class="btn-compile"
-                onclick="window.aiApp.generateRandomPoints()"
-                style="width: 100%; justify-content: center"
-              >
-                <i class="fa-solid fa-braille"></i> Scatter Random Points
-              </button>
-              <button
-                class="player-btn"
-                onclick="window.aiApp.runKMeans()"
-                style="width: 100%; justify-content: center"
-              >
-                <i class="fa-solid fa-object-group"></i> Run Clustering
-              </button>
-            </div>
+            <!-- 1. Setup & Parameters -->
+            <div class="ai-section">
+              <div class="ai-section-label">1. Setup &amp; Parameters</div>
 
-            <!-- K-NN CONTROLS -->
-            <div
-              id="ai-knn-controls"
-              class="algo-controls"
-              style="display: none; flex-direction: column; gap: 10px"
-            >
-              <button class="top-btn" onclick="window.aiApp.generateTrainingData()">
-                <i class="fa-solid fa-braille"></i> Scatter Training Data
-              </button>
-              <button class="top-btn" onclick="window.aiApp.spawnTargetPoint()">
-                <i class="fa-solid fa-crosshairs"></i> Add Target Point
-              </button>
+              <!-- Dynamic Parameter (Depth for Minimax, K for K-Means) -->
+              <div id="ai-param-container" class="ai-param-box">
+                <div class="hud-label-row">
+                  <span id="ai-param-label" class="hud-label">Tree Depth</span>
+                  <span id="ai-param-val" class="hud-value">3</span>
+                </div>
+                <input
+                  type="range"
+                  id="ai-depth-slider"
+                  class="hud-range"
+                  min="2"
+                  max="6"
+                  step="1"
+                  value="3"
+                />
+              </div>
 
-              <div style="margin-top: 10px">
-                <label style="font-size: 0.85rem; font-weight: 600; color: #475569">
-                  K (Neighbors): <span id="knn-k-val">3</span>
-                </label>
+              <!-- K-NN Neighbors Slider -->
+              <div id="ai-knn-param-container" class="ai-param-box" style="display: none">
+                <div class="hud-label-row">
+                  <span class="hud-label">Neighbors (K)</span>
+                  <span id="knn-k-val" class="hud-value">3</span>
+                </div>
                 <input
                   type="range"
                   id="knn-k-slider"
+                  class="hud-range"
                   min="1"
                   max="15"
                   step="2"
                   value="3"
-                  style="width: 100%; accent-color: var(--brand-main)"
                   oninput="document.getElementById('knn-k-val').textContent = this.value"
                 />
               </div>
 
-              <button
-                class="btn-compile"
-                onclick="window.aiApp.runKNN(document.getElementById('knn-k-slider').value)"
-                style="width: 100%; justify-content: center; margin-top: 10px"
-              >
-                <i class="fa-solid fa-magnifying-glass-chart"></i> Run K-NN
-              </button>
-            </div>
-          </div>
-
-          <!-- Playback Controls (Shared) -->
-          <div
-            id="ai-playback-controls"
-            style="
-              display: none;
-              margin-top: 15px;
-              flex-direction: column;
-              gap: 12px;
-              padding: 12px;
-              background: var(--bg-main);
-              border-radius: 8px;
-              border: 1px solid var(--border-color);
-            "
-          >
-            <div style="display: flex; flex-direction: column; gap: 8px">
-              <div
-                style="
-                  display: flex;
-                  justify-content: space-between;
-                  font-size: 0.8rem;
-                  font-weight: 700;
-                  color: var(--text-primary);
-                "
-              >
-                <label>Speed: <span id="ai-speed-val">x1.0</span></label>
-              </div>
-
-              <div style="display: flex; gap: 10px; align-items: center">
-                <input
-                  type="range"
-                  id="ai-speed-slider"
-                  min="0.25"
-                  max="10"
-                  step="0.25"
-                  value="1"
-                  style="flex: 1; accent-color: var(--brand-main)"
-                  oninput="
-                    document.getElementById('ai-speed-val').textContent =
-                      `x${parseFloat(this.value).toFixed(2)}`
+              <div id="ai-minimax-setup" class="ai-btn-stack">
+                <button
+                  type="button"
+                  class="top-btn"
+                  onclick="
+                    window.aiApp.generateTree(document.getElementById('ai-depth-slider').value)
                   "
-                />
+                >
+                  <i class="fa-solid fa-sitemap"></i> Generate Tree
+                </button>
+              </div>
+
+              <div id="ai-kmeans-setup" class="ai-btn-stack" style="display: none">
+                <button
+                  type="button"
+                  class="top-btn"
+                  onclick="window.aiApp.generateRandomPoints()"
+                >
+                  <i class="fa-solid fa-braille"></i> Scatter Random Points
+                </button>
+              </div>
+
+              <div id="ai-knn-setup" class="ai-btn-row" style="display: none">
+                <button
+                  type="button"
+                  class="top-btn"
+                  onclick="window.aiApp.generateTrainingData()"
+                >
+                  <i class="fa-solid fa-braille"></i> Scatter Data
+                </button>
+                <button type="button" class="top-btn" onclick="window.aiApp.spawnTargetPoint()">
+                  <i class="fa-solid fa-crosshairs"></i> Add Target
+                </button>
               </div>
             </div>
 
-            <div style="display: flex; gap: 8px; margin-top: 5px">
-              <button
-                class="action-btn"
-                onclick="window.aiApp.stepBackward()"
-                style="flex: 1; background: #e0e7ff; color: #4f46e5; border-color: #c7d2fe"
-                title="Step Backward"
-              >
-                <i class="fa-solid fa-backward-step"></i>
-              </button>
+            <!-- 2. Run Algorithm -->
+            <div class="ai-section">
+              <div class="ai-section-label">2. Run Algorithm</div>
 
-              <button
-                class="action-btn"
-                id="btn-ai-playpause"
-                onclick="window.aiApp.togglePlayPause()"
-                style="flex: 1; background: #fef3c7; color: #d97706; border-color: #fcd34d"
-                title="Pause"
-              >
-                <i class="fa-solid fa-pause"></i>
-              </button>
+              <div id="ai-minimax-controls" class="ai-btn-row">
+                <button
+                  type="button"
+                  class="action-btn btn-compile"
+                  onclick="window.aiApp.runMinimax(false)"
+                >
+                  <i class="fa-solid fa-play"></i> Minimax
+                </button>
+                <button
+                  type="button"
+                  class="action-btn ai-btn-secondary-run"
+                  onclick="window.aiApp.runMinimax(true)"
+                >
+                  <i class="fa-solid fa-scissors"></i> Alpha-Beta
+                </button>
+              </div>
 
-              <button
-                class="action-btn"
-                onclick="window.aiApp.stepForward()"
-                style="flex: 1; background: #e0e7ff; color: #4f46e5; border-color: #c7d2fe"
-                title="Step Forward"
-              >
-                <i class="fa-solid fa-forward-step"></i>
-              </button>
-            </div>
+              <div id="ai-kmeans-controls" class="ai-btn-stack" style="display: none">
+                <button
+                  type="button"
+                  class="action-btn btn-compile"
+                  onclick="window.aiApp.runKMeans()"
+                >
+                  <i class="fa-solid fa-object-group"></i> Run K-Means Clustering
+                </button>
+              </div>
 
-            <div style="display: flex; gap: 6px; margin-top: 6px">
-              <button
-                class="action-btn"
-                onclick="window.aiApp.stopAnimation()"
-                style="
-                  flex: 1;
-                  background: #fee2e2;
-                  color: #ef4444;
-                  border-color: #fecaca;
-                  padding: 6px;
-                  font-size: 0.8rem;
-                  font-weight: 700;
-                "
-                title="Stop Animation"
-              >
-                <i class="fa-solid fa-stop"></i> Stop
-              </button>
-
-              <button
-                class="action-btn"
-                onclick="window.aiApp.resetAnimation()"
-                style="
-                  flex: 1;
-                  background: #f3f4f6;
-                  color: #4b5563;
-                  border-color: #e5e7eb;
-                  padding: 6px;
-                  font-size: 0.8rem;
-                  font-weight: 700;
-                "
-                title="Reset Animation"
-              >
-                <i class="fa-solid fa-rotate-left"></i> Reset
-              </button>
+              <div id="ai-knn-controls" class="ai-btn-stack" style="display: none">
+                <button
+                  type="button"
+                  class="action-btn btn-compile"
+                  onclick="window.aiApp.runKNN(document.getElementById('knn-k-slider').value)"
+                >
+                  <i class="fa-solid fa-magnifying-glass-chart"></i> Run K-NN Classification
+                </button>
+              </div>
             </div>
           </div>
 
-          <div
-            id="ai-explanation-box"
-            class="panel-card"
-            style="
-              margin-top: 15px;
-              padding: 15px;
-              background: #f8fafc;
-              border-left: 4px solid #3b82f6;
-              display: none;
-            "
-          >
-            <h4 style="margin: 0 0 8px 0; color: #1e293b; font-size: 0.9rem">
-              <i class="fa-solid fa-chalkboard-user"></i> Algorithm Step
-            </h4>
-            <p
-              id="ai-step-text"
-              style="margin: 0; font-size: 0.85rem; color: #475569; line-height: 1.4"
-            ></p>
-          </div>
-
-          <!-- Guide Card -->
-          <div class="panel-card">
-            <h3><i class="fa-solid fa-circle-info"></i> Guide</h3>
+          <!-- Guide & Legend Card -->
+          <div class="panel-card ai-guide-card">
+            <h3><i class="fa-solid fa-circle-info"></i> How it works</h3>
 
             <!-- Minimax Guide -->
-            <ul class="guide-list" id="ai-minimax-guide">
-              <li>
-                <i class="fa-solid fa-sitemap"></i> <strong>Generate Tree</strong> creates a random
-                binary tree.
-              </li>
-              <li>
-                <i class="fa-solid fa-play"></i> <strong>Run Minimax</strong> computes the optimal
-                move.
-              </li>
-              <li>
-                <i class="fa-solid fa-forward-step"></i> <strong>Run Alpha-Beta</strong> prunes
-                useless branches.
-              </li>
-            </ul>
+            <div id="ai-minimax-guide">
+              <ul class="guide-list">
+                <li>
+                  <i class="fa-solid fa-sitemap"></i>
+                  <span
+                    ><strong>Generate Tree</strong> builds a random game tree at the chosen
+                    depth.</span
+                  >
+                </li>
+                <li>
+                  <i class="fa-solid fa-play"></i>
+                  <span><strong>Minimax</strong> explores every branch to find the optimal score.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-scissors"></i>
+                  <span
+                    ><strong>Alpha-Beta</strong> prunes branches that cannot beat the current
+                    bound.</span
+                  >
+                </li>
+              </ul>
+              <div class="ai-legend">
+                <span class="ai-legend-item">
+                  <span class="ai-swatch ai-swatch-square" style="border: 2px solid #e74c3c"></span>
+                  MAX node
+                </span>
+                <span class="ai-legend-item">
+                  <span class="ai-swatch" style="border: 2px solid #3498db"></span> MIN node
+                </span>
+                <span class="ai-legend-item">
+                  <span class="ai-swatch ai-swatch-dashed"></span> Pruned
+                </span>
+              </div>
+            </div>
 
             <!-- K-Means Guide -->
-            <ul class="guide-list" id="ai-kmeans-guide" style="display: none">
-              <li>
-                <i class="fa-solid fa-braille"></i> <strong>Scatter Points</strong> places random
-                data on the canvas.
-              </li>
-              <li>
-                <i class="fa-solid fa-object-group"></i> <strong>Run Clustering</strong> finds the
-                best centroids iteratively.
-              </li>
-              <li>
-                <i class="fa-solid fa-sliders"></i> Adjust the slider to set the number of clusters
-                (K).
-              </li>
-            </ul>
+            <div id="ai-kmeans-guide" style="display: none">
+              <ul class="guide-list">
+                <li>
+                  <i class="fa-solid fa-braille"></i>
+                  <span
+                    ><strong>Scatter Points</strong> places 150 unlabeled data points on the
+                    canvas.</span
+                  >
+                </li>
+                <li>
+                  <i class="fa-solid fa-sliders"></i>
+                  <span>Choose <strong>K</strong> centroids with the slider above.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-object-group"></i>
+                  <span
+                    ><strong>Run Clustering</strong> assigns points and shifts centroids until
+                    convergence.</span
+                  >
+                </li>
+              </ul>
+              <div class="ai-legend">
+                <span class="ai-legend-item">
+                  <span class="ai-swatch" style="background: #3b82f6"></span> Data point
+                </span>
+                <span class="ai-legend-item">
+                  <span
+                    class="ai-swatch ai-swatch-square"
+                    style="background: #ef4444; border: 2px solid #1e293b"
+                  ></span>
+                  Centroid
+                </span>
+              </div>
+            </div>
 
-            <ul class="guide-list" id="ai-knn-guide" style="display: none">
-              <li>
-                <i class="fa-solid fa-braille"></i> <strong>Scatter Data</strong> generates random
-                points separated into classes.
-              </li>
-              <li>
-                <i class="fa-solid fa-crosshairs"></i> <strong>Add Target Point</strong> places an
-                unknown point on the canvas.
-              </li>
-              <li>
-                <i class="fa-solid fa-magnifying-glass-chart"></i> <strong>Run K-NN</strong> finds
-                the closest neighbors to classify it.
-              </li>
-            </ul>
+            <!-- K-NN Guide -->
+            <div id="ai-knn-guide" style="display: none">
+              <ul class="guide-list">
+                <li>
+                  <i class="fa-solid fa-braille"></i>
+                  <span
+                    ><strong>Scatter Data</strong> generates labeled Class A &amp; Class B
+                    points.</span
+                  >
+                </li>
+                <li>
+                  <i class="fa-solid fa-crosshairs"></i>
+                  <span
+                    ><strong>Add Target</strong> places a point you can drag anywhere on the
+                    canvas.</span
+                  >
+                </li>
+                <li>
+                  <i class="fa-solid fa-magnifying-glass-chart"></i>
+                  <span><strong>Run K-NN</strong> votes using the K closest neighbors.</span>
+                </li>
+              </ul>
+              <div class="ai-legend">
+                <span class="ai-legend-item">
+                  <span class="ai-swatch" style="background: #3b82f6"></span> Class A
+                </span>
+                <span class="ai-legend-item">
+                  <span class="ai-swatch" style="background: #f97316"></span> Class B
+                </span>
+                <span class="ai-legend-item">
+                  <span
+                    class="ai-swatch"
+                    style="background: #94a3b8; border: 2px solid #1e293b"
+                  ></span>
+                  Target
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- Right Canvas Panel -->
         <div class="automata-canvas-panel">
-          <div class="canvas-panel">
-            <div class="top-menu-bar">
-              <button class="top-btn" onclick="window.aiApp.clearCanvas()">
-                <i class="fa-solid fa-eraser"></i> Clear Canvas
-              </button>
-
-              <!-- Hidden for V1: AI Share not supported
-              <button
-                class="player-btn"
-                id="share-btn-ai"
-                onclick="handleShareButtonClick(event)"
-                title="Share this algorithm state"
-              >
-                <i class="fa-solid fa-share"></i> Share
-              </button>
-              -->
+          <div class="canvas-panel" id="ai-right-panel">
+            <div class="graph-panel-header">
+              <div class="graph-header-left">
+                <h2 id="ai-canvas-title" class="graph-panel-title">Minimax &amp; Alpha-Beta</h2>
+              </div>
+              <div class="graph-header-actions">
+                <button
+                  type="button"
+                  class="top-btn icon-btn-menu"
+                  onclick="window.aiApp.clearCanvas()"
+                  data-tooltip="Clear Canvas"
+                  title="Clear Canvas"
+                >
+                  <i class="fa-solid fa-eraser"></i>
+                </button>
+              </div>
             </div>
 
             <div id="ai-canvas" class="custom-canvas">
               <svg id="ai-svg-main" style="width: 100%; height: 100%; display: block"></svg>
+            </div>
+
+            <!-- Docked Animation Controls Bar (matches Graphs HUD) -->
+            <div id="ai-playback-controls" class="glass-hud docked-hud" style="display: none">
+              <div class="hud-content">
+                <div class="hud-top-row">
+                  <div class="hud-status-badge">
+                    <i class="fa-solid fa-compass"></i>
+                    <span id="ai-log-display">Ready</span>
+                  </div>
+
+                  <div class="hud-sliders-row">
+                    <div class="hud-slider-group">
+                      <div class="hud-label-row">
+                        <span class="hud-label">Step</span>
+                        <span id="ai-step-counter" class="hud-value">0 / 0</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="ai-timeline-slider"
+                        min="0"
+                        max="0"
+                        value="0"
+                        class="hud-range"
+                        title="Timeline"
+                      />
+                    </div>
+
+                    <div class="hud-slider-group">
+                      <div class="hud-label-row">
+                        <span class="hud-label">Speed</span>
+                        <span id="ai-speed-val" class="hud-value">x1.0</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="ai-speed-slider"
+                        min="0.25"
+                        max="4"
+                        step="0.25"
+                        value="1"
+                        class="hud-range"
+                        title="Playback Speed"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hud-buttons-row">
+                  <div class="hud-playback-group">
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-icon"
+                      id="ai-btn-prev"
+                      onclick="window.aiApp.stepBackward()"
+                      title="Step Backward"
+                    >
+                      <i class="fa-solid fa-backward-step"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-play"
+                      id="btn-ai-playpause"
+                      onclick="window.aiApp.togglePlayPause()"
+                      title="Play / Pause"
+                    >
+                      <i class="fa-solid fa-pause"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-icon"
+                      id="ai-btn-next"
+                      onclick="window.aiApp.stepForward()"
+                      title="Step Forward"
+                    >
+                      <i class="fa-solid fa-forward-step"></i>
+                    </button>
+
+                    <div class="hud-btn-divider"></div>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-stop"
+                      id="ai-btn-stop"
+                      onclick="window.aiApp.stopAnimation()"
+                      title="Stop Animation"
+                    >
+                      <i class="fa-solid fa-stop"></i> Stop
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-reset"
+                      id="ai-btn-reset"
+                      onclick="window.aiApp.resetAnimation()"
+                      title="Reset Animation"
+                    >
+                      <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

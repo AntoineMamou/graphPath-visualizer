@@ -370,14 +370,15 @@ body.is-resizing {
   position: relative;
 }
 
-#right-panel #canvas {
+#right-panel #canvas,
+#ai-right-panel #ai-canvas {
   flex: 1 1 0%;
   height: auto;
   min-height: 260px;
 }
 
-/* Docked Animation Bar in Graphs (sits below #canvas with zero overlap) */
-#right-panel #player-controls.docked-hud {
+/* Docked Animation Bar (Graphs & AI: sits below canvas with zero overlap) */
+.canvas-panel .glass-hud.docked-hud {
   position: static;
   bottom: auto;
   left: auto;
@@ -392,19 +393,20 @@ body.is-resizing {
   z-index: 10;
 }
 
-#right-panel #player-controls.docked-hud .hud-content {
+.canvas-panel .glass-hud.docked-hud .hud-content {
+  width: 100%;
   padding: 10px 14px;
   gap: 10px;
 }
 
-#right-panel #player-controls.docked-hud .hud-top-row {
+.canvas-panel .glass-hud.docked-hud .hud-top-row {
   display: flex;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
 }
 
-#right-panel #player-controls.docked-hud .hud-status-badge {
+.canvas-panel .glass-hud.docked-hud .hud-status-badge {
   position: static;
   top: auto;
   left: auto;
@@ -424,19 +426,20 @@ body.is-resizing {
   text-overflow: ellipsis;
 }
 
-#right-panel #player-controls.docked-hud #log-display {
+.canvas-panel .glass-hud.docked-hud #log-display,
+.canvas-panel .glass-hud.docked-hud #ai-log-display {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   line-height: 1.2;
 }
 
-#right-panel #player-controls.docked-hud .hud-sliders-row {
+.canvas-panel .glass-hud.docked-hud .hud-sliders-row {
   flex: 1 1 280px;
   gap: 14px;
 }
 
-#right-panel #player-controls.docked-hud .hud-buttons-row {
+.canvas-panel .glass-hud.docked-hud .hud-buttons-row {
   justify-content: space-between;
   gap: 10px;
   margin-top: 0;
@@ -449,19 +452,218 @@ body.is-resizing {
   gap: 8px;
 }
 
-#right-panel #player-controls.docked-hud .hud-btn-play {
+.canvas-panel .glass-hud.docked-hud .hud-btn-play {
   width: 38px;
   height: 38px;
   font-size: 0.9rem;
 }
 
-#right-panel #player-controls.docked-hud .hud-btn-icon {
+.canvas-panel .glass-hud.docked-hud .hud-btn-icon {
   width: 32px;
   height: 32px;
 }
 
-#right-panel #player-controls.docked-hud .hud-btn {
+.canvas-panel .glass-hud.docked-hud .hud-btn {
   padding: 6px 12px;
+}
+
+/* =========================================
+   AI & ALGOS SIDEBAR
+   ========================================= */
+.ai-side-panel {
+  width: 340px;
+  min-width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.ai-config-card {
+  flex: 0 0 auto;
+  overflow-y: visible;
+  padding: 16px;
+  gap: 14px;
+}
+
+.ai-panel-header {
+  text-align: left;
+}
+
+.ai-panel-header h3 {
+  font-size: 1.15rem;
+  font-weight: 900;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-panel-header h3 i {
+  color: var(--brand-main);
+}
+
+.ai-panel-header .panel-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.ai-algo-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--editor-bg);
+  padding: 4px;
+  border-radius: 12px;
+  border: 2px solid var(--border-color);
+}
+
+.ai-algo-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 7px 6px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.ai-algo-tab:hover {
+  color: var(--text-primary);
+}
+
+.ai-algo-tab.active {
+  background: var(--container-bg);
+  color: var(--brand-main);
+  box-shadow: var(--shadow-sm);
+}
+
+.ai-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-section-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.ai-param-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-main);
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color);
+}
+
+.ai-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-btn-stack > button,
+.ai-btn-row > button {
+  width: 100%;
+  justify-content: center;
+  margin: 0;
+}
+
+.ai-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ai-btn-row > button {
+  padding: 9px 10px;
+  font-size: 0.84rem;
+}
+
+.ai-btn-secondary-run {
+  background: #0ea5e9 !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 4px 0 #0284c7 !important;
+}
+
+.ai-btn-secondary-run:hover:not(:disabled) {
+  background: #0284c7 !important;
+}
+
+.ai-guide-card {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  gap: 8px;
+}
+
+.ai-guide-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.ai-guide-card h3 i {
+  color: var(--brand-main);
+}
+
+.ai-guide-card .guide-list {
+  margin-top: 6px;
+}
+
+.ai-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.ai-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ai-swatch-square {
+  border-radius: 2px;
+}
+
+.ai-swatch-dashed {
+  width: 14px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed #64748b;
 }
 
 /* =========================================
@@ -1875,6 +2077,11 @@ body.dark #terminal-container {
 }
 
 @media (max-width: 1200px) {
+  .ai-side-panel {
+    width: 305px;
+    min-width: 280px;
+  }
+
   .graph-panel-header {
     gap: 8px 10px;
     margin-bottom: 10px;
@@ -1939,6 +2146,8 @@ body.dark #terminal-container {
 
   .automata-side-panel,
   .automata-canvas-panel,
+  .ai-side-panel,
+  #ai-right-panel,
   #right-panel {
     width: 100%;
     min-width: 0;
@@ -1954,6 +2163,7 @@ body.dark #terminal-container {
 
   #canvas,
   #right-panel #canvas,
+  #ai-right-panel #ai-canvas,
   .custom-canvas {
     min-height: 360px;
     height: 360px;
