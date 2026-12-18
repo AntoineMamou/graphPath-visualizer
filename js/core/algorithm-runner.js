@@ -91,7 +91,7 @@ window.runDirectly = async function (algoName) {
     // Ensure theory tracking is updated
     window.currentAlgoName = algoName;
     const theoryBtn = document.getElementById("btn-read-theory");
-    if (theoryBtn) theoryBtn.style.display = "inline-block";
+    if (theoryBtn) theoryBtn.style.display = "inline-flex";
 
     // Close dropdown neatly
     if (typeof closeAllDropdowns === "function") {
@@ -130,7 +130,10 @@ export async function loadAlgorithm(algoName) {
     window.currentAlgoName = algoName;
     console.log(`Algorithm "${algoName}" loaded successfully.`);
     const theoryBtn = document.getElementById("btn-read-theory");
-    if (theoryBtn) theoryBtn.style.display = "inline-block";
+    if (theoryBtn) theoryBtn.style.display = "inline-flex";
+
+    window.setGraphEditorOpen?.(true);
+    window.switchTab?.("script");
 
     // On ferme le menu proprement
     if (typeof closeAllDropdowns === "function") {

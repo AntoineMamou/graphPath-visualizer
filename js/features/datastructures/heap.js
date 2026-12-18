@@ -7,7 +7,7 @@ let heapEditor = null;
 let heapVisualization = null;
 let heapPlayer = null;
 
-window.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
   heapEditor = { document: new HeapDocument("max") };
   heapVisualization = new HeapVisualization(heapEditor);
 
@@ -21,7 +21,6 @@ function setupHeapDisplay() {
   document.getElementById("ds-svg-canvas").style.display = "block";
   document.getElementById("ds-dom-canvas").style.display = "none";
   document.getElementById("ds-placeholder-text").style.display = "none";
-  document.getElementById("floating-hud").style.display = "block";
 }
 
 export function toggleHeapType(type) {

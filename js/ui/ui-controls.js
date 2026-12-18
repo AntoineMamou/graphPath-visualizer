@@ -210,7 +210,11 @@ const rightPanel = document.getElementById("right-panel");
 let isResizing = false;
 
 if (splitter && leftPanel && rightPanel) {
+  const viewGraphs = document.getElementById("view-graphs");
+  const drawerMql = window.matchMedia("(max-width: 1366px)");
+
   splitter.addEventListener("mousedown", (e) => {
+    if (drawerMql.matches || viewGraphs?.classList.contains("editor-collapsed")) return;
     isResizing = true;
     document.body.classList.add("is-resizing");
 
@@ -220,20 +224,23 @@ if (splitter && leftPanel && rightPanel) {
 
   document.addEventListener("mousemove", (e) => {
     if (!isResizing) return;
+    if (drawerMql.matches || viewGraphs?.classList.contains("editor-collapsed")) {
+      isResizing = false;
+      document.body.classList.remove("is-resizing");
+      return;
+    }
 
     // Calculate new width for the left panel based on mouse X position
     const leftPanelOffsetLeft = leftPanel.getBoundingClientRect().left;
     const newWidth = e.clientX - leftPanelOffsetLeft;
 
-    // Enforce min and max constraints (250px to 600px)
-    if (newWidth >= 250 && newWidth <= 600) {
+    // Enforce min and max constraints (300px to 560px)
+    if (newWidth >= 300 && newWidth <= 560) {
+      leftPanel.style.flexBasis = `${newWidth}px`;
       leftPanel.style.width = `${newWidth}px`;
-      rightPanel.style.width = `calc(100% - ${newWidth}px)`;
 
-      // Trigger CodeMirror resize refresh so the editor fits smoothly
-      if (window.galEditor && typeof window.galEditor.refresh === "function") {
-        window.galEditor.refresh();
-      }
+      // Trigger CodeMirror & XTerm refresh so the editor fits smoothly
+      window.refreshEditorLayout?.();
     }
   });
 
@@ -311,27 +318,67 @@ window.onclick = function (event) {
 
 // --- GESTION DES ONGLETS DU PANNEAU GAUCHE ---
 export function switchTab(tabName) {
+  const leftPanelEl = document.getElementById("left-panel");
+  if (!leftPanelEl) return;
+
   // 1. Désactive tous les contenus et boutons
-  document.querySelectorAll(".tab-content").forEach((tab) => tab.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+  leftPanelEl.querySelectorAll(".tab-content").forEach((tab) => tab.classList.remove("active"));
+  leftPanelEl.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
 
   // 2. Active l'onglet demandé
   if (tabName === "script") {
-    document.getElementById("tab-script").classList.add("active");
-    document.querySelectorAll(".tab-btn")[0].classList.add("active");
+    document.getElementById("tab-script")?.classList.add("active");
+    leftPanelEl.querySelectorAll(".tab-btn")[0]?.classList.add("active");
 
-    // Rafraîchissement forcé de CodeMirror pour éviter les bugs d'affichage
-    // après un retour depuis display: none
-    if (window.galEditor && typeof window.galEditor.refresh === "function") {
-      setTimeout(() => window.galEditor.refresh(), 10);
-    }
+    // Rafraîchissement forcé de CodeMirror et XTerm après retour depuis display: none
+    requestAnimationFrame(() => window.refreshEditorLayout?.());
   } else if (tabName === "data") {
-    document.getElementById("tab-data").classList.add("active");
-    document.querySelectorAll(".tab-btn")[1].classList.add("active");
+    document.getElementById("tab-data")?.classList.add("active");
+    leftPanelEl.querySelectorAll(".tab-btn")[1]?.classList.add("active");
     if (typeof window.updateGraphDataText === "function") {
       window.updateGraphDataText();
     }
   }
+}
+
+const AI_ALGO_META = {
+  minimax: {
+    title: "Minimax & Alpha-Beta",
+    subtitle: "Game-tree search with optional pruning",
+    paramLabel: "Tree Depth",
+    min: 2,
+    max: 6,
+    defaultVal: 3,
+  },
+  kmeans: {
+    title: "K-Means Clustering",
+    subtitle: "Iterative centroid-based clustering",
+    paramLabel: "Clusters (K)",
+    min: 2,
+    max: 10,
+    defaultVal: 3,
+  },
+  knn: {
+    title: "K-Nearest Neighbors",
+    subtitle: "Distance-based classification by majority vote",
+  },
+};
+
+function bindAiParamSlider(algo) {
+  const paramSlider = document.getElementById("ai-depth-slider");
+  const paramVal = document.getElementById("ai-param-val");
+  if (!paramSlider) return;
+
+  paramSlider.step = "1";
+  paramSlider.oninput = function () {
+    if (paramVal) paramVal.textContent = this.value;
+  };
+  paramSlider.onchange =
+    algo === "minimax"
+      ? function () {
+          window.aiApp?.generateTree(this.value);
+        }
+      : null;
 }
 
 export function switchAiAlgorithm(algo) {
@@ -347,52 +394,68 @@ export function switchAiAlgorithm(algo) {
     window.activeEditor = window.aiApp;
   }
 
-  // 3. Cacher toutes les sections (Ajout des sections K-NN)
-  document.getElementById("ai-minimax-controls").style.display = "none";
-  document.getElementById("ai-kmeans-controls").style.display = "none";
-  document.getElementById("ai-knn-controls").style.display = "none";
+  // 3. Synchroniser les onglets segmentés et les titres
+  document.querySelectorAll(".ai-algo-tab").forEach((btn) => {
+    const isActive = btn.dataset.algo === algo;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", String(isActive));
+  });
 
-  document.getElementById("ai-minimax-guide").style.display = "none";
-  document.getElementById("ai-kmeans-guide").style.display = "none";
-  document.getElementById("ai-knn-guide").style.display = "none";
+  const meta = AI_ALGO_META[algo] || AI_ALGO_META.minimax;
+  const titleEl = document.getElementById("ai-canvas-title");
+  const subtitleEl = document.getElementById("ai-algo-subtitle");
+  if (titleEl) titleEl.textContent = meta.title;
+  if (subtitleEl) subtitleEl.textContent = meta.subtitle;
+
+  // 4. Masquer toutes les sections spécifiques
+  ["minimax", "kmeans", "knn"].forEach((key) => {
+    const setupEl = document.getElementById(`ai-${key}-setup`);
+    const controlsEl = document.getElementById(`ai-${key}-controls`);
+    const guideEl = document.getElementById(`ai-${key}-guide`);
+    if (setupEl) setupEl.style.display = "none";
+    if (controlsEl) controlsEl.style.display = "none";
+    if (guideEl) guideEl.style.display = "none";
+  });
 
   const paramContainer = document.getElementById("ai-param-container");
+  const knnParamContainer = document.getElementById("ai-knn-param-container");
   const paramLabel = document.getElementById("ai-param-label");
+  const paramVal = document.getElementById("ai-param-val");
   const paramSlider = document.getElementById("ai-depth-slider");
 
-  // Réinitialiser le "step" du slider à 1 par défaut (pour Minimax et K-Means)
-  paramSlider.step = 1;
+  // 5. Afficher la configuration correspondant à l'algorithme choisi
+  const setupMode = algo === "knn" ? "grid" : "flex";
+  const controlsMode = algo === "minimax" ? "grid" : "flex";
 
-  // 4. Afficher selon la sélection
-  if (algo === "minimax") {
-    document.getElementById("ai-minimax-controls").style.display = "flex";
-    document.getElementById("ai-minimax-guide").style.display = "block";
-    if (paramContainer) paramContainer.style.display = "flex";
+  const activeSetup = document.getElementById(`ai-${algo}-setup`);
+  const activeControls = document.getElementById(`ai-${algo}-controls`);
+  const activeGuide = document.getElementById(`ai-${algo}-guide`);
+  if (activeSetup) activeSetup.style.display = setupMode;
+  if (activeControls) activeControls.style.display = controlsMode;
+  if (activeGuide) activeGuide.style.display = "block";
 
-    paramSlider.min = 2;
-    paramSlider.max = 6;
-    const clamped = Math.min(6, Math.max(2, parseInt(paramSlider.value, 10) || 3));
-    paramSlider.value = String(clamped);
-    paramLabel.innerHTML = `Depth: <span id="ai-param-val">${clamped}</span>`;
-    paramSlider.onchange = function () {
-      window.aiApp.generateTree(this.value);
-    };
-  } else if (algo === "kmeans") {
-    document.getElementById("ai-kmeans-controls").style.display = "flex";
-    document.getElementById("ai-kmeans-guide").style.display = "block";
-    if (paramContainer) paramContainer.style.display = "flex";
-
-    paramSlider.min = 2;
-    paramSlider.max = 10;
-    const clamped = Math.min(10, Math.max(2, parseInt(paramSlider.value, 10) || 3));
-    paramSlider.value = String(clamped);
-    paramLabel.innerHTML = `Clusters (K): <span id="ai-param-val">${clamped}</span>`;
-    paramSlider.onchange = function () {
-      /* K-Means lira cette valeur au clic sur Run */
-    };
-  } else if (algo === "knn") {
-    document.getElementById("ai-knn-controls").style.display = "flex";
-    document.getElementById("ai-knn-guide").style.display = "block";
+  if (algo === "knn") {
     if (paramContainer) paramContainer.style.display = "none";
+    if (knnParamContainer) knnParamContainer.style.display = "flex";
+  } else {
+    if (paramContainer) paramContainer.style.display = "flex";
+    if (knnParamContainer) knnParamContainer.style.display = "none";
+
+    if (paramSlider) {
+      paramSlider.min = String(meta.min);
+      paramSlider.max = String(meta.max);
+      const clamped = Math.min(
+        meta.max,
+        Math.max(meta.min, parseInt(paramSlider.value, 10) || meta.defaultVal)
+      );
+      paramSlider.value = String(clamped);
+      if (paramVal) paramVal.textContent = String(clamped);
+    }
+    if (paramLabel) paramLabel.textContent = meta.paramLabel;
+    bindAiParamSlider(algo);
   }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  bindAiParamSlider("minimax");
+});

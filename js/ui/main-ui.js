@@ -19,9 +19,12 @@ function switchGlobalMode(mode) {
   const targetView = document.getElementById(`view-${mode}`);
   if (targetView) targetView.classList.add("active-view");
 
-  const editorToggleBtn = document.getElementById("toggle-drawer-btn");
-  if (editorToggleBtn) {
-    editorToggleBtn.style.display = mode === "graphs" ? "flex" : "none";
+  if (mode !== "graphs" && window.matchMedia("(max-width: 1366px)").matches) {
+    window.setGraphEditorOpen?.(false);
+  } else if (mode === "graphs") {
+    requestAnimationFrame(() => window.refreshEditorLayout?.());
+  } else if (mode === "datastructures") {
+    requestAnimationFrame(() => window.refreshActiveDataStructure?.());
   }
 
   const editor = window.AppRegistry.get(mode);
@@ -187,20 +190,93 @@ export function exportCurrentAnimation(format) {
 
 window.exportCurrentAnimation = exportCurrentAnimation;
 
-document.addEventListener("DOMContentLoaded", () => {
-  const toggleBtn = document.getElementById("toggle-drawer-btn");
-  const editorPanel = document.querySelector(".editor-panel");
+function initGraphEditorDrawer() {
+  const viewGraphs = document.getElementById("view-graphs");
+  const leftPanel = document.getElementById("left-panel");
+  const rightPanel = document.getElementById("right-panel");
+  const backdrop = document.getElementById("editor-drawer-backdrop");
+  const toggleBtn = document.getElementById("toggle-editor-btn");
+  const closeBtn = document.getElementById("btn-close-editor");
 
-  if (toggleBtn && editorPanel) {
-    toggleBtn.addEventListener("click", () => {
-      // Ajoute ou enlève la classe "open" au clic
-      editorPanel.classList.toggle("open");
+  if (!viewGraphs || !leftPanel) return;
 
-      // Change l'icône du bouton selon l'état
-      const isOpen = editorPanel.classList.contains("open");
-      toggleBtn.innerHTML = isOpen
-        ? '<i class="fa-solid fa-times"></i> Close'
-        : '<i class="fa-solid fa-code"></i> Editor';
-    });
+  const drawerMql = window.matchMedia("(max-width: 1366px)");
+
+  const isEditorOpen = () => {
+    if (drawerMql.matches) {
+      return leftPanel.classList.contains("open");
+    }
+    return !viewGraphs.classList.contains("editor-collapsed");
+  };
+
+  const syncToggleButtonState = (isOpen) => {
+    if (toggleBtn) {
+      toggleBtn.classList.toggle("is-open", isOpen);
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+    }
+    if (closeBtn) {
+      const isDrawer = drawerMql.matches;
+      closeBtn.innerHTML = isDrawer
+        ? '<i class="fa-solid fa-xmark"></i>'
+        : '<i class="fa-solid fa-angles-left"></i>';
+      closeBtn.title = isDrawer ? "Close Editor" : "Hide Editor";
+      closeBtn.setAttribute("aria-label", closeBtn.title);
+    }
+  };
+
+  const setGraphEditorOpen = (open) => {
+    const shouldOpen = Boolean(open);
+    if (drawerMql.matches) {
+      leftPanel.classList.toggle("open", shouldOpen);
+      if (backdrop) backdrop.classList.toggle("visible", shouldOpen);
+      syncToggleButtonState(shouldOpen);
+      if (shouldOpen) {
+        window.refreshEditorLayout?.();
+        setTimeout(() => window.refreshEditorLayout?.(), 300);
+      }
+    } else {
+      leftPanel.classList.remove("open");
+      if (backdrop) backdrop.classList.remove("visible");
+      viewGraphs.classList.toggle("editor-collapsed", !shouldOpen);
+      syncToggleButtonState(shouldOpen);
+      requestAnimationFrame(() => window.refreshEditorLayout?.());
+    }
+  };
+
+  const toggleGraphEditor = () => {
+    setGraphEditorOpen(!isEditorOpen());
+  };
+
+  window.setGraphEditorOpen = setGraphEditorOpen;
+  window.toggleGraphEditor = toggleGraphEditor;
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", toggleGraphEditor);
   }
-});
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => setGraphEditorOpen(false));
+  }
+  if (backdrop) {
+    backdrop.addEventListener("click", () => setGraphEditorOpen(false));
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && drawerMql.matches && leftPanel.classList.contains("open")) {
+      setGraphEditorOpen(false);
+    }
+  });
+
+  drawerMql.addEventListener("change", () => {
+    leftPanel.style.width = "";
+    leftPanel.style.flexBasis = "";
+    if (rightPanel) rightPanel.style.width = "";
+    leftPanel.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("visible");
+    syncToggleButtonState(isEditorOpen());
+    requestAnimationFrame(() => window.refreshEditorLayout?.());
+  });
+
+  syncToggleButtonState(isEditorOpen());
+}
+
+document.addEventListener("DOMContentLoaded", initGraphEditorDrawer);

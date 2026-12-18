@@ -7,18 +7,11 @@ let arrayEditor = null;
 let arrayVisualization = null;
 let arrayPlayer = null;
 
-window.addEventListener("DOMContentLoaded", () => {
-  console.log("1. DOM chargé. Initialisation du module Array...");
-
+document.addEventListener("DOMContentLoaded", () => {
   arrayEditor = new ArrayEditor();
-
   arrayVisualization = new ArrayVisualization(arrayEditor);
-
   arrayPlayer = new AnimationPlayer(arrayVisualization, "array");
-
-  // Générer un premier tableau au chargement
-  generateRandomArray();
-  console.log("2. Module Array prêt !");
+  arrayPlayer.deactivate();
 });
 
 export function generateRandomArray() {

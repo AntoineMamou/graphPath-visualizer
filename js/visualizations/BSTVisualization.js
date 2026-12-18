@@ -11,11 +11,21 @@ export class BSTVisualization extends Visualization {
 
   // Redessine tout l'arbre à partir du document
   render() {
+    if (document.getElementById("ds-selector")?.value !== "bst") return;
+
     const root = this.editor.document.root;
-    console.log(root);
     this.viewport.innerHTML = "";
 
-    if (!root) return;
+    const placeholder = document.getElementById("ds-placeholder-text");
+
+    if (!root) {
+      if (this.svg) this.svg.style.display = "none";
+      if (placeholder) placeholder.style.display = "block";
+      return;
+    }
+
+    if (this.svg) this.svg.style.display = "block";
+    if (placeholder) placeholder.style.display = "none";
 
     this.updatePositions(root);
     this._drawEdges(root);
@@ -62,10 +72,6 @@ export class BSTVisualization extends Visualization {
   applyFrame(frame, history, currentIndex) {
     // Le player envoie maintenant la frame directement
     const currentFrame = frame || (history && currentIndex >= 0 ? history[currentIndex] : null);
-
-    // On s'assure que le HUD flottant est visible car il contient les logs
-    const floatingHud = document.getElementById("floating-hud");
-    if (floatingHud) floatingHud.style.display = "block";
 
     // Sécurité : on vérifie aussi que c'est bien une action destinée au BST
     if (!currentFrame || currentFrame.action !== "update_bst") {
@@ -126,25 +132,21 @@ export class BSTVisualization extends Visualization {
       }
     }
 
-    // --- GESTION DES LOGS ---
-    const infoPanel = document.getElementById("ds-info-panel");
-    if (message && infoPanel) {
-      infoPanel.innerHTML = "";
-      const msgDiv = document.createElement("div");
-      msgDiv.style.padding = "8px 12px";
-      msgDiv.style.borderRadius = "6px";
-      msgDiv.style.fontSize = "0.85rem";
-      msgDiv.style.lineHeight = "1.4";
-      msgDiv.style.color = "var(--text-primary)";
-      msgDiv.innerHTML = `<i class="fa-solid fa-arrow-right" style="color: var(--brand-main); margin-right: 8px;"></i> ${message}`;
-      infoPanel.appendChild(msgDiv);
+    // --- GESTION DES LOGS DANS LE HUD ---
+    const logDisplay = document.getElementById("bst-log-display");
+    if (message && logDisplay) {
+      logDisplay.innerHTML = message;
+      logDisplay.title = logDisplay.textContent || "";
     }
   }
 
   clear() {
     this.render();
-    const infoPanel = document.getElementById("ds-info-panel");
-    if (infoPanel) infoPanel.innerHTML = "";
+    const logDisplay = document.getElementById("bst-log-display");
+    if (logDisplay) {
+      logDisplay.textContent = "Ready";
+      logDisplay.title = "";
+    }
     const traversalOutput = document.getElementById("ds-traversal-output");
     if (traversalOutput) {
       traversalOutput.style.display = "none";
