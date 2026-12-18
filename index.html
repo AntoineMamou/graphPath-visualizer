@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Cline x1='20' y1='42' x2='32' y2='20' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='44' y1='42' x2='32' y2='20' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='20' y1='42' x2='44' y2='42' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='20' r='7' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='42' r='7' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='42' r='7' fill='%23ffffff'/%3E%3C/svg%3E"
+    />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/save-svg-as-png/1.4.17/saveSvgAsPng.min.js"></script>
     <link rel="stylesheet" href="css/style_final.css" />
     <link
@@ -80,6 +85,16 @@
 
         <button class="mode-tab-btn" data-target="automata" onclick="switchGlobalMode('automata')">
           <i class="fa-solid fa-diagram-project"></i> Automata
+        </button>
+
+        <button
+          class="mode-tab-btn"
+          data-target="turing"
+          onclick="switchGlobalMode('turing')"
+          hidden
+          style="display: none"
+        >
+          <i class="fa-solid fa-microchip"></i> Turing Machine
         </button>
 
         <button
@@ -306,6 +321,13 @@
                   <div style="height: 1px; background: var(--border-color); margin: 4px 0"></div>
                   <a onclick="exportGraph()"><i class="fa-solid fa-file-export"></i> Export JSON</a>
                   <a onclick="importGraph()"><i class="fa-solid fa-file-import"></i> Import JSON</a>
+                  <input
+                    type="file"
+                    id="import-file"
+                    accept=".json"
+                    style="display: none"
+                    onchange="handleFileImport(event)"
+                  />
                 </div>
               </div>
 
@@ -328,11 +350,12 @@
                   <a id="btn-export-png" onclick="ExportManager.exportPNG()"
                     ><i class="fa-solid fa-image"></i> to PNG</a
                   >
-                  <a id="btn-export-mp4" onclick="exportCurrentAnimation('mp4')"
-                    ><i class="fa-solid fa-video"></i> to MP4</a
-                  >
+                  <div style="height: 1px; background: var(--border-color); margin: 4px 0"></div>
                   <a id="btn-export-gif" onclick="exportCurrentAnimation('gif')"
-                    ><i class="fa-solid fa-film"></i> to GIF</a
+                    ><i class="fa-solid fa-film"></i> Animation (GIF)</a
+                  >
+                  <a id="btn-export-mp4" onclick="exportCurrentAnimation('mp4')"
+                    ><i class="fa-solid fa-video"></i> Animation (MP4 / WebM)</a
                   >
                 </div>
               </div>
@@ -445,6 +468,7 @@
                     </span>
                   </div>
 
+                  <!-- Hidden for V1: Bellman-Ford (missing python_scripts/bellman_ford.py and theory/bellman_ford.html)
                   <div class="algo-item">
                     <span class="algo-name" onclick="loadAlgorithm('bellman_ford')"
                       ><i class="fa-solid fa-truck-fast"></i> Bellman-Ford</span
@@ -467,6 +491,7 @@
                       ></i>
                     </span>
                   </div>
+                  -->
 
                   <div class="algo-item">
                     <span class="algo-name" onclick="loadAlgorithm('kruskal')"
@@ -615,7 +640,7 @@
             </div>
           </div>
 
-          <svg id="canvas" class="graph-panel"><g id="viewport"></g></svg>
+          <svg id="canvas" class="graph-panel"><g id="canvas-viewport"></g></svg>
           <div id="context-menu" class="context-menu" style="display: none">
             <div onclick="renameNode()">Rename</div>
             <div onclick="deleteNodeFromMenu()">Delete</div>
@@ -651,155 +676,99 @@
           <!-- Canvas caché pour l'export -->
           <canvas id="recorder-canvas" style="display: none"></canvas>
 
-          <!-- Nouveau HUD redésigné avec tes IDs d'origine conservés -->
-          <div id="player-controls" class="glass-hud" style="display: none">
-            <!-- Bulle d'information flottante (utilise l'ID d'origine pour le texte) -->
-            <div class="hud-status-badge">
-              <i class="fa-solid fa-compass"></i>
-              <span id="log-display">Status message</span>
-            </div>
-
+          <!-- Docked Animation Controls Bar (zero overlap with graph canvas) -->
+          <div id="player-controls" class="glass-hud docked-hud" style="display: none">
             <div class="hud-content">
-              <!-- Ligne des Sliders (Progression & Vitesse) -->
-              <div class="hud-sliders-row">
-                <div class="hud-slider-group">
-                  <div class="hud-label-row">
-                    <span class="hud-label">Step</span>
-                    <span id="step-counter" class="hud-value">0 / 0</span>
-                  </div>
-                  <!-- ID : timeline-slider -->
-                  <input
-                    type="range"
-                    id="timeline-slider"
-                    min="-1"
-                    max="0"
-                    value="-1"
-                    class="hud-range"
-                    title="Timeline"
-                  />
+              <!-- Ligne 1 : Statut + Progression + Vitesse -->
+              <div class="hud-top-row">
+                <div class="hud-status-badge">
+                  <i class="fa-solid fa-compass"></i>
+                  <span id="log-display">Status message</span>
                 </div>
 
-                <div class="hud-slider-group">
-                  <div class="hud-label-row">
-                    <span class="hud-label">Speed</span>
-                    <!-- ID : speed-val -->
-                    <span id="speed-val" class="hud-value">x1.0</span>
+                <div class="hud-sliders-row">
+                  <div class="hud-slider-group">
+                    <div class="hud-label-row">
+                      <span class="hud-label">Step</span>
+                      <span id="step-counter" class="hud-value">0 / 0</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="timeline-slider"
+                      min="-1"
+                      max="0"
+                      value="-1"
+                      class="hud-range"
+                      title="Timeline"
+                    />
                   </div>
-                  <!-- ID : speed-slider -->
-                  <input
-                    type="range"
-                    id="speed-slider"
-                    min="0.25"
-                    max="4"
-                    step="0.25"
-                    value="1"
-                    class="hud-range"
-                    title="Playback Speed"
-                  />
+
+                  <div class="hud-slider-group">
+                    <div class="hud-label-row">
+                      <span class="hud-label">Speed</span>
+                      <span id="speed-val" class="hud-value">x1.0</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="speed-slider"
+                      min="0.25"
+                      max="4"
+                      step="0.25"
+                      value="1"
+                      class="hud-range"
+                      title="Playback Speed"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <!-- Ligne des Contrôles Médias -->
+              <!-- Ligne 2 : Contrôles Médias + Export -->
               <div class="hud-buttons-row">
-                <!-- ID : btn-prev -->
-                <button class="hud-btn hud-btn-icon" id="btn-prev" title="Step Backward">
-                  <i class="fa-solid fa-backward-step"></i>
-                </button>
+                <div class="hud-playback-group">
+                  <button class="hud-btn hud-btn-icon" id="btn-prev" title="Step Backward">
+                    <i class="fa-solid fa-backward-step"></i>
+                  </button>
 
-                <!-- ID : btn-play -->
-                <button class="hud-btn hud-btn-play" id="btn-play" title="Play / Pause">
-                  <i class="fa-solid fa-play"></i>
-                </button>
+                  <button class="hud-btn hud-btn-play" id="btn-play" title="Play / Pause">
+                    <i class="fa-solid fa-play"></i>
+                  </button>
 
-                <!-- ID : btn-next -->
-                <button class="hud-btn hud-btn-icon" id="btn-next" title="Step Forward">
-                  <i class="fa-solid fa-forward-step"></i>
-                </button>
+                  <button class="hud-btn hud-btn-icon" id="btn-next" title="Step Forward">
+                    <i class="fa-solid fa-forward-step"></i>
+                  </button>
 
-                <div class="hud-btn-divider"></div>
+                  <div class="hud-btn-divider"></div>
 
-                <!-- ID : btn-stop -->
-                <button class="hud-btn hud-btn-stop" id="btn-stop" title="Stop Animation">
-                  <i class="fa-solid fa-stop"></i> Stop
-                </button>
+                  <button class="hud-btn hud-btn-stop" id="btn-stop" title="Stop Animation">
+                    <i class="fa-solid fa-stop"></i> Stop
+                  </button>
 
-                <!-- ID : btn-reset -->
-                <button class="hud-btn hud-btn-reset" id="btn-reset" title="Reset Animation">
-                  <i class="fa-solid fa-rotate-left"></i> Reset
-                </button>
+                  <button class="hud-btn hud-btn-reset" id="btn-reset" title="Reset Animation">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                  </button>
+                </div>
+
+                <div class="hud-export-group">
+                  <button
+                    class="hud-btn hud-btn-export"
+                    id="hud-btn-export-gif"
+                    onclick="exportCurrentAnimation('gif')"
+                    title="Export Animation as GIF"
+                  >
+                    <i class="fa-solid fa-film"></i> GIF
+                  </button>
+
+                  <button
+                    class="hud-btn hud-btn-export"
+                    id="hud-btn-export-mp4"
+                    onclick="exportCurrentAnimation('mp4')"
+                    title="Export Animation as Video (MP4 / WebM)"
+                  >
+                    <i class="fa-solid fa-video"></i> Video
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div
-          id="edge-form-modal"
-          style="
-            display: none;
-            position: absolute;
-            background: var(--container-bg);
-            border: 1px solid var(--canvas-border);
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            z-index: 1000;
-            color: var(--text-primary);
-          "
-        >
-          <h4 style="margin-top: 0; font-size: 14px; margin-bottom: 10px">Edge parameters</h4>
-          <div style="margin-bottom: 10px">
-            <label style="font-size: 12px; display: block; margin-bottom: 3px"
-              >Weight (leave blank for unweighted edge):</label
-            >
-            <input
-              type="number"
-              id="edge-weight-input"
-              style="
-                width: 100%;
-                padding: 6px;
-                box-sizing: border-box;
-                border-radius: 4px;
-                border: 1px solid var(--canvas-border);
-                background: var(--editor-bg);
-                color: var(--editor-text);
-              "
-            />
-          </div>
-          <div style="margin-bottom: 15px">
-            <label style="font-size: 12px; display: flex; align-items: center; gap: 6px">
-              <input type="checkbox" id="edge-directed-input" /> Directed edge
-            </label>
-          </div>
-          <div style="text-align: right">
-            <button
-              id="edge-form-cancel"
-              style="
-                font-size: 11px;
-                padding: 6px 12px;
-                margin-right: 5px;
-                background: #64748b;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-              "
-            >
-              Cancel
-            </button>
-            <button
-              id="edge-form-submit"
-              style="
-                font-size: 11px;
-                padding: 6px 12px;
-                background: #3b82f6;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-              "
-            >
-              Submit
-            </button>
           </div>
         </div>
       </div>
@@ -1280,7 +1249,7 @@
 
               <button
                 class="player-btn"
-                id="share-btn"
+                id="share-btn-automata"
                 onclick="handleShareButtonClick(event)"
                 title="Partager l'automate"
               >
@@ -1290,6 +1259,135 @@
 
             <div id="automata-canvas" class="custom-canvas">
               <svg id="auto-svg-main" style="width: 100%; height: 100%; display: block"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-turing" class="view-section" hidden style="display: none">
+        <div class="automata-side-panel">
+          <div class="panel-card text-center" style="padding: 0; overflow: hidden">
+            <div class="tabs-header" style="display: flex">
+              <button
+                class="tab-btn active"
+                onclick="switchTuringTab('test', this)"
+                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
+              >
+                <i class="fa-solid fa-vial"></i> Test
+              </button>
+              <button
+                class="tab-btn"
+                onclick="switchTuringTab('simulation', this)"
+                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
+              >
+                <i class="fa-solid fa-play"></i> Simulation
+              </button>
+              <button
+                class="tab-btn"
+                onclick="switchTuringTab('design', this)"
+                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
+              >
+                <i class="fa-solid fa-pen-ruler"></i> Design
+              </button>
+            </div>
+
+            <div id="turing-tab-test" class="tab-content" style="padding: 20px">
+              <p class="panel-subtitle">Test a word on the Turing machine.</p>
+              <div style="margin: 15px 0">
+                <input
+                  type="text"
+                  id="turing-word-input"
+                  placeholder="Enter a word (e.g. abb)"
+                  spellcheck="false"
+                  style="
+                    padding: 8px 12px;
+                    border-radius: 8px;
+                    border: 2px solid var(--border-color);
+                    width: 80%;
+                    font-family: monospace;
+                  "
+                />
+              </div>
+              <div class="controls">
+                <button class="btn-compile" onclick="testTuringWord()">
+                  <i class="fa-solid fa-play"></i> Test Word
+                </button>
+              </div>
+              <div
+                id="turing-test-result"
+                class="result-badge"
+                style="
+                  display: none;
+                  margin-top: 15px;
+                  padding: 10px;
+                  border-radius: 8px;
+                  font-weight: bold;
+                  text-align: left;
+                  font-size: 0.9rem;
+                "
+              ></div>
+            </div>
+
+            <div
+              id="turing-tab-simulation"
+              class="tab-content"
+              style="padding: 20px; display: none"
+            >
+              <p class="panel-subtitle">Configure the transition logic and test the machine.</p>
+              <div class="controls" style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button class="player-btn" onclick="stepTuringWord()">
+                  <i class="fa-solid fa-forward-step"></i> Step
+                </button>
+                <button class="player-btn" onclick="runTuringWord()">
+                  <i class="fa-solid fa-play"></i> Run
+                </button>
+              </div>
+            </div>
+
+            <div id="turing-tab-design" class="tab-content" style="padding: 20px; display: none">
+              <p class="panel-subtitle">Design states and transitions for a Turing machine.</p>
+              <div class="controls">
+                <button class="btn-compile" onclick="clearTuringMachine()">
+                  <i class="fa-solid fa-eraser"></i> Reset Machine
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <details class="panel-card" style="cursor: pointer; padding: 15px">
+            <summary style="font-weight: bold; outline: none">
+              <i class="fa-solid fa-circle-info"></i> Guide
+            </summary>
+            <ul class="guide-list" style="margin-top: 15px; cursor: default">
+              <li>
+                <i class="fa-solid fa-mouse-pointer"></i> <strong>Click</strong> to create a state.
+              </li>
+              <li>
+                <i class="fa-solid fa-arrows-left-right"></i> <strong>Click</strong> two states to
+                create a transition.
+              </li>
+              <li>
+                <i class="fa-solid fa-right-long"></i> <strong>Right-click</strong> a state to
+                toggle final state.
+              </li>
+              <li>
+                <i class="fa-solid fa-share"></i> <strong>Shift + Right-click</strong> to set the
+                initial state.
+              </li>
+            </ul>
+          </details>
+        </div>
+
+        <div class="automata-canvas-panel">
+          <div class="canvas-panel">
+            <div class="top-menu-bar">
+              <button class="top-btn" onclick="clearTuringMachine()">
+                <i class="fa-solid fa-eraser"></i> Reset Machine
+              </button>
+            </div>
+
+            <div id="turing-canvas" class="custom-canvas">
+              <svg id="turing-svg-main" style="width: 100%; height: 100%; display: block"></svg>
             </div>
           </div>
         </div>
@@ -1467,12 +1565,14 @@
                     >
                       <i class="fa-solid fa-arrow-down-short-wide"></i> Insertion
                     </button>
+                    <!-- Hidden for V1: Quick Sort & Merge Sort not yet implemented
                     <button class="action-btn" onclick="startQuickSort()" style="font-size: 0.8rem">
                       <i class="fa-solid fa-bolt"></i> Quick Sort
                     </button>
                     <button class="action-btn" onclick="startMergeSort()" style="font-size: 0.8rem">
                       <i class="fa-solid fa-code-merge"></i> Merge
                     </button>
+                    -->
                   </div>
                 </div>
               </div>
@@ -1911,6 +2011,40 @@
               </select>
             </div>
 
+            <!-- Dynamic Parameter (Depth for Minimax, K for K-Means) -->
+            <div
+              id="ai-param-container"
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                margin-bottom: 12px;
+                padding: 10px 12px;
+                background: var(--bg-main);
+                border-radius: 8px;
+                border: 1px solid var(--border-color);
+                font-size: 0.8rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                text-align: left;
+              "
+            >
+              <label id="ai-param-label">Depth: <span id="ai-param-val">3</span></label>
+              <input
+                type="range"
+                id="ai-depth-slider"
+                min="2"
+                max="6"
+                value="3"
+                style="width: 100%; accent-color: var(--brand-main)"
+                oninput="document.getElementById('ai-param-val').textContent = this.value"
+                onchange="
+                  if (document.getElementById('ai-selector').value === 'minimax')
+                    window.aiApp.generateTree(this.value);
+                "
+              />
+            </div>
+
             <!-- MINIMAX CONTROLS -->
             <div
               id="ai-minimax-controls"
@@ -2032,9 +2166,7 @@
             "
           >
             <div style="display: flex; flex-direction: column; gap: 8px">
-              <!-- Dynamic Parameter (Depth for Minimax, K for K-Means) -->
               <div
-                id="ai-param-container"
                 style="
                   display: flex;
                   justify-content: space-between;
@@ -2043,26 +2175,10 @@
                   color: var(--text-primary);
                 "
               >
-                <label id="ai-param-label">Depth: <span id="ai-param-val">3</span></label>
                 <label>Speed: <span id="ai-speed-val">x1.0</span></label>
               </div>
 
               <div style="display: flex; gap: 10px; align-items: center">
-                <!-- Slider reused for both Depth (Minimax) and K (K-Means) -->
-                <input
-                  type="range"
-                  id="ai-depth-slider"
-                  min="2"
-                  max="6"
-                  value="3"
-                  style="flex: 1; accent-color: var(--brand-main)"
-                  oninput="document.getElementById('ai-param-val').textContent = this.value"
-                  onchange="
-                    if (document.getElementById('ai-selector').value === 'minimax')
-                      window.aiApp.generateTree(this.value);
-                  "
-                />
-
                 <input
                   type="range"
                   id="ai-speed-slider"
@@ -2227,6 +2343,7 @@
                 <i class="fa-solid fa-eraser"></i> Clear Canvas
               </button>
 
+              <!-- Hidden for V1: AI Share not supported
               <button
                 class="player-btn"
                 id="share-btn-ai"
@@ -2235,6 +2352,7 @@
               >
                 <i class="fa-solid fa-share"></i> Share
               </button>
+              -->
             </div>
 
             <div id="ai-canvas" class="custom-canvas">
@@ -2300,7 +2418,7 @@ this is an example of a huffman tree</textarea>
               </button>
 
               <button
-                id="btn-hufffman-theory"
+                id="btn-huffman-theory"
                 class="action-btn"
                 onclick="openHuffmanTheory()"
                 style="
@@ -2502,7 +2620,7 @@ this is an example of a huffman tree</textarea>
                   left: 50%;
                   transform: translateX(-50%);
                   z-index: 100;
-                  min-width: 400px;
+                  width: min(440px, calc(100% - 20px));
                 "
               >
                 <div class="hud-status-badge">
@@ -2660,64 +2778,6 @@ this is an example of a huffman tree</textarea>
       </div>
     </div>
 
-    <div id="auto-node-modal" class="modal-overlay" style="display: none">
-      <div class="modal-content" style="max-width: 350px">
-        <div class="modal-header">
-          <h2>Configuration de l'État</h2>
-          <button class="icon-btn" onclick="closeAutoModals()">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 15px">
-          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer">
-            <input type="checkbox" id="auto-is-initial" style="width: 18px; height: 18px" />
-            Définir comme État Initial (Départ)
-          </label>
-          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer">
-            <input type="checkbox" id="auto-is-final" style="width: 18px; height: 18px" />
-            Définir comme État Final (Acceptant)
-          </label>
-          <div style="display: flex; justify-content: space-between; margin-top: 15px">
-            <button
-              class="player-btn"
-              style="color: #ef4444; border-color: #ef4444"
-              onclick="deleteAutoNode()"
-            >
-              <i class="fa-solid fa-trash"></i> Supprimer
-            </button>
-            <button class="btn-compile" onclick="saveAutoNodeConfig()">Enregistrer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="auto-edge-modal" class="modal-overlay" style="display: none">
-      <div class="modal-content" style="max-width: 350px">
-        <div class="modal-header">
-          <h2>Éditer la Transition</h2>
-          <button class="icon-btn" onclick="closeAutoModals()">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 15px">
-          <div>
-            <label>Lettres de transition (séparées par une virgule) :</label>
-            <input type="text" id="auto-edge-label" placeholder="ex: a, b" />
-          </div>
-          <div style="display: flex; justify-content: space-between; margin-top: 15px">
-            <button
-              class="player-btn"
-              style="color: #ef4444; border-color: #ef4444"
-              onclick="deleteAutoEdge()"
-            >
-              <i class="fa-solid fa-trash"></i> Supprimer
-            </button>
-            <button class="btn-compile" onclick="saveAutoEdgeConfig()">Enregistrer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Modal for Algorithm Theory -->
     <div id="theory-modal" class="modal" style="display: none">
       <div class="modal-content theory-modal-content">
@@ -2725,7 +2785,7 @@ this is an example of a huffman tree</textarea>
           <h3 style="margin: 0; color: var(--text-primary)">
             <i class="fa-solid fa-graduation-cap"></i> Algorithm Theory
           </h3>
-          <button id="btn-close-generator" class="icon-btn" onclick="closeTheoryModal()">
+          <button id="btn-close-theory" class="icon-btn" onclick="closeTheoryModal()">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -2735,6 +2795,83 @@ this is an example of a huffman tree</textarea>
             src=""
             style="width: 100%; height: 100%; border: none; border-radius: 0 0 8px 8px"
           ></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div id="edge-form-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content" style="max-width: 400px">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-diagram-project"></i> Edge Parameters</h3>
+          <button id="btn-close-edge-form" class="icon-btn" type="button">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 15px">
+            Configure the weight and direction for this edge.
+          </p>
+
+          <div style="margin-bottom: 20px">
+            <label for="edge-weight-input">Weight (optional)</label>
+            <input
+              type="number"
+              id="edge-weight-input"
+              placeholder="Leave blank for unweighted edge"
+              style="
+                width: 100%;
+                padding: 8px 12px;
+                border-radius: 6px;
+                border: 1px solid var(--canvas-border, #cbd5e1);
+                background: var(--editor-bg, #ffffff);
+                color: var(--text-primary);
+                font-size: 1rem;
+                box-sizing: border-box;
+                outline: none;
+              "
+            />
+          </div>
+
+          <div
+            style="
+              margin-bottom: 20px;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              padding: 12px;
+              background: var(--bg-main, #f8fafc);
+              border: 1px solid var(--border-color, #e2e8f0);
+              border-radius: 8px;
+            "
+          >
+            <div style="display: flex; flex-direction: column; padding-right: 15px">
+              <span
+                style="
+                  font-size: 13.5px;
+                  font-weight: 600;
+                  color: var(--text-primary, #334155);
+                  margin-bottom: 2px;
+                "
+                >Directed Edge</span
+              >
+              <span style="font-size: 11.5px; color: var(--text-muted, #64748b); line-height: 1.3"
+                >One-way transition from source to target</span
+              >
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="edge-directed-input" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div style="text-align: right">
+            <button id="edge-form-cancel" class="player-btn" type="button" style="margin-right: 10px">
+              Cancel
+            </button>
+            <button id="edge-form-submit" class="player-btn btn-play-active" type="button">
+              Save
+            </button>
+          </div>
         </div>
       </div>
     </div>

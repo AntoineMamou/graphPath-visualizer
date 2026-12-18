@@ -13,6 +13,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // On réutilise les contrôles 'bst' car les Heaps et les BST partagent le même espace UI/SVG
   heapPlayer = new AnimationPlayer(heapVisualization, "bst");
+  heapPlayer.deactivate();
 });
 
 function setupHeapDisplay() {
@@ -145,7 +146,23 @@ export function generateRandomHeap() {
   heapPlayer.hide();
 }
 
+export function renderHeap() {
+  if (!heapVisualization || !heapEditor) return;
+  window.activeVisualization = heapVisualization;
+  heapVisualization.render(heapEditor.document.heap);
+}
+
+export function setHeapPlayerActive(active) {
+  if (!heapPlayer) return;
+  if (active) {
+    heapPlayer.activate();
+  } else {
+    heapPlayer.deactivate();
+  }
+}
+
 export function clearHeapDataStructure() {
+  if (heapPlayer) heapPlayer.hide();
   setupHeapDisplay();
   heapEditor.document.clear();
   heapVisualization.render(heapEditor.document.heap);

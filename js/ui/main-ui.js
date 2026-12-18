@@ -4,6 +4,8 @@
 import { ShareManager } from "../core/ShareManager.js";
 import { ExportManager } from "../core/ExportManager.js";
 import { AnimationPlayer } from "../animation/AnimationPlayer.js";
+import { closeAllDropdowns } from "./ui-controls.js";
+import { updateEditorThemes } from "./editor.js";
 
 function switchGlobalMode(mode) {
   document.querySelectorAll(".mode-tab-btn").forEach((btn) => btn.classList.remove("active"));
@@ -51,28 +53,30 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   const themeToggleBtn = document.getElementById("theme-toggle");
 
-  const currentTheme = localStorage.getItem("theme") || "light";
-
-  if (currentTheme === "dark") {
-    document.body.classList.add("dark");
-    document.body.classList.remove("light");
-    themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
-  } else {
-    document.body.classList.add("light");
-    document.body.classList.remove("dark");
-    themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i> Dark Mode';
-  }
-
-  themeToggleBtn.addEventListener("click", () => {
-    const isDark = document.body.classList.toggle("dark");
+  const applyTheme = (isDark) => {
+    document.body.classList.toggle("dark", isDark);
     document.body.classList.toggle("light", !isDark);
+    document.documentElement.classList.toggle("dark", isDark);
 
-    themeToggleBtn.innerHTML = isDark
-      ? '<i class="fa-solid fa-sun"></i> Light Mode'
-      : '<i class="fa-solid fa-moon"></i> Dark Mode';
+    if (themeToggleBtn) {
+      themeToggleBtn.innerHTML = isDark
+        ? '<i class="fa-solid fa-sun"></i> Light Mode'
+        : '<i class="fa-solid fa-moon"></i> Dark Mode';
+    }
 
-    localStorage.setItem("theme", isDark ? "dark" : "light");
-  });
+    updateEditorThemes(isDark);
+  };
+
+  const currentTheme = localStorage.getItem("theme") || "light";
+  applyTheme(currentTheme === "dark");
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => {
+      const isDark = !document.body.classList.contains("dark");
+      applyTheme(isDark);
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    });
+  }
 
   const payload = ShareManager.loadFromUrl();
 
@@ -86,13 +90,18 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         const nodes = payload.data.nodes || [];
         const edges = payload.data.edges || [];
-        const maxId = nodes.length > 0 ? Math.max(...nodes.map((n) => parseInt(n.id, 10) || 0)) : 0;
+        const numericIds = nodes
+          .map((n) => parseInt(String(n.id).replace(/\D+/g, ""), 10))
+          .filter((id) => !Number.isNaN(id));
+        const maxId = numericIds.length > 0 ? Math.max(...numericIds) : nodes.length;
 
         // 3. On injecte les données via la méthode officielle de l'éditeur
         if (typeof editor.setGraphData === "function") {
           editor.setGraphData({
             nodes: nodes,
             edges: edges,
+            initialState: payload.data.initialState ?? null,
+            finalStates: payload.data.finalStates || [],
             nodeIdCounter: maxId + 1,
           });
         } else {
@@ -148,27 +157,31 @@ export function handleShareButtonClick(event) {
 
 window.handleShareButtonClick = handleShareButtonClick;
 
-export function exportCurrentAnimation(format) {
-  // 1. On identifie le lecteur actif
-  let activePlayer = null;
+export function getActiveAnimationPlayer() {
+  if (window.activeEditorType === "datastructures") {
+    if (window.bstPlayer?.isActive) return window.bstPlayer;
+    if (window.heapPlayer?.isActive) return window.heapPlayer;
+  }
+  return window.graphPlayer || null;
+}
 
-  if (window.currentAlgoName && window.currentAlgoName.includes("bst")) {
-    activePlayer = window.bstPlayer;
-  } else if (window.graphPlayer) {
-    activePlayer = window.graphPlayer;
-  } else if (window.heapPlayer) {
-    activePlayer = window.heapPlayer;
+window.getActiveAnimationPlayer = getActiveAnimationPlayer;
+
+export function exportCurrentAnimation(format) {
+  const activePlayer = getActiveAnimationPlayer();
+  const hasFrames = Boolean(activePlayer?.animation && activePlayer.animation.length > 0);
+
+  if (!hasFrames) {
+    alert("Run an algorithm first to generate an animation to export.");
+    return;
   }
 
-  // 2. On lance l'export correspondant
-  if (activePlayer) {
-    if (format === "gif") {
-      ExportManager.exportGIF(activePlayer);
-    } else if (format === "mp4") {
-      ExportManager.exportVideo(activePlayer);
-    }
-  } else {
-    alert("No active animation player found to export.");
+  closeAllDropdowns();
+
+  if (format === "gif") {
+    ExportManager.exportGIF(activePlayer);
+  } else if (format === "mp4") {
+    ExportManager.exportVideo(activePlayer);
   }
 }
 

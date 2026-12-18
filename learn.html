@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Cline x1='20' y1='42' x2='32' y2='20' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='44' y1='42' x2='32' y2='20' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='20' y1='42' x2='44' y2='42' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='20' r='7' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='42' r='7' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='42' r='7' fill='%23ffffff'/%3E%3C/svg%3E"
+    />
     <title>AlgoVizor Build, Explore and visualize algorithms</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
@@ -24,12 +29,19 @@
         --border-color: #cbd5e1;
       }
 
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
       body {
         font-family: "Nunito", sans-serif;
         background-color: var(--bg-main);
         color: var(--text-primary);
         margin: 0;
         padding: 0;
+        overflow-x: hidden;
+        max-width: 100%;
       }
 
       /* Header Navigation */
@@ -242,6 +254,34 @@
       /* Hide items when searching */
       .hidden {
         display: none !important;
+      }
+
+      @media (max-width: 640px) {
+        header {
+          padding: 12px 16px;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .brand {
+          font-size: 1.2rem;
+        }
+        .btn-back {
+          padding: 8px 12px;
+          font-size: 0.82rem;
+        }
+        .hero {
+          margin: 24px auto 20px auto;
+          padding: 0 16px;
+        }
+        .hero h1 {
+          font-size: 1.75rem;
+        }
+        .library-container {
+          padding: 0 14px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>

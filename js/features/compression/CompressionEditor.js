@@ -21,6 +21,15 @@ export class CompressionEditor extends GraphEditor {
     this.applyReadOnlyLocks();
   }
 
+  isEventActive() {
+    const compView = document.getElementById("view-compression");
+    return Boolean(compView && compView.classList.contains("active-view"));
+  }
+
+  updateGraphDataText() {
+    // CompressionEditor uses its own SVG and must never overwrite the Graphs data panel
+  }
+
   applyReadOnlyLocks() {
     this.svg.addEventListener("dblclick", (e) => e.stopPropagation(), true);
     this.svg.addEventListener(
@@ -54,7 +63,10 @@ export class CompressionEditor extends GraphEditor {
     document.getElementById("comp-btn-next")?.addEventListener("click", () => this.nextStep());
     document.getElementById("comp-btn-prev")?.addEventListener("click", () => this.prevStep());
     document.getElementById("comp-btn-stop")?.addEventListener("click", () => this.stop());
-    document.getElementById("comp-btn-reset")?.addEventListener("click", () => this.goToStep(0));
+    document.getElementById("comp-btn-reset")?.addEventListener("click", () => {
+      this.pause();
+      this.goToStep(0);
+    });
 
     const tabDico = document.getElementById("comp-tab-dico");
     const tabStats = document.getElementById("comp-tab-stats");
@@ -117,9 +129,42 @@ export class CompressionEditor extends GraphEditor {
     }
   }
 
+  showStatusMessage(message, isError = true) {
+    let statusEl = document.getElementById("comp-status-message");
+    const runBtn = document.getElementById("btn-run-compression");
+
+    if (!statusEl && runBtn && runBtn.parentElement) {
+      statusEl = document.createElement("div");
+      statusEl.id = "comp-status-message";
+      statusEl.style.padding = "8px 12px";
+      statusEl.style.borderRadius = "6px";
+      statusEl.style.fontSize = "0.85rem";
+      statusEl.style.fontWeight = "600";
+      statusEl.style.textAlign = "left";
+      runBtn.parentElement.insertBefore(statusEl, runBtn.nextSibling);
+    }
+
+    if (statusEl) {
+      statusEl.style.display = message ? "block" : "none";
+      statusEl.style.background = isError ? "#FEF3C7" : "#D1FAE5";
+      statusEl.style.color = isError ? "#92400E" : "#065F46";
+      statusEl.style.border = isError ? "1px solid #F59E0B" : "1px solid #10B981";
+      statusEl.textContent = message || "";
+    }
+  }
+
   async runCompression() {
     const textInput = document.getElementById("compression-text-input");
     if (!textInput || !textInput.value) return;
+
+    if (!window.pythonEngine?.isReady || !window.pythonEngine.pyodide) {
+      this.showStatusMessage(
+        "Python engine (Pyodide) is still initializing. Please wait a few seconds and try again."
+      );
+      return;
+    }
+
+    this.showStatusMessage("");
 
     try {
       window.pythonEngine.pyodide.globals.set("text_input", textInput.value);

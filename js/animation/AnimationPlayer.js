@@ -9,11 +9,12 @@ export class AnimationPlayer {
 
     // Vitesse de base de l'animation en ms (x1.0)
     this.baseSpeedMs = 800;
+    this.isActive = true;
 
     const p = prefix ? `${prefix}-` : "";
 
     // Récupération de tous les éléments du nouveau lecteur
-    console.log("${p}player-controls");
+    console.log(`${p}player-controls`);
     this.playerControls = document.getElementById(`${p}player-controls`);
     console.log(this.playerControls);
 
@@ -40,9 +41,23 @@ export class AnimationPlayer {
     this.bindEvents();
   }
 
+  activate() {
+    this.isActive = true;
+  }
+
+  deactivate() {
+    this.isActive = false;
+    this.pause();
+    this.currentIndex = -1;
+    if (this.playerControls) {
+      this.playerControls.style.display = "none";
+    }
+  }
+
   bindEvents() {
     if (this.btnPlay) {
       this.btnPlay.addEventListener("click", (e) => {
+        if (!this.isActive) return;
         e.preventDefault();
         e.stopPropagation();
         this.togglePlay();
@@ -51,6 +66,7 @@ export class AnimationPlayer {
 
     if (this.btnPrev) {
       this.btnPrev.addEventListener("click", (e) => {
+        if (!this.isActive) return;
         e.preventDefault();
         e.stopPropagation();
         this.pause();
@@ -60,6 +76,7 @@ export class AnimationPlayer {
 
     if (this.btnNext) {
       this.btnNext.addEventListener("click", (e) => {
+        if (!this.isActive) return;
         e.preventDefault();
         e.stopPropagation();
         this.pause();
@@ -69,6 +86,7 @@ export class AnimationPlayer {
 
     if (this.btnStop) {
       this.btnStop.addEventListener("click", (e) => {
+        if (!this.isActive) return;
         e.preventDefault();
         e.stopPropagation();
         this.hide();
@@ -81,6 +99,7 @@ export class AnimationPlayer {
 
     if (this.btnReset) {
       this.btnReset.addEventListener("click", (e) => {
+        if (!this.isActive) return;
         e.preventDefault();
         e.stopPropagation();
         this.pause();
@@ -94,6 +113,7 @@ export class AnimationPlayer {
 
     if (this.timelineSlider) {
       this.timelineSlider.addEventListener("input", (e) => {
+        if (!this.isActive) return;
         e.stopPropagation();
         this.pause();
         this.goToStep(parseInt(e.target.value, 10));
@@ -102,6 +122,7 @@ export class AnimationPlayer {
 
     if (this.speedSlider) {
       this.speedSlider.addEventListener("input", (e) => {
+        if (!this.isActive) return;
         e.stopPropagation();
         this.updateSpeed(parseFloat(e.target.value));
       });
@@ -127,6 +148,9 @@ export class AnimationPlayer {
     // 4. On appelle TA méthode (et non _setupTimeline)
     this.updateUI();
     this.renderCurrentState();
+    if (typeof window.updateExportMenuState === "function") {
+      window.updateExportMenuState();
+    }
   }
 
   togglePlay() {
@@ -273,8 +297,12 @@ export class AnimationPlayer {
   hide() {
     this.pause();
     this.goToStep(-1); // On remet le canvas à zéro
+    this.animation = null;
     if (this.playerControls) {
       this.playerControls.style.display = "none";
+    }
+    if (typeof window.updateExportMenuState === "function") {
+      window.updateExportMenuState();
     }
   }
 }

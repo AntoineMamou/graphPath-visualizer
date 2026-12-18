@@ -1,7 +1,3 @@
-import { updateEditorThemes } from "./editor.js";
-
-const themeToggle = document.getElementById("theme-toggle");
-
 const getActiveGraphEditor = () => {
   if (window.activeEditor) return window.activeEditor;
   if (window.AppRegistry) return window.AppRegistry.get("graphs");
@@ -27,16 +23,6 @@ const deleteSelectedNodes = (nodeSet) => {
   }
   renderEditor();
 };
-
-if (themeToggle) {
-  themeToggle.addEventListener("click", () => {
-    document.documentElement.classList.toggle("dark");
-    const isDark = document.documentElement.classList.contains("dark");
-
-    // On met à jour l'éditeur et le terminal !
-    updateEditorThemes(isDark);
-  });
-}
 
 // --- MENUS CONTEXTUELS ---
 let contextNodeId = null;
@@ -108,13 +94,14 @@ export function editEdge() {
   const directedInput = document.getElementById("edge-directed-input");
   const btnSubmit = document.getElementById("edge-form-submit");
   const btnCancel = document.getElementById("edge-form-cancel");
+  const btnClose = document.getElementById("btn-close-edge-form");
 
   weightInput.value = contextEdge.weight !== null ? contextEdge.weight : "";
   directedInput.checked = contextEdge.directed;
+  directedInput.disabled = false;
 
-  modal.style.display = "block";
-  modal.style.left = window.innerWidth / 2 - 100 + "px";
-  modal.style.top = window.innerHeight / 2 - 80 + "px";
+  modal.style.display = "flex";
+  weightInput.focus();
 
   const submitHandler = () => {
     modal.style.display = "none";
@@ -134,12 +121,32 @@ export function editEdge() {
     contextEdge = null;
   };
 
+  const backdropHandler = (e) => {
+    if (e.target === modal) cancelHandler();
+  };
+
+  const keyHandler = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitHandler();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      cancelHandler();
+    }
+  };
+
   function cleanup() {
     btnSubmit.removeEventListener("click", submitHandler);
     btnCancel.removeEventListener("click", cancelHandler);
+    if (btnClose) btnClose.removeEventListener("click", cancelHandler);
+    modal.removeEventListener("mousedown", backdropHandler);
+    weightInput.removeEventListener("keydown", keyHandler);
   }
   btnSubmit.addEventListener("click", submitHandler);
   btnCancel.addEventListener("click", cancelHandler);
+  if (btnClose) btnClose.addEventListener("click", cancelHandler);
+  modal.addEventListener("mousedown", backdropHandler);
+  weightInput.addEventListener("keydown", keyHandler);
 }
 
 document.addEventListener("keydown", (e) => {
@@ -239,6 +246,30 @@ if (splitter && leftPanel && rightPanel) {
 }
 
 // --- MENU DÉROULANT AU CLIC ---
+export function updateExportMenuState() {
+  const player = window.getActiveAnimationPlayer
+    ? window.getActiveAnimationPlayer()
+    : window.graphPlayer;
+  const hasAnim = Boolean(player?.animation && player.animation.length > 0);
+  ["btn-export-gif", "btn-export-mp4"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("export-disabled", !hasAnim);
+    el.title = hasAnim ? "" : "Run an algorithm first to export an animation";
+  });
+}
+
+window.updateExportMenuState = updateExportMenuState;
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateExportMenuState();
+  const exportMenu = document.getElementById("export-menu");
+  const exportDropdown = exportMenu ? exportMenu.closest(".dropdown") : null;
+  if (exportDropdown) {
+    exportDropdown.addEventListener("mouseenter", updateExportMenuState);
+  }
+});
+
 export function toggleDropdown(menuId) {
   const menu = document.getElementById(menuId);
   if (!menu) return;
@@ -248,6 +279,9 @@ export function toggleDropdown(menuId) {
     menu.removeAttribute("style");
   } else {
     closeAllDropdowns();
+    if (menuId === "export-menu") {
+      updateExportMenuState();
+    }
     menu.style.display = "block";
   }
 }
@@ -294,6 +328,9 @@ export function switchTab(tabName) {
   } else if (tabName === "data") {
     document.getElementById("tab-data").classList.add("active");
     document.querySelectorAll(".tab-btn")[1].classList.add("active");
+    if (typeof window.updateGraphDataText === "function") {
+      window.updateGraphDataText();
+    }
   }
 }
 
@@ -306,6 +343,9 @@ export function switchAiAlgorithm(algo) {
 
   // 2. Basculer le pointeur vers le bon éditeur via le Registre !
   window.aiApp = window.AppRegistry.get(algo);
+  if (window.activeEditorType === "ai") {
+    window.activeEditor = window.aiApp;
+  }
 
   // 3. Cacher toutes les sections (Ajout des sections K-NN)
   document.getElementById("ai-minimax-controls").style.display = "none";
@@ -316,6 +356,7 @@ export function switchAiAlgorithm(algo) {
   document.getElementById("ai-kmeans-guide").style.display = "none";
   document.getElementById("ai-knn-guide").style.display = "none";
 
+  const paramContainer = document.getElementById("ai-param-container");
   const paramLabel = document.getElementById("ai-param-label");
   const paramSlider = document.getElementById("ai-depth-slider");
 
@@ -326,34 +367,32 @@ export function switchAiAlgorithm(algo) {
   if (algo === "minimax") {
     document.getElementById("ai-minimax-controls").style.display = "flex";
     document.getElementById("ai-minimax-guide").style.display = "block";
+    if (paramContainer) paramContainer.style.display = "flex";
 
-    paramLabel.innerHTML = `Depth: <span id="ai-param-val">${paramSlider.value}</span>`;
     paramSlider.min = 2;
     paramSlider.max = 6;
+    const clamped = Math.min(6, Math.max(2, parseInt(paramSlider.value, 10) || 3));
+    paramSlider.value = String(clamped);
+    paramLabel.innerHTML = `Depth: <span id="ai-param-val">${clamped}</span>`;
     paramSlider.onchange = function () {
       window.aiApp.generateTree(this.value);
     };
   } else if (algo === "kmeans") {
     document.getElementById("ai-kmeans-controls").style.display = "flex";
     document.getElementById("ai-kmeans-guide").style.display = "block";
+    if (paramContainer) paramContainer.style.display = "flex";
 
-    paramLabel.innerHTML = `Clusters (K): <span id="ai-param-val">${paramSlider.value}</span>`;
     paramSlider.min = 2;
     paramSlider.max = 10;
+    const clamped = Math.min(10, Math.max(2, parseInt(paramSlider.value, 10) || 3));
+    paramSlider.value = String(clamped);
+    paramLabel.innerHTML = `Clusters (K): <span id="ai-param-val">${clamped}</span>`;
     paramSlider.onchange = function () {
       /* K-Means lira cette valeur au clic sur Run */
     };
   } else if (algo === "knn") {
     document.getElementById("ai-knn-controls").style.display = "flex";
     document.getElementById("ai-knn-guide").style.display = "block";
-
-    // Configuration spécifique pour K-NN (nombres impairs recommandés)
-    paramLabel.innerHTML = `K (Neighbors): <span id="ai-param-val">${paramSlider.value}</span>`;
-    paramSlider.min = 1;
-    paramSlider.max = 15;
-    paramSlider.step = 2; // Avance de 2 en 2 (1, 3, 5, 7...)
-    paramSlider.onchange = function () {
-      /* K-NN lira cette valeur au clic sur Run */
-    };
+    if (paramContainer) paramContainer.style.display = "none";
   }
 }

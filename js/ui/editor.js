@@ -7,8 +7,8 @@ let pythonEngine;
 let term;
 
 window.onload = function () {
-  // Détecte si le body a la classe de ton mode sombre (adapte 'dark-mode' selon ton CSS)
-  const isDarkMode = document.body.classList.contains("dark-mode");
+  // Détecte si le body a la classe .dark
+  const isDarkMode = document.body.classList.contains("dark");
 
   const lightTheme = {
     background: "#f8f9fa", // Un gris ultra-léger (plus doux que le blanc pur)
@@ -129,16 +129,52 @@ export function updateEditorThemes(isDarkMode) {
   // 1. Thème CodeMirror
   codeEditor.setOption("theme", isDarkMode ? "dracula" : "default");
 
-  // 2. Thème XTerm.js (On redéfinit ou on récupère les objets lightTheme/darkTheme)
+  // 2. Thème XTerm.js
   const darkTheme = {
     background: "#1e1e1e",
     foreground: "#d4d4d4",
-    cursor: "#ffffff" /* ... reste des couleurs ... */,
+    cursor: "#ffffff",
+    cursorAccent: "#000000",
+    selectionBackground: "#264f78",
+    black: "#000000",
+    red: "#f44747",
+    green: "#619955",
+    yellow: "#ffcc00",
+    blue: "#0a84ff",
+    magenta: "#c678dd",
+    cyan: "#56b6c2",
+    white: "#d4d4d4",
+    brightBlack: "#666666",
+    brightRed: "#ff6c6b",
+    brightGreen: "#98c379",
+    brightYellow: "#e5c07b",
+    brightBlue: "#61afef",
+    brightMagenta: "#c678dd",
+    brightCyan: "#56b6c2",
+    brightWhite: "#ffffff",
   };
   const lightTheme = {
     background: "#f8f9fa",
     foreground: "#383a42",
-    cursor: "#526fff" /* ... reste des couleurs ... */,
+    cursor: "#526fff",
+    cursorAccent: "#ffffff",
+    selectionBackground: "#dce2f2",
+    black: "#383a42",
+    red: "#e45649",
+    green: "#50a14f",
+    yellow: "#986801",
+    blue: "#4078f2",
+    magenta: "#a626a4",
+    cyan: "#0184bc",
+    white: "#fafafa",
+    brightBlack: "#a0a1a7",
+    brightRed: "#e06c75",
+    brightGreen: "#98c379",
+    brightYellow: "#d19a66",
+    brightBlue: "#61afef",
+    brightMagenta: "#c678dd",
+    brightCyan: "#56b6c2",
+    brightWhite: "#ffffff",
   };
 
   term.options.theme = isDarkMode ? darkTheme : lightTheme;
@@ -187,6 +223,12 @@ export async function runScript(customCode = null) {
     if (window.graphPlayer) {
       window.graphPlayer.load(animation); // <-- CORRECTION : 'animation' au lieu de 'animationData'
       window.graphPlayer.play();
+      requestAnimationFrame(() => {
+        if (typeof graphEditor.fitToView === "function") {
+          graphEditor.fitToView(40, true);
+          window.graphPlayer?.renderCurrentState();
+        }
+      });
     } else {
       console.warn("Graph Animation player is not initialized.");
     }
@@ -225,10 +267,10 @@ window.parseGraphData = function () {
   if (!parsedData || parsedData.uniqueNodeIds.size === 0) return;
 
   // 3. Calculate positions (Circle Layout)
-  const canvas = document.getElementById("graph-canvas");
-  const cx = canvas ? canvas.clientWidth / 2 : 400;
-  const cy = canvas ? canvas.clientHeight / 2 : 300;
-  const radius = Math.min(cx, cy) - 50;
+  const canvas = document.getElementById("canvas");
+  const cx = canvas && canvas.clientWidth ? canvas.clientWidth / 2 : 400;
+  const cy = canvas && canvas.clientHeight ? canvas.clientHeight / 2 : 300;
+  const radius = Math.max(80, Math.min(cx, cy) - 50);
 
   const newNodes = [];
   const nodeArray = Array.from(parsedData.uniqueNodeIds);
@@ -241,31 +283,35 @@ window.parseGraphData = function () {
     });
   });
 
-  // 4. Update the Document cleanly (CORRECTED)
+  if (typeof editor.saveState === "function") {
+    editor.saveState();
+  }
+
+  // 4. Update the Document cleanly
   if (editor.document) {
-    // If a clean method exists, use it
     if (typeof editor.document.clear === "function") {
       editor.document.clear();
     }
 
-    // Ensure array references are kept but emptied
     if (editor.document.nodes) editor.document.nodes.length = 0;
     else editor.document.nodes = [];
 
     if (editor.document.edges) editor.document.edges.length = 0;
     else editor.document.edges = [];
 
-    // Push new data into the existing array references
     editor.document.nodes.push(...newNodes);
     editor.document.edges.push(...parsedData.edges);
   }
 
-  // 5. Force visual clearing and rendering
-  if (editor.visualization) {
-    if (typeof editor.visualization.clear === "function") {
-      editor.visualization.clear();
-    }
-    editor.visualization.render();
+  // Recalculate nodeCounter to prevent duplicate IDs on subsequent clicks
+  const numericIds = newNodes
+    .map((n) => parseInt(n.id, 10))
+    .filter((id) => !Number.isNaN(id));
+  editor.nodeCounter = numericIds.length > 0 ? Math.max(...numericIds) + 1 : newNodes.length + 1;
+
+  // 5. Force visual rendering via GraphEditor
+  if (typeof editor.render === "function") {
+    editor.render();
   }
 
   // 6. Stop the animation player if we are loading a new graph
@@ -275,22 +321,28 @@ window.parseGraphData = function () {
 };
 
 window.updateGraphDataText = function () {
+  const editor = typeof getActiveGraphEditor === "function" ? getActiveGraphEditor() : null;
+  if (editor && typeof editor.updateGraphDataText === "function") {
+    editor.updateGraphDataText();
+    return;
+  }
+
   const formatSelect = document.getElementById("data-format");
   const inputField = document.getElementById("data-input");
 
   if (!formatSelect || !inputField) return;
 
-  // Sécurité : ne pas écraser pendant que l'utilisateur écrit
-  if (document.activeElement === inputField) return;
+  const format = formatSelect.value;
+  const placeholders = {
+    edge_list: "1 2 5\n2 3\n3 1 12",
+    adj_list: "1: 2(5), 3(12)\n2: 1(5), 3\n3: 2, 1(12)",
+    adj_matrix: "0 5 12\n5 0 1\n12 1 0",
+  };
+  inputField.placeholder = placeholders[format] || placeholders.edge_list;
 
-  // 1. Récupérer les données via la nouvelle architecture
-  const editor = typeof getActiveGraphEditor === "function" ? getActiveGraphEditor() : null;
-  if (!editor) return;
+  if (document.activeElement === inputField || !editor) return;
 
   const { nodes, edges } = editor.getGraphData();
-  const format = formatSelect.value;
-
-  // 2. Générer et injecter le texte
   const text = GraphDataParser.graphToText(nodes, edges, format);
   inputField.value = text;
 };

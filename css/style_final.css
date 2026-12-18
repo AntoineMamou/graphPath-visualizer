@@ -286,6 +286,100 @@ body.is-resizing {
   position: relative;
 }
 
+#right-panel #canvas {
+  flex: 1 1 0%;
+  height: auto;
+  min-height: 260px;
+}
+
+/* Docked Animation Bar in Graphs (sits below #canvas with zero overlap) */
+#right-panel #player-controls.docked-hud {
+  position: static;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 10px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--bg-main);
+  box-shadow: none;
+  z-index: 10;
+}
+
+#right-panel #player-controls.docked-hud .hud-content {
+  padding: 10px 14px;
+  gap: 10px;
+}
+
+#right-panel #player-controls.docked-hud .hud-top-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#right-panel #player-controls.docked-hud .hud-status-badge {
+  position: static;
+  top: auto;
+  left: auto;
+  transform: none;
+  animation: none;
+  box-shadow: none;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 36px;
+  min-height: 36px;
+  box-sizing: border-box;
+  font-size: 0.82rem;
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#right-panel #player-controls.docked-hud #log-display {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+#right-panel #player-controls.docked-hud .hud-sliders-row {
+  flex: 1 1 280px;
+  gap: 14px;
+}
+
+#right-panel #player-controls.docked-hud .hud-buttons-row {
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.hud-playback-group,
+.hud-export-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#right-panel #player-controls.docked-hud .hud-btn-play {
+  width: 38px;
+  height: 38px;
+  font-size: 0.9rem;
+}
+
+#right-panel #player-controls.docked-hud .hud-btn-icon {
+  width: 32px;
+  height: 32px;
+}
+
+#right-panel #player-controls.docked-hud .hud-btn {
+  padding: 6px 12px;
+}
+
 /* =========================================
    LECTEUR D'ANIMATION (HUD) - REFACTORY
    ========================================= */
@@ -295,8 +389,8 @@ body.is-resizing {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  width: 440px;
-  max-width: 90%;
+  width: 540px;
+  max-width: 92%;
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -398,26 +492,45 @@ body.dark .glass-hud,
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
-  background: var(--editor-bg);
-  border-radius: 4px;
+  height: 8px;
+  background: var(--border-color, #cbd5e1);
+  border-radius: 999px;
   outline: none;
-  border: none;
-  box-shadow: none;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
 }
 
 .hud-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--brand-main);
+  border: 2px solid var(--container-bg, #ffffff);
   cursor: pointer;
   transition:
     transform 0.15s ease,
     background-color 0.15s ease;
-  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 2px 5px rgba(99, 102, 241, 0.45);
+}
+
+.hud-range::-moz-range-track {
+  height: 8px;
+  background: var(--border-color, #cbd5e1);
+  border-radius: 999px;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+}
+
+.hud-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--brand-main);
+  border: 2px solid var(--container-bg, #ffffff);
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(99, 102, 241, 0.45);
 }
 
 .hud-range::-webkit-slider-thumb:hover {
@@ -510,9 +623,36 @@ body.dark .glass-hud,
   border-color: #fde68a;
 }
 
+/* Boutons Export Animation (Indigo Doux) */
+.hud-btn-export {
+  padding: 8px 11px;
+  font-size: 0.8rem;
+}
+.hud-btn-export:hover:not(:disabled) {
+  background: #ede9fe;
+  color: #5b21b6;
+  border-color: #c4b5fd;
+}
+.hud-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.dropdown-content a.export-disabled,
+.dropdown-content a.export-disabled:hover {
+  opacity: 0.45;
+  color: var(--text-muted);
+  background-color: transparent;
+  padding-left: 16px;
+  cursor: not-allowed;
+}
+.dropdown-content a.export-disabled:hover i {
+  color: var(--text-muted);
+}
+
 /* 2. Force le conteneur des boutons à prendre 100% de la largeur pour les centrer */
 .hud-buttons-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -955,6 +1095,7 @@ textarea#script-input:focus,
   text-decoration: none;
   display: flex;
   align-items: center;
+  white-space: nowrap;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
@@ -1387,12 +1528,12 @@ textarea#script-input:focus,
 }
 
 /* 1. On s'assure que le fond du conteneur change avec le thème */
-body:not(.dark-mode) #terminal-container {
+body:not(.dark) #terminal-container {
   background-color: #f8f9fa; /* La même couleur que ton lightTheme JS */
   border: 1px solid #e1e4e8;
 }
 
-body.dark-mode #terminal-container {
+body.dark #terminal-container {
   background-color: #1e1e1e; /* La même couleur que ton darkTheme JS */
   border: 1px solid #181a1f;
 }
@@ -1414,66 +1555,187 @@ body.dark-mode #terminal-container {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
-/* Comportement sur petit écran (moins de 1024px) */
+/* Comportement sur écran moyen / tiroir CodeMirror (<= 1366px) */
 @media (max-width: 1366px) {
-  /* Afficher le bouton flottant */
   #toggle-drawer-btn {
     display: flex;
   }
 
-  /* Transformer le panneau en tiroir rétractable */
+  #left-panel {
+    width: 0;
+    min-width: 0;
+    max-width: 0;
+    overflow: visible;
+  }
+
+  .resize-splitter {
+    display: none;
+  }
+
+  #right-panel {
+    width: 100%;
+  }
+
   .editor-panel {
     position: fixed;
     top: 0;
-    left: -100%; /* Masqué hors de l'écran par défaut */
+    left: -105%;
     height: 100vh;
     z-index: 1500;
-    transition: left 0.3s ease; /* Animation fluide de glissement */
-    width: 400px; /* Occupe presque tout l'écran */
-    max-width: 85vw;
+    transition: left 0.3s ease;
+    width: 400px;
+    max-width: 88vw;
+    min-width: 250px;
     border-radius: 0;
     margin: 0;
     box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
-
-    /* Modifications clés */
-    width: 100%; /* Remplit le #left-panel sans forcer 480px */
-    min-width: 250px; /* Aligné avec le min-width de #left-panel */
     box-sizing: border-box;
-    flex-shrink: 1; /* Permet au panneau de rétrécir */
     overflow-x: hidden;
+    visibility: hidden;
+    pointer-events: none;
   }
 
-  /* La classe qui sera ajoutée en JS pour faire entrer le panneau */
   .editor-panel.open {
     left: 0;
+    visibility: visible;
+    pointer-events: auto;
   }
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1024px) {
+  .global-header {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
   .mode-tabs {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
     display: flex;
+    flex-wrap: nowrap;
     overflow-x: auto;
     white-space: nowrap;
-    padding-bottom: 5px;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .mode-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mode-tab-btn {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    padding: 8px 12px;
   }
 }
 
-@media (max-width: 1280px) {
-  .mode-tab-btn {
-    font-size: 0; /* Masque le texte brut */
-    padding: 10px;
-    transition:
-      font-size 0.2s ease-in-out,
-      padding 0.2s ease-in-out;
-  }
-  .mode-tab-btn i {
-    font-size: 1rem; /* Maintient l'icône visible */
+@media (max-width: 900px) {
+  .main-wrapper {
+    height: auto;
+    min-height: calc(100vh - 120px);
+    padding: 0 10px 20px 10px;
   }
 
-  .mode-tab-btn:hover {
-    font-size: 0.9rem; /* Restaure la taille du texte */
-    padding: 10px 15px; /* Redonne de l'espace autour du texte */
+  .view-section.active-view {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .automata-side-panel,
+  .automata-canvas-panel,
+  #right-panel {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+  }
+
+  .canvas-panel,
+  .panel-card {
+    padding: 14px;
+  }
+
+  #canvas,
+  #right-panel #canvas,
+  .custom-canvas {
+    min-height: 360px;
+    height: 360px;
+    width: 100%;
+  }
+
+  .top-menu-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-title {
+    font-size: 1.15rem;
+  }
+
+  .header-right {
+    gap: 8px;
+  }
+
+  .header-right .top-btn,
+  .header-right .learn-btn {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    margin-right: 0 !important;
+  }
+
+  #comp-player-controls {
+    min-width: 0 !important;
+    width: calc(100% - 20px) !important;
+  }
+
+  #comp-player-controls .hud-status-badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    top: auto;
+    bottom: calc(100% + 8px);
+    font-size: 0.78rem;
+  }
+
+  #ds-canvas-container,
+  #ds-dom-canvas,
+  #compression-canvas-container {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  #ds-dom-canvas {
+    padding: 10px !important;
+  }
+
+  #array-wrapper {
+    gap: 2px !important;
+  }
+
+  #array-wrapper > div {
+    min-width: 0;
+  }
+
+  #array-wrapper span {
+    font-size: 0.62rem !important;
+  }
+
+  #huffman-table-container {
+    left: 10px;
+    right: 10px;
+    max-width: none;
+  }
+
+  #huffman-table-wrapper {
+    max-width: 100% !important;
   }
 }
 
@@ -1542,6 +1804,11 @@ body.dark-mode #terminal-container {
 
 .toggle-switch input:checked + .toggle-slider:before {
   transform: translateX(18px);
+}
+
+.toggle-switch input:disabled + .toggle-slider {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Style des panneaux accordéons */

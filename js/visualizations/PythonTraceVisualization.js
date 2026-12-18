@@ -10,6 +10,8 @@ export class PythonTraceVisualization extends GraphVisualization {
 
     if (currentIndex === -1) return;
 
+    let lastMessage = "";
+
     // On rejoue l'historique jusqu'à l'étape actuelle pour garder les couleurs précédentes
     for (let i = 0; i <= currentIndex; i++) {
       const frame = fullHistory[i];
@@ -19,6 +21,7 @@ export class PythonTraceVisualization extends GraphVisualization {
       const action = frame.action;
       const payload = frame.payload || {}; // C'EST ICI LA MAGIE ! 🪄
       const message = frame.message;
+      if (message) lastMessage = message;
       const isLastStep = i === currentIndex;
 
       // On extrait les variables du payload
@@ -30,7 +33,7 @@ export class PythonTraceVisualization extends GraphVisualization {
       // 1. Actions sur les noeuds
       if (nodeId && (action === "visit" || action === "select" || action === "color_node")) {
         // On affiche le message du log seulement si c'est la toute dernière étape
-        const msgToShow = isLastStep ? message : null;
+        const msgToShow = isLastStep ? lastMessage : null;
         this.highlightNode(nodeId, action, color, msgToShow);
       }
 
@@ -47,6 +50,12 @@ export class PythonTraceVisualization extends GraphVisualization {
           this.highlightEdge(u, v, color || "#e74c3c");
         }
       }
+    }
+
+    const logDisplay = document.getElementById("log-display");
+    if (logDisplay && lastMessage) {
+      logDisplay.textContent = lastMessage;
+      logDisplay.style.opacity = 1;
     }
   }
 }

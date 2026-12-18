@@ -11,19 +11,54 @@ import { AutomataCompleteness } from "../features/automata/AutomataCompleteness.
 
 const getAutomataApp = () => window.automataApp;
 
+function getSynchronizedNodes(doc) {
+  return doc.nodes.map((node) => ({
+    ...node,
+    isInitial: doc.getInitialState() === node.id,
+    isFinal: doc.isFinalState(node.id),
+  }));
+}
+
+function hydrateAutomataDocument(automataApp, nodes, edges) {
+  const doc = automataApp.document;
+  doc.initialState = null;
+  doc.finalStates = new Set();
+
+  doc.nodes = (nodes || []).map((node) => {
+    if (node.isInitial) {
+      doc.initialState = node.id;
+    }
+    if (node.isFinal) {
+      doc.finalStates.add(node.id);
+    }
+    const cleanNode = { ...node };
+    delete cleanNode.isInitial;
+    delete cleanNode.isFinal;
+    return cleanNode;
+  });
+
+  doc.edges = (edges || []).map((edge, idx) => ({
+    ...edge,
+    id: edge.id || `e_${Date.now()}_${idx}`,
+  }));
+
+  automataApp.selectedStateForEdge = null;
+  automataApp.selectedEdgeIndex = null;
+}
+
 export function relayoutAutomaton() {
   const automataApp = getAutomataApp();
-  if (!automataApp || automataApp.nodes.length === 0) return;
+  if (!automataApp || !automataApp.document || automataApp.document.nodes.length === 0) return;
 
   automataApp.saveState();
-  GraphLayout.applyLayout(automataApp.nodes, automataApp.edges);
+  GraphLayout.applyLayout(automataApp.document.nodes, automataApp.document.edges);
   automataApp.render();
 }
 
 // 1. Fonction pour tester le mot avec l'animation
 export async function testAutomataWord() {
   const automataApp = getAutomataApp();
-  if (!automataApp || automataApp.nodes.length === 0) {
+  if (!automataApp || automataApp.document.nodes.length === 0) {
     alert("Veuillez d'abord dessiner un automate !");
     return;
   }
@@ -56,8 +91,8 @@ export async function testAutomataWord() {
 export function clearAutomata() {
   const automataApp = getAutomataApp();
   if (automataApp) {
-    automataApp.nodes = [];
-    automataApp.edges = [];
+    automataApp.saveState();
+    automataApp.document.clear(); // Utilise la méthode native du Document
     automataApp.nodeCounter = 0;
     automataApp.render();
 
@@ -75,30 +110,23 @@ export function generateAutomatonFromRegex() {
   }
 
   try {
-    // 1. Transformation Infix -> Postfix
     const postfix = RegexParser.toPostfix(regexInput);
-
-    // 2. Compilation Postfix -> NFA
     const compiler = new RegexCompiler();
     const generatedAutomaton = compiler.compile(postfix);
 
-    // 3. Injection dans l'éditeur visuel !
     const automataApp = getAutomataApp();
     if (automataApp) {
-      automataApp.saveState(); // Sauvegarde l'état pour pouvoir annuler (Ctrl+Z)
+      automataApp.saveState();
 
-      automataApp.nodes = generatedAutomaton.nodes;
-      automataApp.edges = generatedAutomaton.edges;
-      automataApp.nodeCounter = generatedAutomaton.nodes.length; // Met à jour le compteur d'ID
+      // Mise à jour via le document
+      hydrateAutomataDocument(automataApp, generatedAutomaton.nodes, generatedAutomaton.edges);
+      automataApp.nodeCounter = generatedAutomaton.nodes.length;
 
-      // Recentrer la caméra pour voir le graphe généré
       automataApp.panX = 0;
       automataApp.panY = 0;
       automataApp.zoomLevel = 1;
 
       automataApp.render();
-
-      // Petit bonus visuel : nettoyer les résultats de tests précédents
       document.getElementById("test-result-badge").style.display = "none";
     }
   } catch (error) {
@@ -109,31 +137,29 @@ export function generateAutomatonFromRegex() {
 
 export function removeEpsilonFromAutomaton() {
   const automataApp = getAutomataApp();
-  if (!automataApp || automataApp.nodes.length === 0) return;
+  if (!automataApp || automataApp.document.nodes.length === 0) return;
 
-  // 1. Sauvegarde pour le "Ctrl+Z" (si tu as implémenté saveState)
   automataApp.saveState();
 
-  // 2. Appel de l'algorithme
-  const result = EpsilonRemover.remove(automataApp.nodes, automataApp.edges);
+  // On passe les données synchronisées du document
+  const result = EpsilonRemover.remove(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges
+  );
 
-  // 3. Mise à jour des données
-  automataApp.nodes = result.nodes;
-  automataApp.edges = result.edges;
-
-  // 4. On relance l'affichage
+  hydrateAutomataDocument(automataApp, result.nodes, result.edges);
   automataApp.render();
 
-  // Petit log ou feedback utilisateur (optionnel)
   console.log("Epsilon transitions supprimées avec succès !");
 }
 
 export function determinizeAutomaton() {
   const automataApp = getAutomataApp();
-  if (!automataApp || automataApp.nodes.length === 0) return;
+  if (!automataApp || automataApp.document.nodes.length === 0) return;
 
-  // Avertissement éducatif
-  const hasEpsilon = automataApp.edges.some((e) => e.label.includes("ε") || e.label === "");
+  const hasEpsilon = automataApp.document.edges.some(
+    (e) => (e.label || "").includes("ε") || e.label === ""
+  );
   if (hasEpsilon) {
     alert(
       "Attention : Cet algorithme s'applique sur un NFA sans epsilon-transitions. Veuillez d'abord cliquer sur 'Remove ε-transitions'."
@@ -143,40 +169,38 @@ export function determinizeAutomaton() {
 
   automataApp.saveState();
 
-  const result = Determinizer.determinize(automataApp.nodes, automataApp.edges);
+  const result = Determinizer.determinize(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges
+  );
 
-  automataApp.nodes = result.nodes;
-  automataApp.edges = result.edges;
-
-  // On réutilise la fonction de layout du compilateur si elle est accessible,
-  // sinon l'utilisateur devra réarranger un peu les nœuds à la main.
-  // Idéalement, on pourrait extraire l'Auto-Layout dans une classe utilitaire GraphLayout.js !
+  hydrateAutomataDocument(automataApp, result.nodes, result.edges);
 
   automataApp.render();
   console.log("Automate déterminisé !");
 }
 
 export function switchAutomataTab(tabId, clickedBtn) {
-  // 1. Masquer tout le contenu
   document.getElementById("tab-test").style.display = "none";
   document.getElementById("tab-batch").style.display = "none";
   document.getElementById("tab-build").style.display = "none";
   document.getElementById("tab-analyze").style.display = "none";
 
-  // 2. Retirer la classe 'active' de tous les boutons
   const btns = document.querySelectorAll("#view-automata .tab-btn");
   btns.forEach((btn) => btn.classList.remove("active"));
 
-  // 3. Afficher le contenu ciblé et activer le bouton cliqué
   document.getElementById("tab-" + tabId).style.display = "block";
   clickedBtn.classList.add("active");
 }
 
 export function handleRevealRegex() {
   const automataApp = getAutomataApp();
-  if (!automataApp || automataApp.nodes.length === 0) return;
+  if (!automataApp || automataApp.document.nodes.length === 0) return;
 
-  const extractor = new RegexExtractor(automataApp.nodes, automataApp.edges);
+  const extractor = new RegexExtractor(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges
+  );
   const regex = extractor.getRegex();
 
   const resultContainer = document.getElementById("regex-result-container");
@@ -188,32 +212,26 @@ export function handleRevealRegex() {
 
 export function minimizeAutomaton() {
   const automataApp = getAutomataApp();
-  if (!automataApp || automataApp.nodes.length === 0) return;
+  if (!automataApp || automataApp.document.nodes.length === 0) return;
 
-  if (automataApp.nodes.length === 0) return;
+  automataApp.saveState();
 
-  automataApp.saveState(); // Pour le Ctrl+Z ou l'historique si tu l'as implémenté
+  const result = DFAMinimizer.minimize(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges
+  );
 
-  // Application mathématique
-  const result = DFAMinimizer.minimize(automataApp.nodes, automataApp.edges);
-
-  // Remplacement des données
-  automataApp.nodes = result.nodes;
-  automataApp.edges = result.edges;
-
-  // Rendu visuel initial (les nœuds fusionnés apparaissent au centre de gravité des anciens)
+  hydrateAutomataDocument(automataApp, result.nodes, result.edges);
   automataApp.render();
 
-  // (Optionnel) Ajoute un petit délai puis aère le graphe avec ton layout automatique
   setTimeout(() => {
     if (typeof relayoutAutomaton === "function") {
       relayoutAutomaton();
     }
-  }, 400); // 400ms permet de voir la fusion avant que le layout ne fasse le ménage
+  }, 400);
 }
 
 export const runBatchWordTests = () => {
-  // Récupération de l'éditeur et des éléments du DOM
   const automataApp = getAutomataApp();
   const textarea = document.getElementById("batch-words-input");
   const resultsContainer = document.getElementById("batch-results-container");
@@ -222,18 +240,15 @@ export const runBatchWordTests = () => {
   const rawText = textarea.value;
   if (!rawText.trim()) return;
 
-  // Nettoyage et préparation de la liste de mots (autorise les lignes vides pour tester epsilon)
   const words = rawText.split("\n").map((w) => w.trim());
 
-  // Récupération du graphe expansé pour supporter les macros (séquences)
+  // L'appel à getExpandedGraph() doit aussi être mis à jour dans AutomataEditor.js
   const expandedGraph = automataApp.getExpandedGraph();
 
   const simulator = new NFASimulator(expandedGraph.nodes, expandedGraph.edges);
-
   tbody.innerHTML = "";
 
   words.forEach((word) => {
-    // Ignorer les sauts de ligne multiples, mais garder un mot vide explicite pour tester epsilon
     if (word === "" && words.length > 1 && !rawText.includes("\n\n")) {
       return;
     }
@@ -243,22 +258,20 @@ export const runBatchWordTests = () => {
     const tr = document.createElement("tr");
     tr.style.borderBottom = "1px solid var(--border-color)";
 
-    // Colonne du mot
     const tdWord = document.createElement("td");
     tdWord.style.padding = "8px 4px";
     tdWord.style.fontFamily = "monospace";
     tdWord.textContent = word === "" ? "ε (empty)" : word;
 
-    // Colonne du résultat
     const tdResult = document.createElement("td");
     tdResult.style.padding = "8px 4px";
     tdResult.style.fontWeight = "bold";
 
     if (result.accepted) {
-      tdResult.style.color = "#10B981"; // Vert
+      tdResult.style.color = "#10B981";
       tdResult.innerHTML = '<i class="fa-solid fa-check-circle"></i> Accepted';
     } else {
-      tdResult.style.color = "#EF4444"; // Rouge
+      tdResult.style.color = "#EF4444";
       tdResult.innerHTML = '<i class="fa-solid fa-times-circle"></i> Rejected';
     }
 
@@ -275,7 +288,6 @@ window.referenceAutomatonVisual = null;
 
 export const setReferenceAutomaton = () => {
   const automataApp = getAutomataApp();
-  // Utiliser le graphe expansé pour inclure la logique des arêtes "séquence"
   window.referenceAutomatonData = automataApp.getExpandedGraph();
 
   const mainSvg = document.getElementById("auto-svg-main");
@@ -320,7 +332,6 @@ export const compareWithReference = () => {
     resultBox.style.backgroundColor = "#FEE2E2";
     resultBox.style.color = "#991B1B";
 
-    // Formatage des badges Accepted/Rejected en fonction des booléens retournés
     const statusA = result.acceptedByA
       ? '<span style="color: #10B981; font-weight: bold;"><i class="fa-solid fa-check"></i> Accepted</span>'
       : '<span style="color: #EF4444; font-weight: bold;"><i class="fa-solid fa-xmark"></i> Rejected</span>';
@@ -350,20 +361,16 @@ export const compareWithReference = () => {
 
 export const viewReferenceAutomaton = () => {
   if (!window.referenceAutomatonVisual) return;
-
   const svgContainer = document.getElementById("ref-automaton-svg");
-  // Injection du snapshot dans la modale
   svgContainer.innerHTML = window.referenceAutomatonVisual;
-
   document.getElementById("ref-automaton-modal").style.display = "flex";
 };
 
-// Extrait tous les symboles actuellement présents sur le canevas
 export const extractAlphabetFromGraph = () => {
   const automataApp = getAutomataApp();
   let alphabet = new Set();
 
-  automataApp.edges.forEach((e) => {
+  automataApp.document.edges.forEach((e) => {
     if (e.label && e.label !== "ε") {
       e.label.split(",").forEach((char) => {
         const cleanChar = char.trim();
@@ -375,7 +382,6 @@ export const extractAlphabetFromGraph = () => {
   const input = document.getElementById("alphabet-input");
   input.value = Array.from(alphabet).sort().join(", ");
 
-  // Un petit effet visuel pour confirmer l'action
   input.style.backgroundColor = "#D1FAE5";
   setTimeout(() => (input.style.backgroundColor = "var(--editor-bg)"), 300);
 };
@@ -393,7 +399,6 @@ const getSymbolsOnCanvas = (edges) => {
   return Array.from(symbols);
 };
 
-// Vérifie la complétude et met les nœuds problématiques en surbrillance rouge
 export const checkCompleteness = () => {
   const automataApp = getAutomataApp();
   const alphabetStr = document.getElementById("alphabet-input").value;
@@ -409,7 +414,7 @@ export const checkCompleteness = () => {
     return;
   }
 
-  const canvasSymbols = getSymbolsOnCanvas(automataApp.edges);
+  const canvasSymbols = getSymbolsOnCanvas(automataApp.document.edges);
   const alienSymbols = canvasSymbols.filter((sym) => !alphabet.includes(sym));
 
   if (alienSymbols.length > 0) {
@@ -422,14 +427,12 @@ export const checkCompleteness = () => {
   }
 
   const { isComplete, incompleteStates } = AutomataCompleteness.check(
-    automataApp.nodes,
-    automataApp.edges,
+    automataApp.document.nodes,
+    automataApp.document.edges,
     alphabet
   );
 
-  // Réinitialise les couleurs existantes
   automataApp.resetAllColors();
-
   resultBox.style.display = "block";
 
   if (isComplete) {
@@ -452,17 +455,10 @@ export const checkCompleteness = () => {
     missingHtml += "</ul>";
     resultBox.innerHTML = missingHtml;
 
-    // Met les nœuds incomplets en surbrillance rouge
-    automataApp.editor.highlightMultipleNodes(
-      nodeIdsToHighlight,
-      "state-error",
-      "#FECACA",
-      "#EF4444"
-    );
+    automataApp.highlightMultipleNodes(nodeIdsToHighlight, "state-error", "#FECACA", "#EF4444");
   }
 };
 
-// Modifie le graphe pour créer un état Puits (Trap State)
 export const makeAutomatonComplete = () => {
   const automataApp = getAutomataApp();
   const alphabetStr = document.getElementById("alphabet-input").value;
@@ -478,7 +474,7 @@ export const makeAutomatonComplete = () => {
     return;
   }
 
-  const canvasSymbols = getSymbolsOnCanvas(automataApp.edges);
+  const canvasSymbols = getSymbolsOnCanvas(automataApp.document.edges);
   const alienSymbols = canvasSymbols.filter((sym) => !alphabet.includes(sym));
 
   if (alienSymbols.length > 0) {
@@ -492,11 +488,14 @@ export const makeAutomatonComplete = () => {
 
   automataApp.saveState();
 
-  const result = AutomataCompleteness.makeComplete(automataApp.nodes, automataApp.edges, alphabet);
+  const result = AutomataCompleteness.makeComplete(
+    getSynchronizedNodes(automataApp.document),
+    automataApp.document.edges,
+    alphabet
+  );
 
   if (result.trapAdded) {
-    automataApp.nodes = result.nodes;
-    automataApp.edges = result.edges;
+    hydrateAutomataDocument(automataApp, result.nodes, result.edges);
     automataApp.render();
     checkCompleteness();
   } else {
@@ -523,7 +522,6 @@ window.checkCompleteness = checkCompleteness;
 window.makeAutomatonComplete = makeAutomatonComplete;
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Force l'activation du premier onglet au chargement de la page
   const defaultTabBtn = document.querySelector(".tabs-header .tab-btn");
   if (defaultTabBtn) {
     switchAutomataTab("test", defaultTabBtn);
