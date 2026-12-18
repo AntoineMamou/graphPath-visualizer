@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lessonContainer = document.querySelector(".lesson-container");
 
   if (isIframe || isModalParam) {
+    document.querySelectorAll(".try-in-visualizer").forEach((el) => (el.style.display = "none"));
     if (lessonContainer) {
       lessonContainer.style.marginTop = "0";
     }
@@ -20,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <a href="../learn.html" class="nav-btn nav-btn-secondary">
                 <i class="fa-solid fa-book-open"></i> Learn Library
             </a>
-            <a href="../index.html" class="nav-btn nav-btn-primary">
+            <a href="../app.html" class="nav-btn nav-btn-primary">
                 <i class="fa-solid fa-laptop-code"></i> Open Visualizer
             </a>
         </div>

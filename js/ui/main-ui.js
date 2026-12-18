@@ -118,12 +118,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 50); // 50ms est suffisant pour que l'interface soit bien rendue avant de dessiner
     }
   } else {
-    const defaultMode = "graphs";
-    const defaultEditor = window.AppRegistry.get(defaultMode);
+    const allowedModes = ["graphs", "ai", "datastructures", "automata", "compression"];
+    const requestedMode = new URLSearchParams(window.location.search).get("mode");
+    const defaultMode = allowedModes.includes(requestedMode) ? requestedMode : "graphs";
 
-    if (defaultEditor) {
-      window.activeEditor = defaultEditor;
-      window.activeEditorType = defaultMode;
+    if (defaultMode !== "graphs") {
+      switchGlobalMode(defaultMode);
+    } else {
+      const defaultEditor = window.AppRegistry.get(defaultMode);
+
+      if (defaultEditor) {
+        window.activeEditor = defaultEditor;
+        window.activeEditorType = defaultMode;
+      }
     }
   }
 });
