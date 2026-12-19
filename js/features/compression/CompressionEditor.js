@@ -75,31 +75,17 @@ export class CompressionEditor extends GraphEditor {
 
     if (tabDico && tabStats) {
       tabDico.addEventListener("click", () => {
-        // Afficher le dico
         contentDico.style.display = "block";
         contentStats.style.display = "none";
-
-        // Styles du bouton actif
-        tabDico.style.color = "var(--primary-blue)";
-        tabDico.style.borderBottom = "2px solid var(--primary-blue)";
-
-        // Styles du bouton inactif
-        tabStats.style.color = "var(--text-muted)";
-        tabStats.style.borderBottom = "2px solid transparent";
+        tabDico.classList.add("active");
+        tabStats.classList.remove("active");
       });
 
       tabStats.addEventListener("click", () => {
-        // Afficher les stats
         contentStats.style.display = "block";
         contentDico.style.display = "none";
-
-        // Styles du bouton actif
-        tabStats.style.color = "var(--primary-blue)";
-        tabStats.style.borderBottom = "2px solid var(--primary-blue)";
-
-        // Styles du bouton inactif
-        tabDico.style.color = "var(--text-muted)";
-        tabDico.style.borderBottom = "2px solid transparent";
+        tabStats.classList.add("active");
+        tabDico.classList.remove("active");
       });
     }
 
@@ -136,19 +122,14 @@ export class CompressionEditor extends GraphEditor {
     if (!statusEl && runBtn && runBtn.parentElement) {
       statusEl = document.createElement("div");
       statusEl.id = "comp-status-message";
-      statusEl.style.padding = "8px 12px";
-      statusEl.style.borderRadius = "6px";
-      statusEl.style.fontSize = "0.85rem";
-      statusEl.style.fontWeight = "600";
-      statusEl.style.textAlign = "left";
+      statusEl.className = "comp-status-msg";
       runBtn.parentElement.insertBefore(statusEl, runBtn.nextSibling);
     }
 
     if (statusEl) {
       statusEl.style.display = message ? "block" : "none";
-      statusEl.style.background = isError ? "#FEF3C7" : "#D1FAE5";
-      statusEl.style.color = isError ? "#92400E" : "#065F46";
-      statusEl.style.border = isError ? "1px solid #F59E0B" : "1px solid #10B981";
+      statusEl.classList.toggle("is-warning", Boolean(isError));
+      statusEl.classList.toggle("is-info", !isError);
       statusEl.textContent = message || "";
     }
   }
@@ -204,7 +185,10 @@ export class CompressionEditor extends GraphEditor {
 
     // Mise à jour du Glass HUD
     const logEl = document.getElementById("comp-log-display");
-    if (logEl) logEl.textContent = frame.desc;
+    if (logEl) {
+      logEl.textContent = frame.desc;
+      logEl.title = frame.desc || "";
+    }
 
     const counterEl = document.getElementById("comp-step-counter");
     if (counterEl) counterEl.textContent = `${this.currentStep} / ${this.frames.length - 1}`;
@@ -275,6 +259,9 @@ export class CompressionEditor extends GraphEditor {
   renderForest(forestTrees) {
     this.clear_no_alert();
     this.nodeCounter = 1;
+    this.zoomLevel = 1;
+    this.panX = 0;
+    this.panY = 0;
 
     if (!forestTrees || forestTrees.length === 0) return;
 
@@ -303,14 +290,17 @@ export class CompressionEditor extends GraphEditor {
     const leftMargin = 70;
     const rightMargin = 70;
     const usableWidth = Math.max(200, width - leftMargin - rightMargin);
+    const minLeafSpacing = 68;
+    const spanWidth = Math.max(usableWidth, Math.max(0, totalLeaves - 1) * minLeafSpacing);
+    const startX = width / 2 - spanWidth / 2;
 
-    const topMargin = 80;
-    const bottomMargin = 100;
+    const topMargin = 55;
+    const bottomMargin = 55;
     const usableHeight = Math.max(200, height - topMargin - bottomMargin);
 
     // Espacement vertical ajusté selon la profondeur
     const levelHeight =
-      maxDepth > 1 ? Math.min(110, Math.max(65, usableHeight / (maxDepth - 1))) : 80;
+      maxDepth > 1 ? Math.min(125, Math.max(96, usableHeight / (maxDepth - 1))) : 96;
 
     // 2. Attribution des positions X/Y (In-Order Leaf Placement)
     let currentLeafIndex = 0;
@@ -326,7 +316,7 @@ export class CompressionEditor extends GraphEditor {
         if (totalLeaves <= 1) {
           x = width / 2;
         } else {
-          x = leftMargin + (currentLeafIndex / (totalLeaves - 1)) * usableWidth;
+          x = startX + (currentLeafIndex / (totalLeaves - 1)) * spanWidth;
         }
         currentLeafIndex++;
         return { ...node, x, y };
@@ -355,6 +345,8 @@ export class CompressionEditor extends GraphEditor {
       this.document.addNode({
         id: nodeId,
         label: node.name,
+        char: node.char ?? null,
+        freq: node.freq ?? null,
         x: node.x,
         y: node.y,
       });
@@ -375,8 +367,78 @@ export class CompressionEditor extends GraphEditor {
 
     positionedForest.forEach((tree) => addTreeToDocument(tree));
 
-    // Rendu final via GraphEditor
+    // Rendu final via GraphEditor puis ajustement si l'arbre dépasse du viewport
     this.render();
+    this.fitToView(36, true);
+  }
+
+  render() {
+    super.render();
+    if (!this.container || !this.document?.nodes) return;
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    this.document.nodes.forEach((node) => {
+      const circle = this.container.querySelector(`circle[data-id="${node.id}"]`);
+      if (!circle) return;
+
+      const isLeaf = node.char !== null && node.char !== undefined;
+      if (!isLeaf) {
+        circle.classList.add("huffman-internal-circle");
+        return;
+      }
+
+      circle.setAttribute("r", "23");
+      circle.classList.add("huffman-leaf-circle");
+
+      const text = circle.parentElement?.querySelector("text");
+      if (!text) return;
+
+      const displayChar =
+        node.char === " " ? "␣" : node.char === "\n" ? "↵" : node.char === "\t" ? "⇥" : node.char;
+
+      text.textContent = "";
+      text.setAttribute("x", node.x);
+      text.setAttribute("y", node.y);
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "central");
+
+      const charSpan = document.createElementNS(svgNS, "tspan");
+      charSpan.setAttribute("x", node.x);
+      charSpan.setAttribute("dy", "-6");
+      charSpan.setAttribute("class", "huffman-leaf-char");
+      charSpan.textContent = displayChar;
+
+      const freqSpan = document.createElementNS(svgNS, "tspan");
+      freqSpan.setAttribute("x", node.x);
+      freqSpan.setAttribute("dy", "14");
+      freqSpan.setAttribute("class", "huffman-leaf-freq");
+      freqSpan.textContent = String(node.freq ?? "");
+
+      text.appendChild(charSpan);
+      text.appendChild(freqSpan);
+    });
+
+    // Reposition edge labels ("0" / "1") cleanly beside each edge midpoint
+    const nodesById = new Map(this.document.nodes.map((n) => [n.id, n]));
+    const weightTexts = this.container.querySelectorAll("text.edge-weight");
+    const weightedEdges = this.document.edges.filter(
+      (e) => e.weight !== null && e.weight !== undefined && e.weight !== 1
+    );
+    weightedEdges.forEach((edge, idx) => {
+      const textEl = weightTexts[idx];
+      const fromNode = nodesById.get(edge.from);
+      const toNode = nodesById.get(edge.to);
+      if (!textEl || !fromNode || !toNode) return;
+
+      const midX = (fromNode.x + toNode.x) / 2;
+      const midY = (fromNode.y + toNode.y) / 2;
+      const offsetX = edge.weight === "0" ? -12 : 12;
+
+      textEl.setAttribute("x", midX + offsetX);
+      textEl.setAttribute("y", midY);
+      textEl.setAttribute("dominant-baseline", "central");
+      textEl.setAttribute("text-anchor", "middle");
+    });
   }
 
   buildFreqTable(frequencies, codes) {

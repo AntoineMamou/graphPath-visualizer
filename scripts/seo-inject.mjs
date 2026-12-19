@@ -90,7 +90,7 @@ for (const [slug, [name, desc, mode]] of Object.entries(THEORY)) {
   html = html.replace(/\s*<p class="try-in-visualizer"[\s\S]*?<\/p>/, "");
   const cta = `
       <p class="try-in-visualizer" style="margin: 6px 0 18px">
-        <a href="../app.html?mode=${mode}" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:#6366f1;color:#fff;font-weight:800;font-size:0.9rem;text-decoration:none">
+        <a href="../app.html?mode=${mode}&example=${slug}" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:#6366f1;color:#fff;font-weight:800;font-size:0.9rem;text-decoration:none">
           <i class="fa-solid fa-play"></i> Try it in the ${CTA_LABEL[mode]}
         </a>
       </p>`;

@@ -24,514 +24,140 @@
 
 
     <link
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="css/learn-header.css" />
-    <style>
-      :root {
-        --brand-main: #6366f1;
-        --brand-light: #e0e7ff;
-        --bg-main: #f4f6f9;
-        --card-bg: #ffffff;
-        --text-primary: #334155;
-        --text-muted: #64748b;
-        --border-color: #cbd5e1;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      html,
-      body {
-        font-family: "Nunito", sans-serif;
-        background-color: var(--bg-main);
-        color: var(--text-primary);
-        margin: 0;
-        padding: 0;
-        overflow-x: hidden;
-        max-width: 100%;
-      }
-
-      /* Header Navigation */
-      header {
-        background: var(--card-bg);
-        border-bottom: 2px solid var(--border-color);
-        padding: 15px 40px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        position: sticky;
-        top: 0;
-        z-index: 100;
-      }
-
-      .brand {
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: var(--brand-main);
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .btn-back {
-        background: var(--brand-main);
-        color: #ffffff;
-        border: 2px solid #4f46e5; /* var(--brand-dark) approximatif */
-        padding: 10px 18px;
-        border-radius: 12px;
-        font-family: inherit;
-        font-weight: 800;
-        font-size: 0.9rem;
-        cursor: pointer;
-        box-shadow: 0 4px 0 #4f46e5;
-        transition:
-          transform 0.1s,
-          box-shadow 0.1s,
-          background 0.1s;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-      }
-
-      .btn-back:hover {
-        background: #5952e6;
-      }
-
-      .btn-back:active {
-        transform: translateY(4px);
-        box-shadow: 0 0 0 transparent;
-      }
-
-      /* Hero / Search Section */
-      .hero {
-        max-width: 900px;
-        margin: 40px auto 30px auto;
-        text-align: center;
-        padding: 0 20px;
-      }
-
-      .hero h1 {
-        font-size: 2.5rem;
-        font-weight: 800;
-        color: var(--brand-main);
-        margin-bottom: 10px;
-      }
-
-      .hero p {
-        font-size: 1.1rem;
-        color: var(--text-muted);
-        margin-bottom: 25px;
-      }
-
-      .search-box {
-        position: relative;
-        max-width: 500px;
-        margin: 0 auto;
-      }
-
-      .search-box input {
-        width: 100%;
-        padding: 14px 20px 14px 45px;
-        border-radius: 12px;
-        border: 2px solid var(--border-color);
-        font-size: 1rem;
-        font-family: inherit;
-        outline: none;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-        transition: border-color 0.2s;
-      }
-
-      .search-box input:focus {
-        border-color: var(--brand-main);
-      }
-
-      .search-box i {
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--text-muted);
-        font-size: 1.1rem;
-      }
-
-      /* Main Container */
-      .library-container {
-        max-width: 1100px;
-        margin: 0 auto 60px auto;
-        padding: 0 20px;
-      }
-
-      .category-title {
-        font-size: 1.5rem;
-        font-weight: 800;
-        margin: 40px 0 20px 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        border-bottom: 2px solid var(--border-color);
-        padding-bottom: 10px;
-      }
-
-      .category-title i {
-        color: var(--brand-main);
-      }
-
-      /* Cards Grid */
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 20px;
-      }
-
-      .card {
-        background: var(--card-bg);
-        border: 2px solid var(--border-color);
-        border-radius: 14px;
-        padding: 22px;
-        text-decoration: none;
-        color: var(--text-primary);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-      }
-
-      .card:hover {
-        transform: translateY(-5px);
-        border-color: var(--brand-main);
-        box-shadow: 0 12px 24px rgba(99, 102, 241, 0.12);
-      }
-
-      .card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 12px;
-      }
-
-      .card-title {
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: var(--brand-main);
-        margin: 0;
-      }
-
-      .card-icon {
-        font-size: 1.4rem;
-        color: var(--brand-main);
-        background: var(--brand-light);
-        padding: 10px;
-        border-radius: 10px;
-      }
-
-      .card-desc {
-        font-size: 0.95rem;
-        color: var(--text-muted);
-        line-height: 1.5;
-        margin-bottom: 20px;
-      }
-
-      .card-footer {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
-      .badge {
-        font-size: 0.75rem;
-        font-weight: 800;
-        padding: 4px 10px;
-        border-radius: 6px;
-        background: var(--brand-light);
-        color: var(--brand-main);
-      }
-
-      .badge-green {
-        background: #d1fae5;
-        color: #059669;
-      }
-      .badge-purple {
-        background: #f3e8ff;
-        color: #7c3aed;
-      }
-
-      /* Hide items when searching */
-      .hidden {
-        display: none !important;
-      }
-
-      @media (max-width: 640px) {
-        header {
-          padding: 12px 16px;
-          gap: 10px;
-          flex-wrap: wrap;
-        }
-        .brand {
-          font-size: 1.2rem;
-        }
-        .btn-back {
-          padding: 8px 12px;
-          font-size: 0.82rem;
-        }
-        .hero {
-          margin: 24px auto 20px auto;
-          padding: 0 16px;
-        }
-        .hero h1 {
-          font-size: 1.75rem;
-        }
-        .library-container {
-          padding: 0 14px;
-        }
-        .grid {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="css/learn.css" />
   </head>
   <body>
-    <header id="theory-header" class="theory-navbar">
-      <a href="index.html" class="theory-brand">
-        <i class="fa-solid fa-diagram-project"></i> AlgoVizor
+    <script>
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark");
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+
+    <!-- Unified AlgoVizor Hotbar (identical to app.html) -->
+    <header class="global-header">
+      <a href="index.html" class="header-left header-brand-link" title="Back to Home">
+        <i class="fa-solid fa-diagram-project"></i>
+        <span class="app-title">Algo<span style="color: var(--brand-main)">Vizor</span></span>
       </a>
 
-      <div class="theory-nav-links">
-        <a href="app.html" class="nav-btn nav-btn-primary">
-          <i class="fa-solid fa-laptop-code"></i> Open Visualizer
+      <nav class="mode-tabs" aria-label="Studios">
+        <a class="mode-tab-btn" href="app.html?mode=graphs">
+          <i class="fa-solid fa-circle-nodes"></i> Graph
         </a>
+        <a class="mode-tab-btn" href="app.html?mode=ai">
+          <i class="fa-solid fa-brain"></i> AI &amp; Algos
+        </a>
+        <a class="mode-tab-btn" href="app.html?mode=datastructures">
+          <i class="fa-solid fa-cubes"></i> Data Structures
+        </a>
+        <a class="mode-tab-btn" href="app.html?mode=automata">
+          <i class="fa-solid fa-diagram-project"></i> Automata
+        </a>
+        <a class="mode-tab-btn" href="app.html?mode=compression">
+          <i class="fa-solid fa-file-zipper"></i> Compression
+        </a>
+      </nav>
+
+      <div class="header-right">
+        <a href="learn.html" class="action-btn btn-learn is-active" aria-current="page">
+          <i class="fa-solid fa-book"></i> Learn
+        </a>
+        <button id="theme-toggle" type="button" class="top-btn">
+          <i class="fa-solid fa-moon"></i> Dark Mode
+        </button>
       </div>
     </header>
 
-    <div class="hero">
-      <h1><i class="fa-solid fa-book-open"></i> Theory Library</h1>
-      <p>
-        Explore detailed guides, code implementations, and complexity analysis for all supported
-        data structures and algorithms.
-      </p>
+    <!-- Compact Hero + Search + Category Filter Pills -->
+    <section class="learn-hero">
+      <div class="learn-hero-inner">
+        <div class="learn-hero-text">
+          <h1><i class="fa-solid fa-book-open"></i> Theory Library</h1>
+          <p>
+            Concise walkthroughs, Python implementations, and complexity tables linked directly to
+            each interactive studio.
+          </p>
+        </div>
 
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input
-          type="text"
-          id="library-search"
-          placeholder="Search for BST, Heap, Quick Sort, Graphs..."
-          oninput="filterLibrary()"
-        />
-      </div>
-    </div>
-    <div class="library-container">
-      <div class="category-section" id="cat-ds">
-        <div class="category-title"><i class="fa-solid fa-layer-group"></i> Data Structures</div>
-        <div class="grid">
-          <a
-            href="theory/bst.html"
-            class="card"
-            data-keywords="bst binary search tree tree nodes left right traversal"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Binary Search Tree</h2>
-                <div class="card-icon"><i class="fa-solid fa-sitemap"></i></div>
-              </div>
-              <p class="card-desc">
-                Hierarchical structure with left-child smaller and right-child larger properties.
-                Supports quick search and traversals.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">Tree</span>
-              <span class="badge badge-green">Search: O(log n)</span>
-            </div>
-          </a>
+        <div class="learn-controls-bar">
+          <div class="learn-search-wrap">
+            <i class="fa-solid fa-magnifying-glass learn-search-icon"></i>
+            <input
+              type="text"
+              id="library-search"
+              placeholder="Search algorithms, structures, complexity..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="library-search-clear"
+              class="learn-search-clear"
+              aria-label="Clear search"
+              style="display: none"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
 
-          <a
-            href="theory/heap.html"
-            class="card"
-            data-keywords="heap max heap min heap priority queue bubble up down"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Binary Heap</h2>
-                <div class="card-icon"><i class="fa-solid fa-crown"></i></div>
-              </div>
-              <p class="card-desc">
-                Complete binary tree stored as an array. Guarantees instant access to the minimum or
-                maximum element.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">Tree / Array</span>
-              <span class="badge badge-green">Peek: O(1)</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/array.html"
-            class="card"
-            data-keywords="array sorting contiguous index memory contiguous"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Arrays Overview</h2>
-                <div class="card-icon"><i class="fa-solid fa-list-ol"></i></div>
-              </div>
-              <p class="card-desc">
-                Sequential collection of elements in contiguous memory. Includes direct index access
-                and sorting comparisons.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">Linear</span>
-              <span class="badge badge-green">Access: O(1)</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/linkedlist.html"
-            class="card"
-            data-keywords="linked list node pointer single double linear"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Linked List</h2>
-                <div class="card-icon"><i class="fa-solid fa-link"></i></div>
-              </div>
-              <p class="card-desc">
-                Linear collection of data elements where order is not given by physical memory, but
-                by pointers connecting nodes.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">Linear</span>
-              <span class="badge badge-green">Insert: O(1)</span>
-            </div>
-          </a>
+          <div class="learn-category-pills" role="group" aria-label="Filter guides by category">
+            <button type="button" class="learn-cat-pill active" data-category="all">
+              All (22)
+            </button>
+            <button type="button" class="learn-cat-pill" data-category="graphs">
+              Graphs (13)
+            </button>
+            <button type="button" class="learn-cat-pill" data-category="ds">
+              Data Structures (4)
+            </button>
+            <button type="button" class="learn-cat-pill" data-category="sorting">
+              Sorting (4)
+            </button>
+            <button type="button" class="learn-cat-pill" data-category="compression">
+              Compression (1)
+            </button>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="category-section" id="cat-sorting">
-        <div class="category-title">
-          <i class="fa-solid fa-arrow-down-a-z"></i> Sorting Algorithms
-        </div>
-        <div class="grid">
-          <a
-            href="theory/bubble-sort.html"
-            class="card"
-            data-keywords="bubble sort swap adjacent compare simple"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Bubble Sort</h2>
-                <div class="card-icon"><i class="fa-solid fa-sort-amount-up"></i></div>
-              </div>
-              <p class="card-desc">
-                Simple comparison sort that repeatedly steps through the list and swaps adjacent
-                out-of-order elements.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge badge-purple">Time: O(n²)</span>
-              <span class="badge">Stable</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/insertion-sort.html"
-            class="card"
-            data-keywords="insertion sort adaptive cards shift online"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Insertion Sort</h2>
-                <div class="card-icon"><i class="fa-solid fa-arrow-down-short-wide"></i></div>
-              </div>
-              <p class="card-desc">
-                Builds the sorted array one item at a time. Extremely fast for small or
-                nearly-sorted datasets.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge badge-purple">Time: O(n²)</span>
-              <span class="badge badge-green">Adaptive</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/quick-sort.html"
-            class="card"
-            data-keywords="quick sort pivot partition divide conquer"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Quick Sort</h2>
-                <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
-              </div>
-              <p class="card-desc">
-                Divide-and-conquer algorithm using partitioning around a chosen pivot element.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge badge-green">Time: O(n log n)</span>
-              <span class="badge">In-Place</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/merge-sort.html"
-            class="card"
-            data-keywords="merge sort recursion combine split divide conquer"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Merge Sort</h2>
-                <div class="card-icon"><i class="fa-solid fa-code-merge"></i></div>
-              </div>
-              <p class="card-desc">
-                Guaranteed O(n log n) divide-and-conquer algorithm that recursively splits and
-                merges sorted sub-arrays.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge badge-green">Time: O(n log n)</span>
-              <span class="badge">Stable</span>
-            </div>
+    <main class="library-container">
+      <!-- Graph Algorithms (13) -->
+      <section class="category-section" id="cat-graphs" data-category="graphs">
+        <div class="category-header">
+          <div class="category-title">
+            <i class="fa-solid fa-circle-nodes"></i>
+            Graph Algorithms
+            <span class="category-count">13</span>
+          </div>
+          <a href="app.html?mode=graphs" class="category-studio-link">
+            Open Graph Studio <i class="fa-solid fa-arrow-right"></i>
           </a>
         </div>
-      </div>
 
-      <div class="category-section" id="cat-graphs">
-        <div class="category-title">
-          <i class="fa-solid fa-diagram-project"></i> Graph Algorithms
-        </div>
         <div class="grid">
           <a
             href="theory/bfs.html"
             class="card"
-            data-keywords="bfs breadth first search queue shortest path level"
+            data-keywords="bfs breadth first search queue shortest path level unweighted"
           >
-            <div>
-              <div class="card-header">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-water"></i></span>
                 <h2 class="card-title">Breadth-First Search</h2>
-                <div class="card-icon"><i class="fa-solid fa-water"></i></div>
               </div>
-              <p class="card-desc">
-                Explores a graph level by level using a Queue. Perfect for finding the shortest path
-                in unweighted graphs.
-              </p>
+              <span class="card-complexity">O(V + E)</span>
             </div>
+            <p class="card-desc">
+              Explores a graph level by level using a queue to find shortest paths in unweighted
+              graphs.
+            </p>
             <div class="card-footer">
-              <span class="badge">Traversal</span>
-              <span class="badge badge-purple">Time: O(V + E)</span>
+              <span class="card-tag">Traversal</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -540,19 +166,20 @@
             class="card"
             data-keywords="dfs depth first search stack recursion backtrack"
           >
-            <div>
-              <div class="card-header">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-arrow-down-up-across-line"></i></span>
                 <h2 class="card-title">Depth-First Search</h2>
-                <div class="card-icon"><i class="fa-solid fa-arrow-down-up-across-line"></i></div>
               </div>
-              <p class="card-desc">
-                Dives as deep as possible into a graph branch before backtracking, using a Stack or
-                recursion.
-              </p>
+              <span class="card-complexity">O(V + E)</span>
             </div>
+            <p class="card-desc">
+              Dives as deep as possible along each branch before backtracking via a stack or
+              recursion.
+            </p>
             <div class="card-footer">
-              <span class="badge">Traversal</span>
-              <span class="badge badge-purple">Time: O(V + E)</span>
+              <span class="card-tag">Traversal</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -561,145 +188,19 @@
             class="card"
             data-keywords="dijkstra shortest path weights greedy priority queue"
           >
-            <div>
-              <div class="card-header">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-route"></i></span>
                 <h2 class="card-title">Dijkstra's Algorithm</h2>
-                <div class="card-icon"><i class="fa-solid fa-route"></i></div>
               </div>
-              <p class="card-desc">
-                Finds the shortest path from a starting node to all other nodes in a graph with
-                non-negative edge weights.
-              </p>
+              <span class="card-complexity">O(E log V)</span>
             </div>
+            <p class="card-desc">
+              Computes shortest paths from a source vertex in graphs with non-negative edge weights.
+            </p>
             <div class="card-footer">
-              <span class="badge">Pathfinding</span>
-              <span class="badge badge-purple">O(E log V)</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/kruskal.html"
-            class="card"
-            data-keywords="kruskal mst minimum spanning tree union find greedy"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Kruskal's Algorithm</h2>
-                <div class="card-icon"><i class="fa-solid fa-network-wired"></i></div>
-              </div>
-              <p class="card-desc">
-                Greedy algorithm that finds a Minimum Spanning Tree (MST) by sorting edges and using
-                Disjoint Sets (Union-Find).
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">MST</span>
-              <span class="badge badge-purple">O(E log E)</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/kosaraju.html"
-            class="card"
-            data-keywords="kosaraju scc strongly connected components transpose dfs"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Kosaraju's Algorithm</h2>
-                <div class="card-icon"><i class="fa-solid fa-circle-nodes"></i></div>
-              </div>
-              <p class="card-desc">
-                Finds all Strongly Connected Components (SCCs) in a directed graph using two passes
-                of Depth-First Search.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">SCC</span>
-              <span class="badge badge-purple">Time: O(V + E)</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/bipartite.html"
-            class="card"
-            data-keywords="bipartite coloring two colors disjoint sets graph check"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Bipartite Check</h2>
-                <div class="card-icon"><i class="fa-solid fa-people-arrows"></i></div>
-              </div>
-              <p class="card-desc">
-                Determines if a graph can be colored using exactly two colors such that no adjacent
-                nodes share the same color.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">Property</span>
-              <span class="badge badge-purple">Time: O(V + E)</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/connected_components.html"
-            class="card"
-            data-keywords="connected components isolated subgraphs cluster"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Connected Components</h2>
-                <div class="card-icon"><i class="fa-solid fa-object-group"></i></div>
-              </div>
-              <p class="card-desc">
-                Identifies isolated clusters (subgraphs) within an undirected graph where any two
-                vertices are connected by paths.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">Analysis</span>
-              <span class="badge badge-purple">Time: O(V + E)</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/cycle_detection.html"
-            class="card"
-            data-keywords="cycle detection loops infinite graph back edge"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Cycle Detection</h2>
-                <div class="card-icon"><i class="fa-solid fa-rotate"></i></div>
-              </div>
-              <p class="card-desc">
-                Finds if a graph contains any cycles (paths that loop back to a starting node) using
-                DFS back-edges or Union-Find.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">Analysis</span>
-              <span class="badge badge-purple">Time: O(V + E)</span>
-            </div>
-          </a>
-
-          <a
-            href="theory/greedy_coloring.html"
-            class="card"
-            data-keywords="greedy coloring minimum colors graph conflict allocation"
-          >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Greedy Coloring</h2>
-                <div class="card-icon"><i class="fa-solid fa-palette"></i></div>
-              </div>
-              <p class="card-desc">
-                Assigns colors to the vertices of a graph such that no two adjacent vertices share
-                the same color using a greedy approach.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="badge">Allocation</span>
-              <span class="badge badge-purple">Time: O(V² + E)</span>
+              <span class="card-tag">Pathfinding</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -708,40 +209,64 @@
             class="card"
             data-keywords="bellman ford shortest path negative weight cycle relaxation"
           >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Bellman-Ford Algorithm</h2>
-                <div class="card-icon"><i class="fa-solid fa-truck-fast"></i></div>
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                <h2 class="card-title">Bellman-Ford</h2>
               </div>
-              <p class="card-desc">
-                Computes shortest paths even with negative edge weights and detects reachable
-                negative-weight cycles.
-              </p>
+              <span class="card-complexity">O(V · E)</span>
             </div>
+            <p class="card-desc">
+              Handles negative edge weights via repeated edge relaxation and detects negative
+              cycles.
+            </p>
             <div class="card-footer">
-              <span class="badge">Pathfinding</span>
-              <span class="badge badge-purple">Time: O(V · E)</span>
+              <span class="card-tag">Pathfinding</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/kruskal.html"
+            class="card"
+            data-keywords="kruskal mst minimum spanning tree union find greedy"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-network-wired"></i></span>
+                <h2 class="card-title">Kruskal's Algorithm</h2>
+              </div>
+              <span class="card-complexity">O(E log E)</span>
+            </div>
+            <p class="card-desc">
+              Builds a Minimum Spanning Tree by sorting edges globally and merging sets with
+              Union-Find.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">MST</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </a>
 
           <a
             href="theory/prim.html"
             class="card"
-            data-keywords="prim mst minimum spanning tree greedy priority queue"
+            data-keywords="prim mst minimum spanning tree greedy priority queue cut"
           >
-            <div>
-              <div class="card-header">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-tree"></i></span>
                 <h2 class="card-title">Prim's Algorithm</h2>
-                <div class="card-icon"><i class="fa-solid fa-tree"></i></div>
               </div>
-              <p class="card-desc">
-                Builds a Minimum Spanning Tree greedily by expanding outward from a starting node
-                via the lightest crossing edge.
-              </p>
+              <span class="card-complexity">O(E log V)</span>
             </div>
+            <p class="card-desc">
+              Grows a Minimum Spanning Tree outward from a starting node via the lightest crossing
+              edge.
+            </p>
             <div class="card-footer">
-              <span class="badge">MST</span>
-              <span class="badge badge-purple">O(E log V)</span>
+              <span class="card-tag">MST</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -750,19 +275,19 @@
             class="card"
             data-keywords="topological sort kahn dag ordering prerequisites cycle"
           >
-            <div>
-              <div class="card-header">
-                <h2 class="card-title">Topological Sort (Kahn)</h2>
-                <div class="card-icon"><i class="fa-solid fa-arrow-down-1-9"></i></div>
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-arrow-down-1-9"></i></span>
+                <h2 class="card-title">Topological Sort</h2>
               </div>
-              <p class="card-desc">
-                Orders vertices of a Directed Acyclic Graph so every dependency comes before its
-                dependents, detecting cycles automatically.
-              </p>
+              <span class="card-complexity">O(V + E)</span>
             </div>
+            <p class="card-desc">
+              Orders vertices of a DAG using Kahn's in-degree queue and flags cycles automatically.
+            </p>
             <div class="card-footer">
-              <span class="badge">DAG</span>
-              <span class="badge badge-purple">Time: O(V + E)</span>
+              <span class="card-tag">DAG</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </a>
 
@@ -771,52 +296,449 @@
             class="card"
             data-keywords="tarjan bridges cut edge network vulnerability dfs low disc"
           >
-            <div>
-              <div class="card-header">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-bridge"></i></span>
                 <h2 class="card-title">Tarjan's Bridges</h2>
-                <div class="card-icon"><i class="fa-solid fa-bridge"></i></div>
               </div>
-              <p class="card-desc">
-                Finds critical cut-edges whose removal disconnects a graph in a single Depth-First
-                Search pass using discovery and low-link values.
-              </p>
+              <span class="card-complexity">O(V + E)</span>
             </div>
+            <p class="card-desc">
+              Detects critical cut-edges whose removal disconnects a graph in a single DFS pass.
+            </p>
             <div class="card-footer">
-              <span class="badge">Analysis</span>
-              <span class="badge badge-purple">Time: O(V + E)</span>
+              <span class="card-tag">Analysis</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/kosaraju.html"
+            class="card"
+            data-keywords="kosaraju scc strongly connected components transpose dfs"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-arrows-spin"></i></span>
+                <h2 class="card-title">Kosaraju's Algorithm</h2>
+              </div>
+              <span class="card-complexity">O(V + E)</span>
+            </div>
+            <p class="card-desc">
+              Identifies Strongly Connected Components in directed graphs using two DFS passes.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">SCC</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/connected_components.html"
+            class="card"
+            data-keywords="connected components isolated subgraphs cluster"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-earth-europe"></i></span>
+                <h2 class="card-title">Connected Components</h2>
+              </div>
+              <span class="card-complexity">O(V + E)</span>
+            </div>
+            <p class="card-desc">
+              Finds isolated clusters in an undirected graph where every vertex pair is reachable.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Analysis</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/cycle_detection.html"
+            class="card"
+            data-keywords="cycle detection loops infinite graph back edge"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-rotate-left"></i></span>
+                <h2 class="card-title">Cycle Detection</h2>
+              </div>
+              <span class="card-complexity">O(V + E)</span>
+            </div>
+            <p class="card-desc">
+              Checks whether a graph contains cycles using DFS back-edges or disjoint sets.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Analysis</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/bipartite.html"
+            class="card"
+            data-keywords="bipartite coloring two colors disjoint sets graph check"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-palette"></i></span>
+                <h2 class="card-title">Bipartite Check</h2>
+              </div>
+              <span class="card-complexity">O(V + E)</span>
+            </div>
+            <p class="card-desc">
+              Tests if vertices can be 2-colored so no adjacent nodes share the same color.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Coloring</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/greedy_coloring.html"
+            class="card"
+            data-keywords="greedy coloring minimum colors graph conflict allocation"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-fill-drip"></i></span>
+                <h2 class="card-title">Greedy Coloring</h2>
+              </div>
+              <span class="card-complexity">O(V² + E)</span>
+            </div>
+            <p class="card-desc">
+              Assigns the smallest available color to each vertex without creating edge conflicts.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Coloring</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </a>
         </div>
+      </section>
+
+      <!-- Data Structures (4) -->
+      <section class="category-section" id="cat-ds" data-category="ds">
+        <div class="category-header">
+          <div class="category-title">
+            <i class="fa-solid fa-cubes"></i>
+            Data Structures
+            <span class="category-count">4</span>
+          </div>
+          <a href="app.html?mode=datastructures" class="category-studio-link">
+            Open Data Structures <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="grid">
+          <a
+            href="theory/bst.html"
+            class="card"
+            data-keywords="bst binary search tree tree nodes left right traversal"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-sitemap"></i></span>
+                <h2 class="card-title">Binary Search Tree</h2>
+              </div>
+              <span class="card-complexity">O(log n)</span>
+            </div>
+            <p class="card-desc">
+              Ordered binary tree supporting fast insertion, search, deletion, and traversals.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Tree</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/heap.html"
+            class="card"
+            data-keywords="heap max heap min heap priority queue bubble up down"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-crown"></i></span>
+                <h2 class="card-title">Binary Heap</h2>
+              </div>
+              <span class="card-complexity">Peek O(1)</span>
+            </div>
+            <p class="card-desc">
+              Complete binary tree stored as an array with instant min or max element access.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Tree / Array</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/array.html"
+            class="card"
+            data-keywords="array sorting contiguous index memory"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-list-ol"></i></span>
+                <h2 class="card-title">Arrays Overview</h2>
+              </div>
+              <span class="card-complexity">Access O(1)</span>
+            </div>
+            <p class="card-desc">
+              Contiguous indexed memory layout with constant-time lookups and sorting comparisons.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Linear</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/linkedlist.html"
+            class="card"
+            data-keywords="linked list node pointer single double linear"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-link"></i></span>
+                <h2 class="card-title">Linked List</h2>
+              </div>
+              <span class="card-complexity">Insert O(1)</span>
+            </div>
+            <p class="card-desc">
+              Dynamic nodes connected through next/prev pointers for flexible in-place edits.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Linear</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Sorting Algorithms (4) -->
+      <section class="category-section" id="cat-sorting" data-category="sorting">
+        <div class="category-header">
+          <div class="category-title">
+            <i class="fa-solid fa-arrow-down-a-z"></i>
+            Sorting Algorithms
+            <span class="category-count">4</span>
+          </div>
+          <a href="app.html?mode=datastructures" class="category-studio-link">
+            Open Sorting Studio <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="grid">
+          <a
+            href="theory/bubble-sort.html"
+            class="card"
+            data-keywords="bubble sort swap adjacent compare simple stable"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-sort-amount-up"></i></span>
+                <h2 class="card-title">Bubble Sort</h2>
+              </div>
+              <span class="card-complexity">O(n²)</span>
+            </div>
+            <p class="card-desc">
+              Repeatedly swaps adjacent out-of-order pairs until the array is fully sorted.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Stable</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/insertion-sort.html"
+            class="card"
+            data-keywords="insertion sort adaptive cards shift online"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-arrow-down-short-wide"></i></span>
+                <h2 class="card-title">Insertion Sort</h2>
+              </div>
+              <span class="card-complexity">O(n²)</span>
+            </div>
+            <p class="card-desc">
+              Builds the sorted prefix one item at a time; fast on small or nearly-sorted arrays.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Adaptive</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/quick-sort.html"
+            class="card"
+            data-keywords="quick sort pivot partition divide conquer"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-bolt"></i></span>
+                <h2 class="card-title">Quick Sort</h2>
+              </div>
+              <span class="card-complexity">O(n log n)</span>
+            </div>
+            <p class="card-desc">
+              Divide-and-conquer sort partitioning elements in-place around a selected pivot.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">In-Place</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+
+          <a
+            href="theory/merge-sort.html"
+            class="card"
+            data-keywords="merge sort recursion combine split divide conquer stable"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-code-merge"></i></span>
+                <h2 class="card-title">Merge Sort</h2>
+              </div>
+              <span class="card-complexity">O(n log n)</span>
+            </div>
+            <p class="card-desc">
+              Recursively splits an array in half and merges sorted sub-arrays stably.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Stable</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Compression (1) -->
+      <section class="category-section" id="cat-compression" data-category="compression">
+        <div class="category-header">
+          <div class="category-title">
+            <i class="fa-solid fa-file-zipper"></i>
+            Compression
+            <span class="category-count">1</span>
+          </div>
+          <a href="app.html?mode=compression" class="category-studio-link">
+            Open Compression <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="grid">
+          <a
+            href="theory/huffman.html"
+            class="card"
+            data-keywords="huffman coding compression prefix tree frequency entropy bits"
+          >
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon"><i class="fa-solid fa-file-zipper"></i></span>
+                <h2 class="card-title">Huffman Coding</h2>
+              </div>
+              <span class="card-complexity">O(n log n)</span>
+            </div>
+            <p class="card-desc">
+              Optimal prefix-free binary encoding built by merging the lowest-frequency characters.
+            </p>
+            <div class="card-footer">
+              <span class="card-tag">Lossless</span>
+              <span class="card-read-link">Read guide <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <div id="learn-empty-state">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span>No theory guide matches your current filter.</span>
       </div>
-    </div>
+    </main>
 
     <script>
-      function filterLibrary() {
-        const query = document.getElementById("library-search").value.toLowerCase().trim();
-        const cards = document.querySelectorAll(".card");
+      (function () {
+        const themeToggle = document.getElementById("theme-toggle");
+        const applyTheme = (isDark) => {
+          document.body.classList.toggle("dark", isDark);
+          document.body.classList.toggle("light", !isDark);
+          document.documentElement.classList.toggle("dark", isDark);
+          if (themeToggle) {
+            themeToggle.innerHTML = isDark
+              ? '<i class="fa-solid fa-sun"></i> Light Mode'
+              : '<i class="fa-solid fa-moon"></i> Dark Mode';
+          }
+        };
+
+        applyTheme((localStorage.getItem("theme") || "light") === "dark");
+        if (themeToggle) {
+          themeToggle.addEventListener("click", () => {
+            const nextDark = !document.body.classList.contains("dark");
+            applyTheme(nextDark);
+            localStorage.setItem("theme", nextDark ? "dark" : "light");
+          });
+        }
+
+        let activeCategory = "all";
+        const searchInput = document.getElementById("library-search");
+        const clearBtn = document.getElementById("library-search-clear");
+        const emptyState = document.getElementById("learn-empty-state");
         const sections = document.querySelectorAll(".category-section");
+        const pills = document.querySelectorAll(".learn-cat-pill");
 
-        cards.forEach((card) => {
-          const keywords = card.getAttribute("data-keywords") || "";
-          const text = card.innerText.toLowerCase();
+        function applyFilters() {
+          const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
+          if (clearBtn) clearBtn.style.display = query ? "inline-flex" : "none";
 
-          if (text.includes(query) || keywords.includes(query)) {
-            card.classList.remove("hidden");
-          } else {
-            card.classList.add("hidden");
+          let totalVisible = 0;
+
+          sections.forEach((section) => {
+            const cat = section.dataset.category;
+            const catAllowed = activeCategory === "all" || cat === activeCategory;
+            let sectionVisible = 0;
+
+            section.querySelectorAll(".card").forEach((card) => {
+              const keywords = (card.getAttribute("data-keywords") || "").toLowerCase();
+              const text = card.innerText.toLowerCase();
+              const match = catAllowed && (!query || text.includes(query) || keywords.includes(query));
+              card.classList.toggle("hidden", !match);
+              if (match) sectionVisible++;
+            });
+
+            section.classList.toggle("hidden", sectionVisible === 0);
+            totalVisible += sectionVisible;
+          });
+
+          if (emptyState) {
+            emptyState.style.display = totalVisible === 0 ? "flex" : "none";
           }
+        }
+
+        pills.forEach((pill) => {
+          pill.addEventListener("click", () => {
+            activeCategory = pill.dataset.category || "all";
+            pills.forEach((p) => p.classList.toggle("active", p === pill));
+            applyFilters();
+          });
         });
 
-        // Masquer les catégories si toutes leurs cartes sont cachées
-        sections.forEach((section) => {
-          const visibleCards = section.querySelectorAll(".card:not(.hidden)");
-          if (visibleCards.length === 0) {
-            section.classList.add("hidden");
-          } else {
-            section.classList.remove("hidden");
-          }
-        });
-      }
+        if (searchInput) {
+          searchInput.addEventListener("input", applyFilters);
+        }
+        if (clearBtn && searchInput) {
+          clearBtn.addEventListener("click", () => {
+            searchInput.value = "";
+            applyFilters();
+            searchInput.focus();
+          });
+        }
+      })();
     </script>
   </body>
 </html>

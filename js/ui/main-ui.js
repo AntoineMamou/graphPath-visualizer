@@ -6,6 +6,7 @@ import { ExportManager } from "../core/ExportManager.js";
 import { AnimationPlayer } from "../animation/AnimationPlayer.js";
 import { closeAllDropdowns } from "./ui-controls.js";
 import { updateEditorThemes } from "./editor.js";
+import { handleAppStartupParams } from "../core/example-loader.js";
 
 function switchGlobalMode(mode) {
   document.querySelectorAll(".mode-tab-btn").forEach((btn) => btn.classList.remove("active"));
@@ -115,23 +116,17 @@ document.addEventListener("DOMContentLoaded", () => {
           window.__legacyEdges = edges;
           if (editor.render) editor.render();
         }
+
+        const graphEditor = window.AppRegistry.get("graphs");
+        if (graphEditor) graphEditor.isDraftPersistenceReady = true;
       }, 50); // 50ms est suffisant pour que l'interface soit bien rendue avant de dessiner
     }
   } else {
-    const allowedModes = ["graphs", "ai", "datastructures", "automata", "compression"];
-    const requestedMode = new URLSearchParams(window.location.search).get("mode");
-    const defaultMode = allowedModes.includes(requestedMode) ? requestedMode : "graphs";
-
-    if (defaultMode !== "graphs") {
-      switchGlobalMode(defaultMode);
-    } else {
-      const defaultEditor = window.AppRegistry.get(defaultMode);
-
-      if (defaultEditor) {
-        window.activeEditor = defaultEditor;
-        window.activeEditorType = defaultMode;
-      }
-    }
+    const params = new URLSearchParams(window.location.search);
+    handleAppStartupParams({
+      requestedMode: params.get("mode"),
+      requestedExample: params.get("example"),
+    });
   }
 });
 

@@ -30,6 +30,7 @@
     <meta name="twitter:image" content="https://algovizor.com/assets/og-preview.png" />
 
 
+
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css"
@@ -520,487 +521,373 @@
       </div>
 
       <div id="view-automata" class="view-section">
-        <div class="automata-side-panel">
-          <!-- Unified Tools Card -->
-          <div class="panel-card text-center" style="padding: 0; overflow: hidden">
-            <div class="tabs-header" style="display: flex">
+        <div class="ai-side-panel automata-side-panel">
+          <!-- Main Automata Controls Card -->
+          <div class="panel-card ai-config-card automata-config-card">
+            <div class="ai-panel-header">
+              <h3><i class="fa-solid fa-diagram-project"></i> Finite Automata</h3>
+              <p class="panel-subtitle">Build, transform, and test NFA / DFA machines</p>
+            </div>
+
+            <div class="ai-algo-switcher automata-tab-switcher">
               <button
-                class="tab-btn active"
+                type="button"
+                class="ai-algo-tab tab-btn active"
                 onclick="switchAutomataTab('test', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
               >
                 <i class="fa-solid fa-vial"></i> Test
               </button>
               <button
-                class="tab-btn"
+                type="button"
+                class="ai-algo-tab tab-btn"
                 onclick="switchAutomataTab('batch', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
               >
                 <i class="fa-solid fa-list-check"></i> Batch
               </button>
               <button
-                class="tab-btn"
+                type="button"
+                class="ai-algo-tab tab-btn"
                 onclick="switchAutomataTab('build', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
               >
                 <i class="fa-solid fa-hammer"></i> Build
               </button>
               <button
-                class="tab-btn"
+                type="button"
+                class="ai-algo-tab tab-btn"
                 onclick="switchAutomataTab('analyze', this)"
-                style="flex: 1; padding: 10px 2px; font-size: 0.85rem"
               >
                 <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze
               </button>
             </div>
 
-            <!-- Tab Test -->
-            <div id="tab-test" class="tab-content" style="padding: 20px">
-              <p class="panel-subtitle">Step-by-step verification of word acceptance.</p>
-
-              <div style="margin: 15px 0">
-                <input
-                  type="text"
-                  id="automata-word-input"
-                  placeholder="Enter a word (e.g., aabb)"
-                  spellcheck="false"
-                  style="
-                    padding: 8px 12px;
-                    border-radius: 8px;
-                    border: 2px solid var(--border-color);
-                    outline: none;
-                    width: 80%;
-                    font-family: monospace;
-                  "
-                />
-              </div>
-
-              <div class="controls">
-                <button class="btn-compile" onclick="testAutomataWord()">
-                  <i class="fa-solid fa-play"></i> Test Word
-                </button>
-              </div>
-
-              <div
-                id="test-result-badge"
-                class="result-badge"
-                style="
-                  display: none;
-                  margin-top: 15px;
-                  padding: 10px;
-                  border-radius: 8px;
-                  font-weight: bold;
-                  text-align: left;
-                  font-size: 0.9rem;
-                "
-              ></div>
-            </div>
-
-            <div
-              id="tab-batch"
-              class="tab-content"
-              style="padding: 20px; display: none; overflow-y: auto; box-sizing: border-box"
-            >
-              <p class="panel-subtitle">Test multiple words at once (one per line).</p>
-
-              <div style="margin: 15px 0">
-                <textarea
-                  id="batch-words-input"
-                  rows="6"
-                  placeholder="word1&#10;word2&#10;word3"
-                  spellcheck="false"
-                  style="
-                    width: 100%;
-                    padding: 8px 12px;
-                    border-radius: 8px;
-                    border: 2px solid var(--border-color);
-                    outline: none;
-                    font-family: monospace;
-                    resize: vertical;
-                    box-sizing: border-box;
-                  "
-                ></textarea>
-              </div>
-
-              <div class="controls">
-                <button
-                  class="btn-compile"
-                  onclick="runBatchWordTests()"
-                  style="width: 100%; justify-content: center"
-                >
-                  <i class="fa-solid fa-list-check"></i> Run Batch Tests
-                </button>
-              </div>
-
-              <div id="batch-results-container" style="margin-top: 15px; display: none">
-                <table
-                  style="
-                    width: 100%;
-                    border-collapse: collapse;
-                    font-size: 0.9rem;
-                    text-align: left;
-                  "
-                >
-                  <thead>
-                    <tr style="border-bottom: 2px solid var(--border-color)">
-                      <th style="padding: 8px 4px; color: var(--text-muted)">Word</th>
-                      <th style="padding: 8px 4px; color: var(--text-muted)">Result</th>
-                    </tr>
-                  </thead>
-                  <tbody id="batch-results-body">
-                    <!-- Les résultats seront injectés ici -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Tab Build -->
-            <div id="tab-build" class="tab-content" style="padding: 20px; display: none">
-              <p class="panel-subtitle">Generate an NFA from a Regular Expression.</p>
-
-              <div style="margin: 15px 0">
-                <input
-                  type="text"
-                  id="regex-input"
-                  placeholder="e.g.: a(a|b)*"
-                  spellcheck="false"
-                  style="
-                    padding: 8px 12px;
-                    border-radius: 8px;
-                    border: 2px solid var(--border-color);
-                    outline: none;
-                    width: 80%;
-                    font-family: monospace;
-                    text-align: center;
-                  "
-                />
-              </div>
-
-              <div class="controls">
-                <button class="btn-compile" onclick="generateAutomatonFromRegex()">
-                  <i class="fa-solid fa-gears"></i> Generate NFA
-                </button>
-              </div>
-
-              <div style="display: flex; gap: 10px; margin-top: 15px">
-                <button
-                  class="player-btn"
-                  onclick="removeEpsilonFromAutomaton()"
-                  title="Remove ε-transitions"
-                  style="flex: 1; padding: 10px 5px; font-size: 0.8rem; justify-content: center"
-                >
-                  <i class="fa-solid fa-eraser"></i> Remove ε
-                </button>
-                <button
-                  class="player-btn"
-                  onclick="determinizeAutomaton()"
-                  title="Determinize NFA"
-                  style="flex: 1; padding: 10px 5px; font-size: 0.8rem; justify-content: center"
-                >
-                  <i class="fa-solid fa-filter"></i> Determinize
-                </button>
-
-                <button
-                  class="player-btn"
-                  onclick="minimizeAutomaton()"
-                  title="Minimize DFA states"
-                  style="flex: 1; padding: 10px 5px; font-size: 0.8rem; justify-content: center"
-                >
-                  <i class="fa-solid fa-compress"></i> Minimize
-                </button>
-              </div>
-            </div>
-
-            <!-- Tab Analyze (Regex Extraction) -->
-            <!-- Tab Analyze -->
-            <div
-              id="tab-analyze"
-              class="tab-content"
-              style="padding: 15px; display: none; overflow-y: auto; box-sizing: border-box"
-            >
-              <!-- 1. Alphabet & Completeness (Ouvert par défaut) -->
-              <details class="accordion-card" open>
-                <summary>
-                  <span
-                    ><i
-                      class="fa-solid fa-font"
-                      style="margin-right: 8px; color: var(--brand-main)"
-                    ></i>
-                    Completeness</span
+            <div class="automata-tab-body">
+              <!-- Tab Test -->
+              <div id="tab-test" class="tab-content automata-tab-pane">
+                <div class="ai-section">
+                  <div class="ai-section-label">Word Input</div>
+                  <p class="automata-pane-hint">Step-by-step verification of word acceptance.</p>
+                  <input
+                    type="text"
+                    id="automata-word-input"
+                    class="studio-input"
+                    placeholder="Enter a word (e.g., aabb)"
+                    spellcheck="false"
+                  />
+                  <button
+                    type="button"
+                    class="action-btn btn-compile automata-full-btn"
+                    onclick="testAutomataWord()"
                   >
-                  <i class="fa-solid fa-chevron-down"></i>
-                </summary>
-                <div class="accordion-body" style="text-align: center">
-                  <p class="panel-subtitle" style="margin-top: 0">
-                    Define &Sigma; to check missing transitions.
-                  </p>
-
-                  <div style="margin-top: 15px; text-align: left">
-                    <label style="font-size: 13px; font-weight: bold; color: var(--text-primary)"
-                      >Alphabet (&Sigma;):</label
-                    >
-                    <div style="display: flex; gap: 8px; margin-top: 5px">
-                      <input
-                        type="text"
-                        id="alphabet-input"
-                        placeholder="e.g.: a, b"
-                        autocomplete="off"
-                        style="
-                          flex: 1;
-                          padding: 8px 12px;
-                          border-radius: 6px;
-                          border: 1px solid var(--border-color);
-                          background: var(--editor-bg);
-                          font-family: monospace;
-                          outline: none;
-                        "
-                      />
-                      <button
-                        class="top-btn"
-                        onclick="extractAlphabetFromGraph()"
-                        title="Auto-detect from canvas"
-                        style="padding: 8px 12px"
-                      >
-                        <i class="fa-solid fa-rotate"></i>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div style="display: flex; gap: 10px; margin-top: 15px">
-                    <button
-                      class="player-btn"
-                      onclick="checkCompleteness()"
-                      style="
-                        flex: 1;
-                        justify-content: center;
-                        background-color: #fef3c7;
-                        color: #d97706;
-                        border-color: #fcd34d;
-                      "
-                    >
-                      <i class="fa-solid fa-magnifying-glass"></i> Check
-                    </button>
-                    <button
-                      class="btn-compile"
-                      onclick="makeAutomatonComplete()"
-                      style="flex: 1; justify-content: center"
-                    >
-                      <i class="fa-solid fa-fill-drip"></i> Complete
-                    </button>
-                  </div>
-
+                    <i class="fa-solid fa-play"></i> Test Word
+                  </button>
                   <div
-                    id="completeness-result"
-                    style="
-                      display: none;
-                      margin-top: 15px;
-                      padding: 12px;
-                      border-radius: 6px;
-                      text-align: left;
-                      font-size: 0.9rem;
-                    "
+                    id="test-result-badge"
+                    class="result-badge automata-result-box"
+                    style="display: none"
                   ></div>
                 </div>
-              </details>
+              </div>
 
-              <!-- 2. Regex Extraction -->
-              <details class="accordion-card">
-                <summary>
-                  <span
-                    ><i
-                      class="fa-solid fa-wand-magic-sparkles"
-                      style="margin-right: 8px; color: var(--brand-main)"
-                    ></i>
-                    Regex Extraction</span
+              <!-- Tab Batch -->
+              <div id="tab-batch" class="tab-content automata-tab-pane" style="display: none">
+                <div class="ai-section">
+                  <div class="ai-section-label">Batch Word List</div>
+                  <p class="automata-pane-hint">Test multiple words at once (one per line).</p>
+                  <textarea
+                    id="batch-words-input"
+                    class="studio-textarea"
+                    rows="5"
+                    placeholder="word1&#10;word2&#10;word3"
+                    spellcheck="false"
+                  ></textarea>
+                  <button
+                    type="button"
+                    class="action-btn btn-compile automata-full-btn"
+                    onclick="runBatchWordTests()"
                   >
-                  <i class="fa-solid fa-chevron-down"></i>
-                </summary>
-                <div class="accordion-body" style="text-align: center">
-                  <p class="panel-subtitle" style="margin-top: 0">
-                    Extract the regular expression from the canvas.
-                  </p>
+                    <i class="fa-solid fa-list-check"></i> Run Batch Tests
+                  </button>
+                  <div id="batch-results-container" class="automata-batch-wrap" style="display: none">
+                    <table class="automata-batch-table">
+                      <thead>
+                        <tr>
+                          <th>Word</th>
+                          <th>Result</th>
+                        </tr>
+                      </thead>
+                      <tbody id="batch-results-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
 
-                  <div style="margin-top: 15px">
+              <!-- Tab Build -->
+              <div id="tab-build" class="tab-content automata-tab-pane" style="display: none">
+                <div class="ai-section">
+                  <div class="ai-section-label">1. Regex to NFA</div>
+                  <p class="automata-pane-hint">Generate an NFA from a regular expression.</p>
+                  <input
+                    type="text"
+                    id="regex-input"
+                    class="studio-input studio-input-center"
+                    placeholder="e.g.: a(a|b)*"
+                    spellcheck="false"
+                  />
+                  <button
+                    type="button"
+                    class="action-btn btn-compile automata-full-btn"
+                    onclick="generateAutomatonFromRegex()"
+                  >
+                    <i class="fa-solid fa-gears"></i> Generate NFA
+                  </button>
+                </div>
+
+                <div class="ai-section automata-section-spaced">
+                  <div class="ai-section-label">2. Transformations</div>
+                  <div class="automata-transform-grid">
                     <button
-                      class="action-btn"
+                      type="button"
+                      class="top-btn automata-mini-btn"
+                      onclick="removeEpsilonFromAutomaton()"
+                      title="Remove ε-transitions"
+                    >
+                      <i class="fa-solid fa-eraser"></i> No ε
+                    </button>
+                    <button
+                      type="button"
+                      class="top-btn automata-mini-btn"
+                      onclick="determinizeAutomaton()"
+                      title="Determinize NFA"
+                    >
+                      <i class="fa-solid fa-filter"></i> DFA
+                    </button>
+                    <button
+                      type="button"
+                      class="top-btn automata-mini-btn"
+                      onclick="minimizeAutomaton()"
+                      title="Minimize DFA states"
+                    >
+                      <i class="fa-solid fa-compress"></i> Min
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab Analyze -->
+              <div id="tab-analyze" class="tab-content automata-tab-pane" style="display: none">
+                <!-- 1. Alphabet & Completeness -->
+                <details class="accordion-card" open>
+                  <summary>
+                    <span>
+                      <i class="fa-solid fa-font automata-acc-icon"></i>
+                      Completeness
+                    </span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </summary>
+                  <div class="accordion-body automata-acc-body">
+                    <p class="automata-pane-hint">Define &Sigma; to check missing transitions.</p>
+                    <div class="automata-field">
+                      <label for="alphabet-input" class="automata-label">Alphabet (&Sigma;)</label>
+                      <div class="automata-inline-row">
+                        <input
+                          type="text"
+                          id="alphabet-input"
+                          class="studio-input"
+                          placeholder="e.g.: a, b"
+                          autocomplete="off"
+                        />
+                        <button
+                          type="button"
+                          class="top-btn automata-icon-btn"
+                          onclick="extractAlphabetFromGraph()"
+                          title="Auto-detect from canvas"
+                        >
+                          <i class="fa-solid fa-rotate"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="ai-btn-row">
+                      <button
+                        type="button"
+                        class="top-btn automata-warn-btn"
+                        onclick="checkCompleteness()"
+                      >
+                        <i class="fa-solid fa-magnifying-glass"></i> Check
+                      </button>
+                      <button
+                        type="button"
+                        class="action-btn btn-compile"
+                        onclick="makeAutomatonComplete()"
+                      >
+                        <i class="fa-solid fa-fill-drip"></i> Complete
+                      </button>
+                    </div>
+                    <div
+                      id="completeness-result"
+                      class="automata-result-box"
+                      style="display: none"
+                    ></div>
+                  </div>
+                </details>
+
+                <!-- 2. Regex Extraction -->
+                <details class="accordion-card">
+                  <summary>
+                    <span>
+                      <i class="fa-solid fa-wand-magic-sparkles automata-acc-icon"></i>
+                      Regex Extraction
+                    </span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </summary>
+                  <div class="accordion-body automata-acc-body">
+                    <p class="automata-pane-hint">Extract the regular expression from the canvas.</p>
+                    <button
+                      type="button"
+                      class="action-btn automata-full-btn"
                       id="btn-reveal-regex"
                       onclick="handleRevealRegex()"
-                      style="width: 100%; justify-content: center"
                     >
                       <i class="fa-solid fa-eye"></i> Reveal Regex
                     </button>
-                  </div>
-
-                  <div
-                    id="regex-result-container"
-                    style="display: none; margin-top: 15px; text-align: left"
-                  >
-                    <label style="font-size: 13px; font-weight: bold; color: var(--text-primary)"
-                      >Equivalent Regular Expression:</label
-                    >
-                    <div
-                      id="regex-output"
-                      style="
-                        margin-top: 8px;
-                        padding: 12px;
-                        background: var(--bg-main, #f1f5f9);
-                        border: 1px solid var(--border-color);
-                        border-radius: 6px;
-                        font-family: monospace;
-                        font-size: 1.1rem;
-                        color: var(--brand-main, #6366f1);
-                        text-align: center;
-                        word-break: break-all;
-                      "
-                    ></div>
-                    <button
-                      class="top-btn"
-                      onclick="
-                        document.getElementById('regex-result-container').style.display = 'none'
-                      "
-                      style="margin-top: 10px; width: 100%; justify-content: center"
-                    >
-                      <i class="fa-solid fa-eye-slash"></i> Hide
-                    </button>
-                  </div>
-                </div>
-              </details>
-
-              <!-- 3. Equivalence Check -->
-              <details class="accordion-card">
-                <summary>
-                  <span
-                    ><i
-                      class="fa-solid fa-scale-balanced"
-                      style="margin-right: 8px; color: var(--brand-main)"
-                    ></i>
-                    Equivalence Check</span
-                  >
-                  <i class="fa-solid fa-chevron-down"></i>
-                </summary>
-                <div class="accordion-body" style="text-align: center">
-                  <p class="panel-subtitle" style="margin-top: 0">
-                    Save this automaton, draw another one, and compare them.
-                  </p>
-
-                  <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px">
-                    <div style="display: flex; gap: 8px">
+                    <div id="regex-result-container" style="display: none">
+                      <label class="automata-label">Equivalent Regular Expression</label>
+                      <div id="regex-output" class="automata-regex-output"></div>
                       <button
-                        class="player-btn"
+                        type="button"
+                        class="top-btn automata-full-btn"
+                        onclick="
+                          document.getElementById('regex-result-container').style.display = 'none'
+                        "
+                      >
+                        <i class="fa-solid fa-eye-slash"></i> Hide
+                      </button>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- 3. Equivalence Check -->
+                <details class="accordion-card">
+                  <summary>
+                    <span>
+                      <i class="fa-solid fa-scale-balanced automata-acc-icon"></i>
+                      Equivalence Check
+                    </span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </summary>
+                  <div class="accordion-body automata-acc-body">
+                    <p class="automata-pane-hint">
+                      Save this automaton, draw another one, and compare them.
+                    </p>
+                    <div class="ai-btn-row">
+                      <button
+                        type="button"
+                        class="top-btn"
                         id="btn-save-ref"
                         onclick="setReferenceAutomaton()"
-                        style="flex: 1; justify-content: center; background-color: var(--bg-main)"
                       >
                         <i class="fa-solid fa-thumbtack"></i> Save Ref (A)
                       </button>
                       <button
-                        class="player-btn"
+                        type="button"
+                        class="top-btn automata-ref-btn"
                         id="btn-view-ref"
                         onclick="viewReferenceAutomaton()"
-                        style="
-                          flex: 1;
-                          justify-content: center;
-                          display: none;
-                          background-color: #e0e7ff;
-                          color: #4f46e5;
-                          border-color: #c7d2fe;
-                        "
+                        style="display: none"
                       >
                         <i class="fa-solid fa-eye"></i> View (A)
                       </button>
                     </div>
                     <button
-                      class="btn-compile"
+                      type="button"
+                      class="action-btn btn-compile automata-full-btn automata-disabled-btn"
                       id="btn-compare-automata"
                       onclick="compareWithReference()"
-                      style="
-                        width: 100%;
-                        justify-content: center;
-                        opacity: 0.5;
-                        cursor: not-allowed;
-                      "
                       disabled
                     >
                       <i class="fa-solid fa-code-compare"></i> Compare with (B)
                     </button>
+                    <div
+                      id="equiv-result-container"
+                      class="automata-result-box"
+                      style="display: none"
+                    ></div>
                   </div>
-
-                  <div
-                    id="equiv-result-container"
-                    style="
-                      display: none;
-                      margin-top: 15px;
-                      padding: 12px;
-                      border-radius: 6px;
-                      text-align: left;
-                      font-size: 0.9rem;
-                    "
-                  ></div>
-                </div>
-              </details>
+                </details>
+              </div>
             </div>
           </div>
 
-          <!-- Guide Card -->
-          <details class="panel-card" style="cursor: pointer; padding: 15px">
-            <summary style="font-weight: bold; outline: none">
-              <i class="fa-solid fa-circle-info"></i> Guide
+          <!-- Guide & Legend Card -->
+          <details class="panel-card ai-guide-card automata-guide-card" open>
+            <summary class="automata-guide-summary">
+              <span><i class="fa-solid fa-circle-info"></i> Quick Guide</span>
+              <i class="fa-solid fa-chevron-down"></i>
             </summary>
-            <ul class="guide-list" style="margin-top: 15px; cursor: default">
+            <ul class="guide-list">
               <li>
-                <i class="fa-solid fa-mouse-pointer"></i> <strong>Click</strong> to create a new
-                state.
+                <i class="fa-solid fa-mouse-pointer"></i>
+                <span><strong>Click</strong> canvas to add a state; <strong>drag</strong> to move it.</span>
               </li>
               <li>
-                <i class="fa-solid fa-arrows-left-right"></i> <strong>Click</strong> two states in
-                sequence to create a transition.
+                <i class="fa-solid fa-arrows-left-right"></i>
+                <span><strong>Click</strong> two states to add a transition; click its label to edit.</span>
               </li>
               <li>
-                <i class="fa-solid fa-right-long"></i> <strong>Right-click</strong> a state to
-                toggle <b>Final</b> state.
-              </li>
-              <li>
-                <i class="fa-solid fa-share"></i> <strong>Shift + Right-click</strong> a state to
-                set it as <b>Initial</b>.
-              </li>
-              <li>
-                <i class="fa-solid fa-circle-dot"></i> Final states are marked with a double circle.
-              </li>
-              <li>
-                <i class="fa-solid fa-pen"></i> <strong>Left-click</strong> a transition label to
-                edit its symbol.
-              </li>
-              <li>
-                <i class="fa-solid fa-arrows-up-down-left-right"></i> <strong>Drag</strong> any
-                state to reposition it.
+                <i class="fa-solid fa-right-long"></i>
+                <span><strong>Right-click</strong> toggles <b>Final</b>; <strong>Shift + Right-click</strong> sets <b>Initial</b>.</span>
               </li>
             </ul>
+            <div class="ai-legend">
+              <span class="ai-legend-item">
+                <i class="fa-solid fa-arrow-right-to-bracket" style="color: var(--brand-main)"></i>
+                Initial
+              </span>
+              <span class="ai-legend-item">
+                <span class="ai-swatch automata-swatch-final"></span>
+                Final
+              </span>
+              <span class="ai-legend-item">
+                <i class="fa-solid fa-arrow-right" style="color: var(--text-muted)"></i>
+                Transition
+              </span>
+            </div>
           </details>
         </div>
 
         <div class="automata-canvas-panel">
           <div class="canvas-panel">
-            <div class="top-menu-bar">
-              <button class="top-btn" onclick="clearAutomata()">
-                <i class="fa-solid fa-eraser"></i> Reset Automate
-              </button>
-
-              <button
-                class="player-btn"
-                onclick="relayoutAutomaton()"
-                title="Réordonner visuellement l'automate"
-              >
-                <i class="fa-solid fa-diagram-project"></i> Auto Layout
-              </button>
-
-              <button
-                class="player-btn"
-                id="share-btn-automata"
-                onclick="handleShareButtonClick(event)"
-                title="Partager l'automate"
-              >
-                <i class="fa-solid fa-share"></i> Share
-              </button>
+            <div class="graph-panel-header">
+              <div class="graph-header-left">
+                <h2 class="graph-panel-title">Automaton Canvas</h2>
+              </div>
+              <div class="graph-header-actions">
+                <button
+                  type="button"
+                  class="top-btn"
+                  onclick="relayoutAutomaton()"
+                  title="Auto-arrange automaton layout"
+                >
+                  <i class="fa-solid fa-diagram-project"></i> Auto Layout
+                </button>
+                <button
+                  type="button"
+                  class="top-btn"
+                  id="share-btn-automata"
+                  onclick="handleShareButtonClick(event)"
+                  title="Share automaton link"
+                >
+                  <i class="fa-solid fa-share"></i> Share
+                </button>
+                <button
+                  type="button"
+                  class="top-btn icon-btn-menu"
+                  onclick="clearAutomata()"
+                  data-tooltip="Reset Automaton"
+                  title="Reset Automaton"
+                >
+                  <i class="fa-solid fa-eraser"></i>
+                </button>
+              </div>
             </div>
 
             <div id="automata-canvas" class="custom-canvas">
@@ -2065,195 +1952,79 @@
       </div>
 
       <div id="view-compression" class="view-section">
-        <div class="automata-side-panel">
-          <div class="panel-card text-center" style="padding: 20px">
-            <h3><i class="fa-solid fa-file-zipper"></i> Compression</h3>
-            <p class="panel-subtitle">Select and visualize algorithms.</p>
+        <div class="ai-side-panel comp-side-panel">
+          <div class="panel-card ai-config-card">
+            <div class="ai-panel-header">
+              <h3><i class="fa-solid fa-file-zipper"></i> Compression</h3>
+              <p class="panel-subtitle">Visualize Huffman coding step by step</p>
+            </div>
 
-            <div style="margin: 15px 0">
-              <select
-                id="compression-selector"
-                style="
-                  padding: 8px;
-                  border-radius: 6px;
-                  width: 100%;
-                  border: 2px solid var(--border-color);
-                  background: var(--editor-bg);
-                  color: var(--text-primary);
-                "
-              >
+            <div class="ai-section">
+              <div class="ai-section-label">1. Algorithm &amp; Input</div>
+              <select id="compression-selector" class="ds-select">
                 <option value="huffman" selected>Huffman Coding</option>
               </select>
-            </div>
-
-            <div
-              class="controls"
-              style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px"
-            >
               <textarea
                 id="compression-text-input"
-                rows="4"
-                placeholder="Texte à compresser..."
-                style="
-                  width: 100%;
-                  padding: 10px;
-                  border-radius: 6px;
-                  border: 1px solid var(--border-color);
-                  background: var(--editor-bg);
-                  color: var(--text-primary);
-                  font-family: monospace;
-                "
-              >
-this is an example of a huffman tree</textarea>
+                class="studio-textarea"
+                rows="3"
+                placeholder="Enter text to compress..."
+              >this is an example of a huffman tree</textarea>
+            </div>
 
+            <div class="ai-section">
+              <div class="ai-section-label">2. Build Tree</div>
               <button
                 id="btn-run-compression"
-                class="player-btn"
-                style="
-                  width: 100%;
-                  justify-content: center;
-                  background: var(--primary-blue);
-                  color: var(--text-primary);
-                "
+                type="button"
+                class="action-btn btn-compile automata-full-btn"
               >
-                <i class="fa-solid fa-play"></i> Run Compression
+                <i class="fa-solid fa-play"></i> Build Huffman Tree
               </button>
+            </div>
+          </div>
 
-              <button
-                id="btn-huffman-theory"
-                class="action-btn"
-                onclick="openHuffmanTheory()"
-                style="
-                  width: 100%;
-                  justify-content: center;
-                  background: #10b981;
-                  color: white;
-                  border-color: #059669;
-                  box-shadow: 0 4px 0 #059669;
-                "
-              >
-                <i class="fa-solid fa-book-open"></i> Read Theory
+          <div class="panel-card comp-results-card">
+            <div class="ai-algo-switcher comp-tab-switcher">
+              <button id="comp-tab-dico" type="button" class="ai-algo-tab active">
+                <i class="fa-solid fa-table"></i> Codes
+              </button>
+              <button id="comp-tab-stats" type="button" class="ai-algo-tab">
+                <i class="fa-solid fa-chart-pie"></i> Stats
               </button>
             </div>
 
-            <div
-              class="panel-card"
-              style="
-                margin-top: 15px;
-                padding: 0;
-                overflow: hidden;
-                border: 1px solid var(--border-color);
-                border-radius: 8px;
-                background: var(--editor-bg);
-              "
-            >
-              <div
-                style="
-                  display: flex;
-                  border-bottom: 1px solid var(--border-color);
-                  background: var(--bg-dark);
-                "
-              >
-                <button
-                  id="comp-tab-dico"
-                  style="
-                    flex: 1;
-                    padding: 12px 10px;
-                    background: transparent;
-                    border: none;
-                    color: var(--primary-blue);
-                    font-weight: bold;
-                    cursor: pointer;
-                    border-bottom: 2px solid var(--primary-blue);
-                    transition: all 0.2s;
-                  "
-                >
-                  <i class="fa-solid fa-table"></i> Codes
-                </button>
-                <button
-                  id="comp-tab-stats"
-                  style="
-                    flex: 1;
-                    padding: 12px 10px;
-                    background: transparent;
-                    border: none;
-                    color: var(--text-muted);
-                    font-weight: 600;
-                    cursor: pointer;
-                    border-bottom: 2px solid transparent;
-                    transition: all 0.2s;
-                  "
-                >
-                  <i class="fa-solid fa-chart-pie"></i> Stats
-                </button>
+            <div id="comp-content-dico" class="comp-tab-pane">
+              <div id="freq-table-wrapper" class="comp-table-wrap">
+                <table class="comp-freq-table">
+                  <thead>
+                    <tr>
+                      <th>Char</th>
+                      <th>Freq</th>
+                      <th>Code</th>
+                    </tr>
+                  </thead>
+                  <tbody id="freq-table-body">
+                    <tr>
+                      <td colspan="3" class="comp-empty-cell">No data yet</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
+            </div>
 
-              <div id="comp-content-dico" style="padding: 15px; display: block">
-                <div id="freq-table-wrapper" style="max-height: 200px; overflow-y: auto">
-                  <table
-                    style="
-                      width: 100%;
-                      border-collapse: collapse;
-                      font-family: monospace;
-                      font-size: 0.85em;
-                    "
-                  >
-                    <thead>
-                      <tr style="border-bottom: 1px solid var(--border-color); text-align: left">
-                        <th style="padding: 4px; color: var(--text-muted)">Char</th>
-                        <th style="padding: 4px; color: var(--text-muted)">Freq</th>
-                        <th style="padding: 4px; color: var(--text-muted)">Code</th>
-                      </tr>
-                    </thead>
-                    <tbody id="freq-table-body">
-                      <tr>
-                        <td
-                          colspan="3"
-                          style="text-align: center; color: var(--text-muted); padding: 10px"
-                        >
-                          No data
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+            <div id="comp-content-stats" class="comp-tab-pane" style="display: none">
+              <div class="comp-stat-row">
+                <span>Original Size</span>
+                <strong id="stat-original">-</strong>
               </div>
-
-              <div id="comp-content-stats" style="padding: 15px; display: none">
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    margin-top: 5px;
-                    color: var(--text-primary);
-                  "
-                >
-                  <span>Original Size :</span> <strong id="stat-original">-</strong>
-                </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    margin-top: 10px;
-                    color: var(--text-primary);
-                  "
-                >
-                  <span>Compressed Size :</span> <strong id="stat-compressed">-</strong>
-                </div>
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    margin-top: 15px;
-                    padding-top: 15px;
-                    border-top: 1px dashed var(--border-color);
-                    color: var(--primary-blue);
-                    font-weight: bold;
-                    font-size: 1.1em;
-                  "
-                >
-                  <span>Ratio :</span> <span id="stat-ratio">-</span>
-                </div>
+              <div class="comp-stat-row">
+                <span>Compressed Size</span>
+                <strong id="stat-compressed">-</strong>
+              </div>
+              <div class="comp-stat-row comp-stat-ratio">
+                <span>Ratio</span>
+                <span id="stat-ratio">-</span>
               </div>
             </div>
           </div>
@@ -2261,28 +2032,35 @@ this is an example of a huffman tree</textarea>
 
         <div class="automata-canvas-panel">
           <div class="canvas-panel">
-            <div class="top-menu-bar">
-              <button
-                class="top-btn"
-                onclick="
-                  if (window.activeEditor && window.activeEditor.clearCanvas)
-                    window.activeEditor.clearCanvas();
-                "
-              >
-                <i class="fa-solid fa-eraser"></i> Clear Canvas
-              </button>
+            <div class="graph-panel-header">
+              <div class="graph-header-left">
+                <h2 class="graph-panel-title">Huffman Coding</h2>
+              </div>
+              <div class="graph-header-actions">
+                <button
+                  id="btn-huffman-theory"
+                  type="button"
+                  class="top-btn"
+                  onclick="openHuffmanTheory()"
+                >
+                  <i class="fa-solid fa-book-open"></i> Read Theory
+                </button>
+                <button
+                  type="button"
+                  class="top-btn icon-btn-menu"
+                  onclick="
+                    if (window.activeEditor && window.activeEditor.clearCanvas)
+                      window.activeEditor.clearCanvas();
+                  "
+                  data-tooltip="Clear Canvas"
+                  title="Clear Canvas"
+                >
+                  <i class="fa-solid fa-eraser"></i>
+                </button>
+              </div>
             </div>
 
             <div id="compression-canvas-container" class="custom-canvas" style="position: relative">
-              <style>
-                /* Rend les arêtes et leurs textes complètement ignorés par la souris */
-                #compression-svg-main .edge-hit,
-                #compression-svg-main .edge-weight,
-                #compression-svg-main .edge-line,
-                #compression-svg-main .edge {
-                  pointer-events: none !important;
-                }
-              </style>
               <div
                 id="huffman-table-container"
                 style="
@@ -2299,7 +2077,7 @@ this is an example of a huffman tree</textarea>
                 "
               >
                 <h4 style="margin: 0 0 10px 0; font-size: 13px">
-                  <i class="fa-solid fa-table"></i> Dictionnaire
+                  <i class="fa-solid fa-table"></i> Dictionary
                 </h4>
                 <div
                   id="huffman-table-wrapper"
@@ -2311,37 +2089,20 @@ this is an example of a huffman tree</textarea>
                 id="compression-svg-main"
                 style="width: 100%; height: 100%; display: block"
               ></svg>
+            </div>
 
-              <div
-                id="comp-player-controls"
-                class="glass-hud"
-                style="
-                  display: none;
-                  position: absolute;
-                  bottom: 20px;
-                  left: 50%;
-                  transform: translateX(-50%);
-                  z-index: 100;
-                  width: min(440px, calc(100% - 20px));
-                "
-              >
-                <div class="hud-status-badge">
-                  <i class="fa-solid fa-compass"></i>
-                  <span id="comp-log-display">Prêt à compresser</span>
-                </div>
+            <!-- Docked Animation Controls Bar (matches Graphs / AI / DS HUD) -->
+            <div id="comp-player-controls" class="glass-hud docked-hud" style="display: none">
+              <div class="hud-content">
+                <div class="hud-top-row">
+                  <div class="hud-status-badge">
+                    <i class="fa-solid fa-compass"></i>
+                    <span id="comp-log-display">Ready</span>
+                  </div>
 
-                <div class="hud-content">
-                  <div class="hud-sliders-row" style="display: flex; gap: 15px">
-                    <div class="hud-slider-group" style="flex-grow: 1">
-                      <div
-                        class="hud-label-row"
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          font-size: 0.8em;
-                          color: var(--text-muted);
-                        "
-                      >
+                  <div class="hud-sliders-row">
+                    <div class="hud-slider-group">
+                      <div class="hud-label-row">
                         <span class="hud-label">Step</span>
                         <span id="comp-step-counter" class="hud-value">0 / 0</span>
                       </div>
@@ -2353,20 +2114,11 @@ this is an example of a huffman tree</textarea>
                         value="0"
                         class="hud-range"
                         title="Timeline"
-                        style="width: 100%"
                       />
                     </div>
 
-                    <div class="hud-slider-group" style="width: 100px">
-                      <div
-                        class="hud-label-row"
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          font-size: 0.8em;
-                          color: var(--text-muted);
-                        "
-                      >
+                    <div class="hud-slider-group">
+                      <div class="hud-label-row">
                         <span class="hud-label">Speed</span>
                         <span id="comp-speed-val" class="hud-value">x1.0</span>
                       </div>
@@ -2379,43 +2131,48 @@ this is an example of a huffman tree</textarea>
                         value="1"
                         class="hud-range"
                         title="Playback Speed"
-                        style="width: 100%"
                       />
                     </div>
                   </div>
+                </div>
 
-                  <div
-                    class="hud-buttons-row"
-                    style="
-                      display: flex;
-                      justify-content: center;
-                      align-items: center;
-                      gap: 10px;
-                      margin-top: 10px;
-                    "
-                  >
-                    <button class="hud-btn hud-btn-icon" id="comp-btn-prev" title="Step Backward">
+                <div class="hud-buttons-row">
+                  <div class="hud-playback-group">
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-icon"
+                      id="comp-btn-prev"
+                      title="Step Backward"
+                    >
                       <i class="fa-solid fa-backward-step"></i>
                     </button>
-                    <button class="hud-btn hud-btn-play" id="comp-btn-play" title="Play / Pause">
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-play"
+                      id="comp-btn-play"
+                      title="Play / Pause"
+                    >
                       <i class="fa-solid fa-play"></i>
                     </button>
-                    <button class="hud-btn hud-btn-icon" id="comp-btn-next" title="Step Forward">
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-icon"
+                      id="comp-btn-next"
+                      title="Step Forward"
+                    >
                       <i class="fa-solid fa-forward-step"></i>
                     </button>
-                    <div
-                      class="hud-btn-divider"
-                      style="
-                        width: 1px;
-                        height: 20px;
-                        background: var(--border-color);
-                        margin: 0 5px;
-                      "
-                    ></div>
-                    <button class="hud-btn hud-btn-stop" id="comp-btn-stop" title="Stop Animation">
+                    <div class="hud-btn-divider"></div>
+                    <button
+                      type="button"
+                      class="hud-btn hud-btn-stop"
+                      id="comp-btn-stop"
+                      title="Stop Animation"
+                    >
                       <i class="fa-solid fa-stop"></i> Stop
                     </button>
                     <button
+                      type="button"
                       class="hud-btn hud-btn-reset"
                       id="comp-btn-reset"
                       title="Reset Animation"
@@ -2572,6 +2329,47 @@ this is an example of a huffman tree</textarea>
             </button>
             <button id="edge-form-submit" class="player-btn btn-play-active" type="button">
               Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="example-confirm-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content" style="max-width: 440px">
+        <div class="modal-header">
+          <h3 id="example-confirm-title">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b"></i> Replace current
+            graph?
+          </h3>
+          <button
+            id="btn-close-example-confirm"
+            class="icon-btn"
+            type="button"
+            aria-label="Close"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p
+            id="example-confirm-message"
+            style="font-size: 13.5px; color: var(--text-muted); margin: 0 0 20px; line-height: 1.5"
+          >
+            You already have a graph on the canvas. Do you want to replace it with this algorithm
+            example or keep your current work?
+          </p>
+          <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+            <button id="example-confirm-keep" class="player-btn" type="button">
+              Keep My Graph
+            </button>
+            <button
+              id="example-confirm-replace"
+              class="player-btn btn-play-active"
+              type="button"
+              style="background: #6366f1; color: #fff; border-color: #6366f1"
+            >
+              Replace with Example
             </button>
           </div>
         </div>

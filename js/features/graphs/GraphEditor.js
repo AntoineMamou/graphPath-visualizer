@@ -6,6 +6,8 @@ import { CanvasEngine } from "../../core/CanvasEngine.js";
 import { GraphDocument } from "../../core/Documents/GraphDocuments.js";
 import { GraphLayout } from "../../core/GraphLayout.js";
 
+export const GRAPH_DRAFT_STORAGE_KEY = "algovizor_graph_draft";
+
 export class GraphEditor extends CanvasEngine {
   constructor(svgId) {
     super(svgId);
@@ -38,6 +40,7 @@ export class GraphEditor extends CanvasEngine {
     this.redoStack = [];
 
     this.showEmptyStateHint = true;
+    this.isDraftPersistenceReady = false;
   }
 
   // =========================================
@@ -203,6 +206,30 @@ export class GraphEditor extends CanvasEngine {
       edges: this.document.edges,
       nodeIdCounter: this.nodeCounter,
     };
+  }
+
+  hasGraphContent() {
+    return this.document.nodes.length > 0 || this.document.edges.length > 0;
+  }
+
+  persistDraft() {
+    if (!this.isDraftPersistenceReady || !this.svg || this.svg.id !== "canvas") return;
+    try {
+      if (!this.hasGraphContent()) {
+        localStorage.removeItem(GRAPH_DRAFT_STORAGE_KEY);
+      } else {
+        localStorage.setItem(
+          GRAPH_DRAFT_STORAGE_KEY,
+          JSON.stringify({
+            nodes: this.document.nodes,
+            edges: this.document.edges,
+            nodeIdCounter: this.nodeCounter,
+          })
+        );
+      }
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
   }
 
   setGraphData(data) {
@@ -817,6 +844,9 @@ export class GraphEditor extends CanvasEngine {
 
     // Sync text box after render
     this.updateGraphDataText();
+
+    // Auto-persist active graph draft so navigating to theory guides preserves user work
+    this.persistDraft();
 
     // Restore animation overlay if present
     if (typeof window.renderStateAtCurrentStep === "function") {

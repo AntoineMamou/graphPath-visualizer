@@ -266,6 +266,21 @@ export function renderLL() {
   linkedListEngine.render();
 }
 
+export function populateExampleLL(values = [10, 25, 40, 55]) {
+  if (linkedListEngine.isAnimating || !Array.isArray(values) || values.length === 0) return;
+
+  const head = new ListNode(values[0]);
+  let current = head;
+  for (let i = 1; i < values.length; i++) {
+    current.next = new ListNode(values[i]);
+    current = current.next;
+  }
+
+  linkedListEngine.head = head;
+  linkedListEngine.render();
+  linkedListEngine.updateStatus(`Loaded example Linked List: ${values.join(" → ")}`, "header");
+}
+
 export function clearLLDataStructure() {
   if (linkedListEngine.isAnimating) return;
   linkedListEngine.head = null;
