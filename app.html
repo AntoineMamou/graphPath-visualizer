@@ -387,7 +387,32 @@
             </div>
           </div>
 
-          <svg id="canvas" class="graph-panel"><g id="canvas-viewport"></g></svg>
+          <div class="graph-canvas-stage">
+            <svg id="canvas" class="graph-panel"><g id="canvas-viewport"></g></svg>
+            <aside
+              id="algo-state-inspector"
+              class="state-inspector"
+              style="display: none"
+              aria-label="Algorithm State Inspector"
+            >
+              <div class="state-inspector-header">
+                <span class="state-inspector-title">
+                  <i class="fa-solid fa-layer-group"></i> Live State
+                </span>
+                <button
+                  type="button"
+                  id="btn-toggle-state-inspector"
+                  class="state-inspector-toggle"
+                  title="Collapse State Inspector"
+                  aria-label="Toggle State Inspector"
+                  aria-expanded="true"
+                >
+                  <i class="fa-solid fa-chevron-up"></i>
+                </button>
+              </div>
+              <div id="algo-state-inspector-body" class="state-inspector-body"></div>
+            </aside>
+          </div>
           <div id="context-menu" class="context-menu" style="display: none">
             <div onclick="renameNode()">Rename</div>
             <div onclick="deleteNodeFromMenu()">Delete</div>

@@ -6,6 +6,7 @@ import "./ui/main-ui.js"; // attaches DOM handlers, initializes registry on DOMC
 import "./ui/editor.js"; // exposes runScript, parseGraphData, updateGraphDataText
 import "./ui/ui-controls.js"; // exposes rename/edit/delete, switchTab, dropdowns
 import "./ui/algo-picker.js"; // searchable graph algorithms modal
+import "./ui/state-inspector.js"; // live algorithm state inspector overlay
 import "./ui/ds-ui.js"; // data-structures UI
 import "./ui/automata-ui.js"; // automata UI actions
 import "./features/turing/turing-ui.js"; // Turing Machine UI actions

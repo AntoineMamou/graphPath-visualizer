@@ -1,4 +1,5 @@
 import { GraphVisualization } from "./GraphVisualization.js";
+import { updateStateInspector, hideStateInspector } from "../ui/state-inspector.js";
 
 export class PythonTraceVisualization extends GraphVisualization {
   init() {
@@ -8,7 +9,10 @@ export class PythonTraceVisualization extends GraphVisualization {
   applyFrame(currentFrame, fullHistory, currentIndex) {
     this.clear(); // On repart à zéro à chaque frame
 
-    if (currentIndex === -1) return;
+    if (currentIndex === -1) {
+      hideStateInspector();
+      return;
+    }
 
     let lastMessage = "";
 
@@ -57,5 +61,7 @@ export class PythonTraceVisualization extends GraphVisualization {
       logDisplay.textContent = lastMessage;
       logDisplay.style.opacity = 1;
     }
+
+    updateStateInspector(currentFrame?.variables || null);
   }
 }

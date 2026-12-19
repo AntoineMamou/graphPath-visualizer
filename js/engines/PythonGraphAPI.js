@@ -8,13 +8,80 @@ class GraphAPI:
         self.nodes = nodes.to_py() if hasattr(nodes, 'to_py') else nodes
         self.history = []
 
+    def _serialize_val(self, val, depth=0):
+        try:
+            if val is None or isinstance(val, (bool, int, str)):
+                return val
+            if isinstance(val, float):
+                if val == float('inf'):
+                    return "∞"
+                if val == float('-inf'):
+                    return "-∞"
+                return round(val, 2)
+            if depth >= 2:
+                return str(val)
+            if isinstance(val, (list, tuple)):
+                return [self._serialize_val(x, depth + 1) for x in val[:24]]
+            if isinstance(val, set):
+                items = [self._serialize_val(x, depth + 1) for x in val]
+                return sorted(items, key=lambda x: str(x))[:24]
+            if isinstance(val, dict):
+                out = {}
+                for idx, (k, v) in enumerate(val.items()):
+                    if idx >= 24:
+                        break
+                    out[str(k)] = self._serialize_val(v, depth + 1)
+                return out
+        except Exception:
+            pass
+        return None
+
     def _capture_memory(self):
         try:
+            wrapper_names = {"_capture_memory", "visit", "color_node", "color_edge", "draw_path", "select"}
             frame = sys._getframe(2)
+            while frame and frame.f_code.co_name in wrapper_names:
+                frame = frame.f_back
+            if not frame:
+                return {}
+
+            tracked_keys = (
+                "queue", "stack", "distances", "dist", "pq",
+                "mst_weight", "mst_edges", "visited", "order",
+                "result", "bridges", "sccs", "components", "colors", "indegree"
+            )
             mem = {}
-            for key, val in frame.f_locals.items():
-                if isinstance(val, (int, float, str, list, dict, bool)):
-                    mem[key] = str(val)
+            for key in tracked_keys:
+                if key in frame.f_locals:
+                    serialized = self._serialize_val(frame.f_locals[key])
+                    if serialized is not None:
+                        mem[key] = serialized
+
+            # Walk enclosing frames to build call_stack for recursive DFS-style helpers
+            # and inherit outer variables like visited when inside a closure
+            fn_name = frame.f_code.co_name
+            call_stack = []
+            cursor = frame
+            steps = 0
+            while cursor and steps < 20:
+                if cursor.f_code.co_name == fn_name and fn_name not in ("<module>", "bfs", "dijkstra_shortest_path", "bellman_ford", "kruskal", "prim_mst"):
+                    for node_key in ("current", "node", "u"):
+                        if node_key in cursor.f_locals and isinstance(cursor.f_locals[node_key], (str, int)):
+                            call_stack.append(str(cursor.f_locals[node_key]))
+                            break
+                if cursor is not frame:
+                    for key in ("visited", "distances", "mst_weight", "mst_edges", "queue", "stack", "order", "bridges"):
+                        if key not in mem and key in cursor.f_locals:
+                            serialized = self._serialize_val(cursor.f_locals[key])
+                            if serialized is not None:
+                                mem[key] = serialized
+                cursor = cursor.f_back
+                steps += 1
+
+            if len(call_stack) > 0 and "stack" not in mem and "queue" not in mem:
+                call_stack.reverse()
+                mem["call_stack"] = call_stack
+
             return mem
         except Exception:
             return {}

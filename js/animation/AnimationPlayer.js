@@ -1,3 +1,5 @@
+import { hideStateInspector } from "../ui/state-inspector.js";
+
 export class AnimationPlayer {
   constructor(visualization = null, prefix = "") {
     this.visualization = visualization;
@@ -281,6 +283,7 @@ export class AnimationPlayer {
     // Si on est au tout début (reset), on nettoie juste
     if (this.currentIndex === -1) {
       this.visualization.clear();
+      if (this.visualization === window.pythonTraceVis) hideStateInspector();
       return;
     }
 
@@ -300,6 +303,9 @@ export class AnimationPlayer {
     this.animation = null;
     if (this.playerControls) {
       this.playerControls.style.display = "none";
+    }
+    if (this.visualization === window.pythonTraceVis) {
+      hideStateInspector();
     }
     if (typeof window.updateExportMenuState === "function") {
       window.updateExportMenuState();
