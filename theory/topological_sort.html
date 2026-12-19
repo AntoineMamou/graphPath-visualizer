@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Topological Sort (Kahn's Algorithm) Explained | AlgoVizor</title>
+    <meta name="description" content="Order vertices in a Directed Acyclic Graph with Kahn's algorithm and detect cycles. Python code, O(V+E) complexity and visualization." />
+    <link rel="canonical" href="https://algovizor.com/theory/topological_sort.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="AlgoVizor" />
+    <meta property="og:title" content="Topological Sort (Kahn's Algorithm) Explained | AlgoVizor" />
+    <meta property="og:description" content="Order vertices in a Directed Acyclic Graph with Kahn's algorithm and detect cycles. Python code, O(V+E) complexity and visualization." />
+    <meta property="og:url" content="https://algovizor.com/theory/topological_sort.html" />
+    <meta property="og:image" content="https://algovizor.com/assets/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Topological Sort (Kahn's Algorithm) Explained | AlgoVizor" />
+    <meta name="twitter:description" content="Order vertices in a Directed Acyclic Graph with Kahn's algorithm and detect cycles. Python code, O(V+E) complexity and visualization." />
+    <meta name="twitter:image" content="https://algovizor.com/assets/og-preview.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Topological Sort (Kahn's Algorithm) Explained",
+  "description": "Order vertices in a Directed Acyclic Graph with Kahn's algorithm and detect cycles. Python code, O(V+E) complexity and visualization.",
+  "url": "https://algovizor.com/theory/topological_sort.html",
+  "image": "https://algovizor.com/assets/og-preview.png",
+  "inLanguage": "en",
+  "dateModified": "2026-12-18",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "AlgoVizor",
+    "url": "https://algovizor.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AlgoVizor",
+    "url": "https://algovizor.com"
+  }
+}
+    </script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../css/learn-header.css" />
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [
+            ["$", "$"],
+            ["\\(", "\\)"],
+          ],
+        },
+      };
+    </script>
+    <script
+      id="MathJax-script"
+      async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
+    ></script>
+    <style>
+      :root {
+        --brand-main: #6366f1;
+        --brand-light: #e0e7ff;
+        --bg-main: #f4f6f9;
+        --container-bg: #ffffff;
+        --text-primary: #334155;
+        --text-muted: #64748b;
+        --border-color: #cbd5e1;
+        --code-bg: #1e293b;
+        --code-text: #f8fafc;
+      }
+      body {
+        font-family: "Nunito", sans-serif;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        line-height: 1.6;
+      }
+      .lesson-container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--container-bg);
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        border: 2px solid var(--border-color);
+      }
+      h1 {
+        color: var(--brand-main);
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-top: 0;
+        border-bottom: 3px solid var(--brand-light);
+        padding-bottom: 15px;
+      }
+      h2 {
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-top: 35px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      h2 i {
+        color: var(--brand-main);
+      }
+      p,
+      ul {
+        font-size: 1.05rem;
+      }
+      li {
+        margin-bottom: 10px;
+      }
+      .highlight-box {
+        background-color: var(--brand-light);
+        border-left: 5px solid var(--brand-main);
+        padding: 20px;
+        border-radius: 0 12px 12px 0;
+        margin: 25px 0;
+      }
+      .highlight-box strong {
+        color: var(--brand-main);
+      }
+      pre {
+        background-color: var(--code-bg);
+        color: var(--code-text);
+        padding: 20px;
+        border-radius: 12px;
+        overflow-x: auto;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      code {
+        font-family: "Consolas", "Monaco", monospace;
+        background-color: #e2e8f0;
+        color: #b91c1c;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+      }
+      pre code {
+        background-color: transparent;
+        color: inherit;
+        padding: 0;
+      }
+      .complexity-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      .complexity-table th,
+      .complexity-table td {
+        text-align: left;
+        padding: 15px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .complexity-table th {
+        background-color: var(--bg-main);
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lesson-container">
+      <h1>Topological Sort (Kahn's Algorithm)</h1>
+      <p class="try-in-visualizer" style="margin: 6px 0 18px">
+        <a href="../app.html?mode=graphs" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:#6366f1;color:#fff;font-weight:800;font-size:0.9rem;text-decoration:none">
+          <i class="fa-solid fa-play"></i> Try it in the Graphs Studio
+        </a>
+      </p>
+
+      <p>
+        A <strong>topological ordering</strong> arranges the vertices of a
+        <strong>Directed Acyclic Graph (DAG)</strong> in a line so that for every directed edge
+        $u \rightarrow v$, vertex $u$ appears before $v$. It is used everywhere from build systems
+        and task scheduling to course prerequisites.
+      </p>
+
+      <div class="highlight-box">
+        <strong><i class="fa-solid fa-lightbulb"></i> Core Concept:</strong>
+        <strong>Kahn's Algorithm</strong> repeatedly picks nodes that have no remaining prerequisites
+        (<code>in-degree == 0</code>), appends them to the output list, and removes their outgoing
+        edges. If any nodes remain at the end, the graph contains a cycle.
+      </div>
+
+      <h2><i class="fa-solid fa-list-check"></i> How It Works</h2>
+      <ul>
+        <li>Compute the <code>in-degree</code> (number of incoming edges) for every node.</li>
+        <li>Enqueue all nodes with <code>in-degree == 0</code>.</li>
+        <li>
+          While the queue is non-empty: pop node $u$, add it to <code>order</code>, and decrement
+          the <code>in-degree</code> of every neighbor $v$. Enqueue $v$ when its in-degree hits 0.
+        </li>
+        <li>
+          If <code>len(order) &lt; V</code>, no valid topological order exists because the graph
+          has a cycle.
+        </li>
+      </ul>
+
+      <h2><i class="fa-solid fa-code"></i> Python Implementation</h2>
+      <pre><code>from collections import deque
+
+def topological_sort(nodes, adj):
+    in_degree = {n: 0 for n in nodes}
+    for u in nodes:
+        for v in adj[u]:
+            in_degree[v] += 1
+
+    queue = deque([n for n in nodes if in_degree[n] == 0])
+    order = []
+
+    while queue:
+        u = queue.popleft()
+        order.append(u)
+        for v in adj[u]:
+            in_degree[v] -= 1
+            if in_degree[v] == 0:
+                queue.append(v)
+
+    return order if len(order) == len(nodes) else None</code></pre>
+
+      <h2><i class="fa-solid fa-stopwatch"></i> Complexity</h2>
+      <table class="complexity-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Complexity</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Time Complexity</strong></td>
+            <td>$O(V + E)$</td>
+            <td>Each vertex and directed edge is processed exactly once.</td>
+          </tr>
+          <tr>
+            <td><strong>Space Complexity</strong></td>
+            <td>$O(V)$</td>
+            <td>Stores the in-degree table, queue, and resulting order.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <script src="../js/ui/resolve_learn_header.js"></script>
+  </body>
+</html>

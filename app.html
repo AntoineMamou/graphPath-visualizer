@@ -29,6 +29,7 @@
     <meta name="twitter:description" content="Open the AlgoVizor studio: build graphs, run Python algorithms, explore Minimax, K-Means, K-NN, BST, heaps, sorting, finite automata and Huffman coding step by step." />
     <meta name="twitter:image" content="https://algovizor.com/assets/og-preview.png" />
 
+
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css"
@@ -374,256 +375,14 @@
                 </div>
               </div>
 
-              <div class="dropdown">
-                <button onclick="toggleDropdown('algo-menu')" class="dropbtn top-btn">
-                  <i class="fa-solid fa-code" style="margin-right: 8px"></i>Algorithms
-                </button>
-                <div id="algo-menu" class="dropdown-content">
-                  <!-- Graph Traversal -->
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('bfs')"
-                      ><i class="fa-solid fa-water"></i> Breadth-First Search (BFS)&nbsp</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('bfs')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('bfs')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('bfs')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('dfs')"
-                      ><i class="fa-solid fa-arrow-down-up-across-line"></i> Depth-First Search
-                      (DFS)</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('dfs')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('dfs')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('dfs')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div
-                    style="height: 1px; background: var(--canvas-border, #e2e8f0); margin: 4px 0"
-                  ></div>
-
-                  <!-- Pathfinding & Spanning Trees -->
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('dijkstra')"
-                      ><i class="fa-solid fa-route"></i> Dijkstra</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('dijkstra')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('dijkstra')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('dijkstra')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <!-- Hidden for V1: Bellman-Ford (missing python_scripts/bellman_ford.py and theory/bellman_ford.html)
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('bellman_ford')"
-                      ><i class="fa-solid fa-truck-fast"></i> Bellman-Ford</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('bellman_ford')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('bellman_ford')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('bellman_ford')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-                  -->
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('kruskal')"
-                      ><i class="fa-solid fa-network-wired"></i> Kruskal's MST</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('kruskal')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('kruskal')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('kruskal')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div
-                    style="height: 1px; background: var(--canvas-border, #e2e8f0); margin: 4px 0"
-                  ></div>
-
-                  <!-- Graph Properties -->
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('bipartite')"
-                      ><i class="fa-solid fa-palette"></i> Bipartite Check</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('bipartite')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('bipartite')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('bipartite')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('greedy_coloring')"
-                      ><i class="fa-solid fa-fill-drip"></i> Greedy Coloring</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('greedy_coloring')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('greedy_coloring')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('greedy_coloring')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('cycle_detection')"
-                      ><i class="fa-solid fa-rotate-left"></i> Cycle Detection</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('cycle_detection')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('cycle_detection')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('cycle_detection')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('connected_components')"
-                      ><i class="fa-solid fa-earth-europe"></i> Connected Components</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('connected_components')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('connected_components')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('connected_components')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-
-                  <div class="algo-item">
-                    <span class="algo-name" onclick="loadAlgorithm('kosaraju')"
-                      ><i class="fa-solid fa-arrows-spin"></i> Kosaraju (SCC)</span
-                    >
-                    <span class="algo-actions">
-                      <i
-                        class="fa-solid fa-play"
-                        onclick="runDirectly('kosaraju')"
-                        title="Run on current graph"
-                      ></i>
-                      <i
-                        class="fa-solid fa-file-code"
-                        onclick="loadAlgorithm('kosaraju')"
-                        title="Load in editor"
-                      ></i>
-                      <i
-                        class="fa-solid fa-book-open"
-                        onclick="openTheory('kosaraju')"
-                        title="Read theory"
-                      ></i>
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <button
+                type="button"
+                id="btn-open-algos"
+                class="top-btn"
+                onclick="openAlgoPickerModal()"
+              >
+                <i class="fa-solid fa-code"></i> Algorithms
+              </button>
             </div>
           </div>
 
@@ -2940,6 +2699,51 @@ this is an example of a huffman tree</textarea>
             Close
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- Graph Algorithms Picker Modal -->
+    <div id="algo-picker-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content algo-picker-modal" role="dialog" aria-modal="true" aria-labelledby="algo-picker-title">
+        <div class="modal-header" style="margin-bottom: 14px; padding-bottom: 12px">
+          <h2 id="algo-picker-title" style="display: flex; align-items: center; gap: 10px; font-size: 1.25rem">
+            <i class="fa-solid fa-code" style="color: var(--brand-main)"></i>
+            Graph Algorithms
+          </h2>
+          <button
+            type="button"
+            class="editor-close-btn"
+            onclick="closeAlgoPickerModal()"
+            aria-label="Close algorithms menu"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="algo-picker-toolbar">
+          <div class="algo-search-wrap">
+            <i class="fa-solid fa-magnifying-glass algo-search-icon"></i>
+            <input
+              type="text"
+              id="algo-search-input"
+              placeholder="Search algorithms (e.g. Dijkstra, MST, cycle, DAG...)"
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="algo-search-clear"
+              class="algo-search-clear"
+              aria-label="Clear search"
+              style="display: none"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div id="algo-category-pills" class="algo-category-pills" role="group" aria-label="Filter by category"></div>
+        </div>
+
+        <div id="algo-picker-grid" class="algo-picker-grid"></div>
       </div>
     </div>
 

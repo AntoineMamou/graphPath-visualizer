@@ -110,4 +110,24 @@
     <lastmod>2026-12-18</lastmod>
     <priority>0.75</priority>
   </url>
+  <url>
+    <loc>https://algovizor.com/theory/bellman_ford.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://algovizor.com/theory/prim.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://algovizor.com/theory/topological_sort.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://algovizor.com/theory/bridges.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.75</priority>
+  </url>
 </urlset>

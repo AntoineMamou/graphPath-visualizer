@@ -22,6 +22,7 @@
     <meta name="twitter:description" content="Browse concise guides with code and complexity for BFS, DFS, Dijkstra, Kruskal, Kosaraju, BST, heaps, sorting algorithms, linked lists and Huffman coding." />
     <meta name="twitter:image" content="https://algovizor.com/assets/og-preview.png" />
 
+
     <link
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
       rel="stylesheet"
@@ -699,6 +700,90 @@
             <div class="card-footer">
               <span class="badge">Allocation</span>
               <span class="badge badge-purple">Time: O(V² + E)</span>
+            </div>
+          </a>
+
+          <a
+            href="theory/bellman_ford.html"
+            class="card"
+            data-keywords="bellman ford shortest path negative weight cycle relaxation"
+          >
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">Bellman-Ford Algorithm</h2>
+                <div class="card-icon"><i class="fa-solid fa-truck-fast"></i></div>
+              </div>
+              <p class="card-desc">
+                Computes shortest paths even with negative edge weights and detects reachable
+                negative-weight cycles.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="badge">Pathfinding</span>
+              <span class="badge badge-purple">Time: O(V · E)</span>
+            </div>
+          </a>
+
+          <a
+            href="theory/prim.html"
+            class="card"
+            data-keywords="prim mst minimum spanning tree greedy priority queue"
+          >
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">Prim's Algorithm</h2>
+                <div class="card-icon"><i class="fa-solid fa-tree"></i></div>
+              </div>
+              <p class="card-desc">
+                Builds a Minimum Spanning Tree greedily by expanding outward from a starting node
+                via the lightest crossing edge.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="badge">MST</span>
+              <span class="badge badge-purple">O(E log V)</span>
+            </div>
+          </a>
+
+          <a
+            href="theory/topological_sort.html"
+            class="card"
+            data-keywords="topological sort kahn dag ordering prerequisites cycle"
+          >
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">Topological Sort (Kahn)</h2>
+                <div class="card-icon"><i class="fa-solid fa-arrow-down-1-9"></i></div>
+              </div>
+              <p class="card-desc">
+                Orders vertices of a Directed Acyclic Graph so every dependency comes before its
+                dependents, detecting cycles automatically.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="badge">DAG</span>
+              <span class="badge badge-purple">Time: O(V + E)</span>
+            </div>
+          </a>
+
+          <a
+            href="theory/bridges.html"
+            class="card"
+            data-keywords="tarjan bridges cut edge network vulnerability dfs low disc"
+          >
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">Tarjan's Bridges</h2>
+                <div class="card-icon"><i class="fa-solid fa-bridge"></i></div>
+              </div>
+              <p class="card-desc">
+                Finds critical cut-edges whose removal disconnects a graph in a single Depth-First
+                Search pass using discovery and low-link values.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="badge">Analysis</span>
+              <span class="badge badge-purple">Time: O(V + E)</span>
             </div>
           </a>
         </div>

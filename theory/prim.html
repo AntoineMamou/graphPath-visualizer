@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prim's Algorithm (MST) Explained | AlgoVizor</title>
+    <meta name="description" content="Build a Minimum Spanning Tree with Prim's greedy cut algorithm. Python code, O(E log V) complexity and interactive visualization." />
+    <link rel="canonical" href="https://algovizor.com/theory/prim.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="AlgoVizor" />
+    <meta property="og:title" content="Prim's Algorithm (MST) Explained | AlgoVizor" />
+    <meta property="og:description" content="Build a Minimum Spanning Tree with Prim's greedy cut algorithm. Python code, O(E log V) complexity and interactive visualization." />
+    <meta property="og:url" content="https://algovizor.com/theory/prim.html" />
+    <meta property="og:image" content="https://algovizor.com/assets/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Prim's Algorithm (MST) Explained | AlgoVizor" />
+    <meta name="twitter:description" content="Build a Minimum Spanning Tree with Prim's greedy cut algorithm. Python code, O(E log V) complexity and interactive visualization." />
+    <meta name="twitter:image" content="https://algovizor.com/assets/og-preview.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Prim's Algorithm (MST) Explained",
+  "description": "Build a Minimum Spanning Tree with Prim's greedy cut algorithm. Python code, O(E log V) complexity and interactive visualization.",
+  "url": "https://algovizor.com/theory/prim.html",
+  "image": "https://algovizor.com/assets/og-preview.png",
+  "inLanguage": "en",
+  "dateModified": "2026-12-18",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "AlgoVizor",
+    "url": "https://algovizor.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AlgoVizor",
+    "url": "https://algovizor.com"
+  }
+}
+    </script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../css/learn-header.css" />
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [
+            ["$", "$"],
+            ["\\(", "\\)"],
+          ],
+        },
+      };
+    </script>
+    <script
+      id="MathJax-script"
+      async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
+    ></script>
+    <style>
+      :root {
+        --brand-main: #6366f1;
+        --brand-light: #e0e7ff;
+        --bg-main: #f4f6f9;
+        --container-bg: #ffffff;
+        --text-primary: #334155;
+        --text-muted: #64748b;
+        --border-color: #cbd5e1;
+        --code-bg: #1e293b;
+        --code-text: #f8fafc;
+      }
+      body {
+        font-family: "Nunito", sans-serif;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        line-height: 1.6;
+      }
+      .lesson-container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--container-bg);
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        border: 2px solid var(--border-color);
+      }
+      h1 {
+        color: var(--brand-main);
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-top: 0;
+        border-bottom: 3px solid var(--brand-light);
+        padding-bottom: 15px;
+      }
+      h2 {
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-top: 35px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      h2 i {
+        color: var(--brand-main);
+      }
+      p,
+      ul {
+        font-size: 1.05rem;
+      }
+      li {
+        margin-bottom: 10px;
+      }
+      .highlight-box {
+        background-color: var(--brand-light);
+        border-left: 5px solid var(--brand-main);
+        padding: 20px;
+        border-radius: 0 12px 12px 0;
+        margin: 25px 0;
+      }
+      .highlight-box strong {
+        color: var(--brand-main);
+      }
+      pre {
+        background-color: var(--code-bg);
+        color: var(--code-text);
+        padding: 20px;
+        border-radius: 12px;
+        overflow-x: auto;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      code {
+        font-family: "Consolas", "Monaco", monospace;
+        background-color: #e2e8f0;
+        color: #b91c1c;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+      }
+      pre code {
+        background-color: transparent;
+        color: inherit;
+        padding: 0;
+      }
+      .complexity-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      .complexity-table th,
+      .complexity-table td {
+        text-align: left;
+        padding: 15px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .complexity-table th {
+        background-color: var(--bg-main);
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lesson-container">
+      <h1>Prim's Algorithm (MST)</h1>
+      <p class="try-in-visualizer" style="margin: 6px 0 18px">
+        <a href="../app.html?mode=graphs" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:#6366f1;color:#fff;font-weight:800;font-size:0.9rem;text-decoration:none">
+          <i class="fa-solid fa-play"></i> Try it in the Graphs Studio
+        </a>
+      </p>
+
+      <p>
+        <strong>Prim's Algorithm</strong> is a greedy method for finding a
+        <strong>Minimum Spanning Tree (MST)</strong> in a connected, undirected, weighted graph.
+        Unlike Kruskal's algorithm (which sorts all edges globally), Prim's grows a single tree
+        outward from a starting vertex.
+      </p>
+
+      <div class="highlight-box">
+        <strong><i class="fa-solid fa-lightbulb"></i> Core Concept:</strong>
+        At every step, Prim's algorithm chooses the lightest edge connecting a vertex
+        <em>already in the tree</em> to a vertex <em>not yet in the tree</em>. Because it always
+        picks the minimum cut edge, it is guaranteed to build an optimal MST.
+      </div>
+
+      <h2><i class="fa-solid fa-list-check"></i> How It Works</h2>
+      <ul>
+        <li>Start with a single vertex marked as visited (in the MST).</li>
+        <li>Inspect all edges crossing between visited and unvisited vertices.</li>
+        <li>Select the crossing edge $(u, v)$ with the smallest weight.</li>
+        <li>Add edge $(u, v)$ and vertex $v$ to the MST, and repeat until no crossing edges remain.</li>
+      </ul>
+
+      <h2><i class="fa-solid fa-code"></i> Python Implementation</h2>
+      <pre><code>import heapq
+
+def prim_mst(graph, start):
+    visited = {start}
+    edges = [(w, start, v) for v, w in graph[start].items()]
+    heapq.heapify(edges)
+    mst = []
+    total_weight = 0
+
+    while edges:
+        w, u, v = heapq.heappop(edges)
+        if v in visited:
+            continue
+        visited.add(v)
+        mst.append((u, v, w))
+        total_weight += w
+        for nxt, nw in graph[v].items():
+            if nxt not in visited:
+                heapq.heappush(edges, (nw, v, nxt))
+
+    return mst, total_weight</code></pre>
+
+      <h2><i class="fa-solid fa-stopwatch"></i> Complexity</h2>
+      <table class="complexity-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Complexity</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Time Complexity</strong></td>
+            <td>$O(E \log V)$</td>
+            <td>With a binary heap priority queue (or $O(V^2)$ with simple scanning).</td>
+          </tr>
+          <tr>
+            <td><strong>Space Complexity</strong></td>
+            <td>$O(V + E)$</td>
+            <td>Stores the visited set and candidate crossing edges.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <script src="../js/ui/resolve_learn_header.js"></script>
+  </body>
+</html>

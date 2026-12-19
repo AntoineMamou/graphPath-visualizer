@@ -1946,67 +1946,250 @@ textarea#script-input:focus,
 }
 
 /* =========================================
-   10. MENU DES ALGORITHMES
+   10. MODALE BIBLIOTHÈQUE D'ALGORITHMES
    ========================================= */
-.algo-item {
+.algo-picker-modal {
+  max-width: 780px;
+  width: 92%;
+  max-height: 84vh;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  padding: 20px 22px;
+}
+
+.algo-picker-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.algo-search-wrap {
+  position: relative;
+  display: flex;
   align-items: center;
-  padding: 12px 16px;
-  transition: background-color 0.2s ease;
 }
-.algo-item:hover {
-  background-color: var(--brand-light);
+
+.algo-search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+  font-size: 0.9rem;
 }
-.algo-name {
+
+#algo-search-input {
+  width: 100%;
+  padding: 10px 36px 10px 38px;
+  font-size: 0.9rem;
+  border-radius: 10px;
+}
+
+.algo-search-clear {
+  position: absolute;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  flex-grow: 1;
+}
+
+.algo-search-clear:hover {
+  background: var(--editor-bg);
   color: var(--text-primary);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.algo-name i {
-  width: 20px;
-  text-align: center;
-  color: var(--text-muted);
 }
 
-/* Le texte change de couleur quand la ligne entière est survolée */
-.algo-item:hover .algo-name {
-  color: var(--brand-dark);
-}
-
-/* L'icône change de couleur en même temps */
-.algo-item:hover .algo-name i {
-  color: var(--brand-main);
-}
-
-.algo-actions {
+.algo-category-pills {
   display: flex;
-  gap: 12px;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
-.algo-actions i {
-  cursor: pointer;
+
+.algo-cat-pill {
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-main);
   color: var(--text-muted);
-  font-size: 1.1rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
   transition:
-    color 0.2s,
-    transform 0.1s;
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
-.algo-actions i.fa-play:hover {
-  color: #10b981;
-  transform: scale(1.1);
+
+.algo-cat-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--brand-main);
 }
-.algo-actions i.fa-file-code:hover {
-  color: #3b82f6;
-  transform: scale(1.1);
+
+.algo-cat-pill.active {
+  background: var(--brand-main);
+  border-color: var(--brand-dark);
+  color: #ffffff;
 }
-.algo-actions i.fa-book-open:hover {
-  color: #f59e0b;
-  transform: scale(1.1);
+
+.algo-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 58vh;
+}
+
+.algo-picker-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-muted);
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.algo-card {
+  background: var(--bg-main);
+  border: 1.5px solid var(--border-color);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.algo-card:hover {
+  border-color: var(--brand-main);
+  box-shadow: var(--shadow-sm);
+}
+
+.algo-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.algo-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.algo-card-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--brand-light);
+  color: var(--brand-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.algo-card-title {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.algo-card-complexity {
+  font-family: "Consolas", "Monaco", monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--brand-main);
+  background: var(--container-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.algo-card-desc {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.38;
+  margin: 0;
+  flex: 1;
+}
+
+.algo-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.algo-card-btn {
+  flex: 1;
+  border: 1.5px solid var(--border-color);
+  background: var(--container-bg);
+  color: var(--text-primary);
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.algo-card-btn:hover {
+  border-color: var(--brand-main);
+  color: var(--brand-main);
+  background: var(--brand-light);
+}
+
+.algo-card-btn-run {
+  background: var(--brand-main);
+  border-color: var(--brand-dark);
+  color: #ffffff;
+}
+
+.algo-card-btn-run:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #ffffff;
+}
+
+@media (max-width: 680px) {
+  .algo-picker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .algo-picker-modal {
+    padding: 16px;
+  }
 }
 
 #left-panel .tab-header {

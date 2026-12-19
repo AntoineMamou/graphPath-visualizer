@@ -24,6 +24,10 @@ const THEORY = {
   linkedlist: ["Linked Lists Explained", "Singly and doubly linked lists: nodes, pointers, insertion and deletion, complexity and an animated visualization.", "datastructures"],
   "merge-sort": ["Merge Sort Explained", "Merge Sort divide and conquer guide: algorithm, O(n log n) complexity, Python code and visual walkthrough.", "datastructures"],
   "quick-sort": ["Quick Sort Explained", "Quick Sort guide: pivot selection, partitioning, average O(n log n) and worst case O(n²), with code and visualization.", "datastructures"],
+  bellman_ford: ["Bellman-Ford Algorithm Explained", "Learn Bellman-Ford shortest paths with negative edge weights and cycle detection. Python code, O(V·E) complexity and live visualization.", "graphs"],
+  prim: ["Prim's Algorithm (MST) Explained", "Build a Minimum Spanning Tree with Prim's greedy cut algorithm. Python code, O(E log V) complexity and interactive visualization.", "graphs"],
+  topological_sort: ["Topological Sort (Kahn's Algorithm) Explained", "Order vertices in a Directed Acyclic Graph with Kahn's algorithm and detect cycles. Python code, O(V+E) complexity and visualization.", "graphs"],
+  bridges: ["Tarjan's Bridges Algorithm Explained", "Find cut-edges (bridges) in an undirected graph in a single DFS pass using discovery and low-link values. Python code and visualization.", "graphs"],
 };
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
